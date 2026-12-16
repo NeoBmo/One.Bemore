@@ -12,7 +12,7 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | 1 | `chore/reset-base` | Limpieza, Astro al día, planificación |
 | 2 | `feat/visual-identity` | Tokens, fuentes, fondo, movimiento |
 | 3 | `feat/site-pages` | Esquema, inicio, archivo, artículo |
-| 4 | `feat/comments` | Servidor y comentarios |
+| 4 | `feat/comments-ui` | Interfaz de comentarios (T14; T11 a T13 ya en `main`) |
 | 5 | `chore/launch` | Calidad, renombre y despliegue |
 
 ## Tareas
@@ -32,9 +32,36 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | T11 | Dominio de comentarios con tests | `feat/comments` | RF-25 a RF-31, RF-34 a RF-39 | validada |
 | T12 | Migración y RLS en Supabase | `feat/comments-backend` | RF-33 | validada |
 | T13 | Adaptador, Actions y Turnstile | `feat/comments-server` | RF-26, RF-27, RF-33 | validada |
-| T14 | Interfaz de comentarios | `feat/comments` | RF-24, RF-28 a RF-32 | pendiente |
+| T14a | Módulos puros de UI y sitekey con tests | `feat/comments-ui` | RF-24, RF-29, RF-32, RF-34 | pendiente |
+| T14b | Concha, estilos, hilo y formulario principal | `feat/comments-ui` | RF-24, RF-27, RF-32, RF-34, RF-36 | pendiente |
+| T14c | Respuestas, votos, borrado y ramas retiradas | `feat/comments-ui` | RF-28 a RF-32, RF-37, RF-38 | pendiente |
 | T15 | Puerta de calidad y revisión independiente | `chore/launch` | Aceptación | pendiente |
 | T16 | Renombrar repositorio y desplegar | `chore/launch` | Aceptación | pendiente |
+
+### Criterios de T14 (hecho cuando)
+
+- **T14a:** `npm run test` pasa con tests de `messages` (incluye `BAD_REQUEST` y
+  `SERVICE_UNAVAILABLE`), `votes` (alternar y `scoreAfterToggle`, sin inferencia por delta),
+  `storage` (formato de token, corrupción y última escritura), `turnstile-config` (dev,
+  producción y clave de prueba) y `findCommentById`, más la guarda contra HTML interpretado;
+  `TURNSTILE_SITE_KEY` está en `astro.config.mjs` como pública de cliente opcional,
+  `comments.ts` la importa de `astro:env/client` y `turnstile-config.ts` no lee globales de
+  Astro; `.dev.vars.example` trae las dos parejas completas; `npm run lint` y
+  `npm run build` pasan sin variables de entorno.
+- **T14b:** en navegador real con `astro dev` y claves de prueba se ve el hilo con y sin
+  `note`, el vacío, el envío visible (token guardado antes de listar), la cuarentena, los
+  errores de validación, la trampa (sin nodo inventado), «no disponibles» con reintento y el
+  aviso sin JS; una sitekey ficticia con formato real demuestra que la variable llega; a
+  375 px no hay scroll horizontal y la consola está limpia en el flujo normal;
+  `npm run test`, `npm run lint` y `npm run build` pasan.
+- **T14c:** respuestas con sangría máxima de 4 niveles, foco correcto y borrador conservado
+  tras un voto; votos con `aria-pressed`, guarda por comentario y retirada; el éxito del
+  voto se verifica con dos identidades/IP reales o T14c queda `implementada` pero no
+  `validada`, y se dice; borrado con confirmación en línea; comentario retirado que conserva
+  la rama bloqueada sin votos ni «Responder»; token y votos con respaldo en memoria; tabla
+  de foco y nombres accesibles aplicados; escritorio, 375 px y `prefers-reduced-motion`
+  revisados con consola limpia, reiniciando `astro dev` entre escenarios por el límite de
+  5 comentarios/10 min; `npm run test`, `npm run lint` y `npm run build` pasan.
 
 ## Necesita a Luis
 
@@ -42,7 +69,9 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 |---|---|
 | T5 | Revisar en navegador la sensación del fondo y el movimiento |
 | T12 | Aprobar el proyecto nuevo de Supabase |
-| T16 | Crear cuenta de Cloudflare y el widget de Turnstile con el dominio final |
+| T14 | Aprobar el plan de la interfaz antes de implementar (riesgo alto) y revisar el hilo en navegador |
+| T16 | Sitekey y secreta reales, hostnames permitidos del widget (`workers.dev` actual, dominio final y `www` si aplica), prueba en cada hostname y puerta de integración con dominio final y Worker compilado + Supabase real + Turnstile real (list, post visible, voto desde otra red, borrado y cuarentena, con limpieza) |
+| T16 | Decidir la mitigación de la pausa de Supabase a los 7 días sin actividad (keepalive/cron o plan) y documentar que rotar `COMMENT_TOKEN_SECRET` rompe `mine` y el borrado de comentarios existentes |
 | T16 | Aprobar push, PR, renombre y despliegue |
 | Cuando exista | Enviar el dibujo de su hija para el logo |
 
@@ -71,3 +100,5 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | 2026-11-18 | T13 implementada en `feat/comments-server` con claves de prueba de Turnstile: almacén atómico, adaptador REST de Supabase, 5 acciones y 87 tests. Supabase estaba pausado por inactividad y se reactivó |
 | 2026-11-18 | T13: revisión independiente con Opus APROBADO en la segunda ronda (89 tests). Espera la aprobación de Luis para pasar a `validada`. Pendiente para T16: probar REST con la clave `sb_secret_` real antes de desplegar |
 | 2026-11-19 | T13 validada con la aprobación de Luis. Siguiente: T14, interfaz de comentarios |
+| 2026-12-15 | T14 planificada (RF-24, RF-28 a RF-32) sin tocar el contrato del servidor; rama nueva `feat/comments-ui` desde `origin/main`, que ya contiene T11 a T13. Pendiente de aprobación de Luis antes de implementar (riesgo alto) |
+| 2026-12-15 | T14 revisada por dos revisores ciegos: sin inferencia de voto por puntuación, sitekey verificable, secuencia de `post` y ciclo de Turnstile definidos, árbol DOM y foco normativos, verificación de voto real (o no validada) y puerta de integración en T16 |
