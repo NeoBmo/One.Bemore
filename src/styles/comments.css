@@ -1,5 +1,5 @@
-/* Comentarios: cuelgan de la �ltima anotaci�n. Este archivo es global porque el
-   script crea nodos sin el atributo de �mbito de Astro. */
+/* Comentarios: cuelgan de la última anotación. Este archivo es global porque el
+   script crea nodos sin el atributo de ámbito de Astro. */
 
 #comentarios [hidden] {
   display: none !important;
@@ -14,7 +14,7 @@
   white-space: nowrap;
 }
 
-/* El hilo no tiene l�nea por defecto. Solo se abre cuando hay nota o comentarios. */
+/* El hilo no tiene línea por defecto. Solo se abre cuando hay nota o comentarios. */
 .thread {
   margin-top: 3rem;
 }
@@ -219,7 +219,7 @@
   cursor: default;
 }
 
-/* Respuestas anidadas: sangr�a hasta el nivel 3. */
+/* Respuestas anidadas: sangría hasta el nivel 3. */
 .comment__replies {
   list-style: none;
   padding: 0;
@@ -350,7 +350,7 @@
   border-bottom-color: var(--color-accent);
 }
 
-/* Panel de voto y confirmaci�n de borrado */
+/* Panel de voto y confirmación de borrado */
 .comment__vote-panel,
 .comment__confirm {
   padding-top: 0.75rem;

@@ -46,7 +46,7 @@ const { postSlug, note } = Astro.props;
         name="alias"
         type="text"
         autocomplete="nickname"
-        maxlength="400"
+        maxlength={LIMITS.aliasMax}
         data-alias
         aria-describedby="comment-status"
       />

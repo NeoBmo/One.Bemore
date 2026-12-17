@@ -284,8 +284,7 @@ test('los scripts de la interfaz no interpretan HTML', async () => {
   ];
   const forbidden = ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'set:html'];
   for (const file of files) {
-    const source = await readFile(file, 'utf8').catch(() => null);
-    if (source === null) continue;
+    const source = await readFile(file, 'utf8');
     for (const piece of forbidden) assert.equal(source.includes(piece), false, `${file} contiene ${piece}`);
   }
 });

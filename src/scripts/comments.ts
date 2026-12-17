@@ -183,7 +183,6 @@ export const initComments = () => {
 
   const saveIssuedToken = (outcome: Outcome) => {
     if (!outcome.ok) return;
-    if (!outcome.ok) return;
     const data = recordOf(outcome.data);
     if (data && typeof data.token === 'string') storage.setToken(data.token);
   };

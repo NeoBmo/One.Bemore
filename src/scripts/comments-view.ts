@@ -115,7 +115,7 @@ const createReplyForm = (_comment: PublicComment, sequence: number): ReplyFormVi
   alias.name = 'alias';
   alias.type = 'text';
   alias.setAttribute('autocomplete', 'nickname');
-  alias.maxLength = 400;
+  alias.maxLength = LIMITS.aliasMax;
   alias.setAttribute('aria-describedby', statusId);
 
   const turnstile = el('div', 'comment__turnstile');

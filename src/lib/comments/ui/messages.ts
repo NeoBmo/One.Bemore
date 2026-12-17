@@ -55,8 +55,6 @@ export const formatCommentDate = (iso: unknown): string | null => {
   return Number.isNaN(date.getTime()) ? null : DATE_FORMAT.format(date);
 };
 
-const commentOf = (alias: string | null) => (alias ? `el comentario de ${alias}` : 'este comentario');
-
 // Textos visibles del componente. Los nombres accesibles incluyen el alias cuando existe.
 export const COPY = {
   title: 'Comentarios',
@@ -87,7 +85,7 @@ export const COPY = {
   replyBody: 'Respuesta',
   replyLabel: (alias: string | null) => (alias ? `Responder a ${alias}` : 'Responder a este comentario'),
   voteLabel: (alias: string | null, value: 1 | -1) =>
-    `Votar ${value === 1 ? 'a favor' : 'en contra'} ${commentOf(alias)}`,
+    `Votar ${value === 1 ? 'a favor' : 'en contra'} ${alias ? `del comentario de ${alias}` : 'de este comentario'}`,
   deleteLabel: 'Borrar tu comentario',
   scoreLabel: (score: number) => `Puntuación: ${score}`,
   counter: (length: number, max: number) => `${length} / ${max}`,

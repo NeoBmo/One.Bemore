@@ -305,7 +305,7 @@ widgets.
 | Turnstile explícito y perezoso | El script no se carga hasta que la persona toca un formulario o un voto. `api.js?render=explicit`, tema `dark`, `language: 'es'`, `response-field: false`. Tamaño `flexible` si el contenedor mide ≥ 300 px y `compact` (150 px) si no. Un solo formulario o panel abierto a la vez. El ciclo de vida exacto está en «Turnstile: interfaz del cliente». |
 | `TURNSTILE_SITE_KEY` en `astro:env` | `envField.string({ context: 'client', access: 'public', optional: true })` en `astro.config.mjs`. `comments.ts` importa `TURNSTILE_SITE_KEY` de `astro:env/client` y llama a `resolveTurnstileSiteKey({ configured, isDev: import.meta.env.DEV })`; `turnstile-config.ts` no lee globales de Astro. Verificado en `node_modules/@astrojs/cloudflare/dist/index.js:382-385`: el adaptador carga `.dev.vars`/`.env` en `process.env` al configurar, así que `astro:env` los ve en dev y build. Sin sitekey el build no falla y el cliente muestra «no disponibles». En desarrollo, sin variable, se usa la de prueba `1x…AA`; en producción no hay valor por defecto y una clave de prueba (`1x…`, `2x…`, `3x…`) se trata como ausente, con aviso en consola. La sitekey se incrusta en el build: debe estar en el entorno de Cloudflare Workers Builds y cambiarla exige reconstruir, no basta el panel del Worker. |
 | Validación de cliente con el dominio | El formulario importa `validateDraft`, `cleanText`, `charLength` y `LIMITS` de `src/lib/comments/`: mismos límites y mismo conteo por puntos de código, sin duplicar reglas. El servidor sigue mandando. El contador del cuerpo usa `charLength(cleanText(valor))` y muestra `0 / 2000`; sin `maxlength` HTML porque cuenta unidades UTF-16 y no coincidiría. |
-| Votos sin iconos | Botones de texto `+` y `−` con `aria-label` «Votar a favor el comentario de {alias}» / «Votar en contra el comentario de {alias}» (sin alias, «este comentario») y `aria-pressed`; la puntuación es texto con `aria-label="Puntuación: N"`. En `mine` no se ofrecen votos; el servidor también bloquea autovoto por token e IP. En redes compartidas (CGNAT, casa, oficina) un lector puede recibir `own-comment` aunque no sea el autor: es un riesgo conocido de T11/T12 y no se cambia en T14. |
+| Votos sin iconos | Botones de texto `+` y `-` con `aria-label` «Votar a favor del comentario de {alias}» / «Votar en contra del comentario de {alias}» (sin alias, «Votar a favor de este comentario» / «Votar en contra de este comentario») y `aria-pressed`; la puntuación es texto con `aria-label="Puntuación: N"`. En `mine` no se ofrecen votos; el servidor también bloquea autovoto por token e IP. En redes compartidas (CGNAT, casa, oficina) un lector puede recibir `own-comment` aunque no sea el autor: es un riesgo conocido de T11/T12 y no se cambia en T14. |
 | Borrado con confirmación en línea | «Borrar» despliega «¿Borrar este comentario?» con «Sí, borrar» y «Cancelar» (foco inicial en Cancelar, Escape cancela). Evita `window.confirm` y no rompe foco ni estilo. |
 | Retirado y ramas cerradas | `removed` (oculto, borrado por Luis o por su autor) muestra solo «Comentario retirado.» y conserva la rama con sus respuestas. En `locked` no se pintan votos ni «Responder»; «Responder» depende de `canReply`. Un nodo retirado no muestra alias ni fecha (el servidor ya los envía nulos). |
 | Fechas cortas en UTC | `Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })` dentro de `<time datetime>`; coherente con las fechas del sitio y estable entre navegadores. Fecha inválida: no se pinta `<time>`. |
@@ -365,6 +365,7 @@ section#comentarios.thread[data-comments][aria-labelledby="comments-title"] (ser
 │  ├─ p (texto de la nota)
 │  └─ p.thread__signature «— Luis Rodríguez»
 ├─ p.thread__empty[hidden] «Todavía no hay comentarios.»
+│  ├─ button.comments__retry[hidden] «Reintentar»
 ├─ p.comments__notice[role="status"][aria-live="polite"][hidden]
 ├─ ol.thread__list[tabindex="-1"]                  (cliente; vacío hasta el list)
 │  └─ li.comment[data-comment-id][data-indent="0"]
@@ -381,6 +382,7 @@ section#comentarios.thread[data-comments][aria-labelledby="comments-title"] (ser
 │     │  └─ button.comment__delete
 │     ├─ div.comment__vote-panel[hidden]          (Turnstile compacto + «Cancelar»)
 │     ├─ form.comment__reply[hidden]              (textarea + alias + status + «Responder»/«Cancelar»)
+│     ├─ div.comment__confirm[hidden]             (confirmación de borrado en línea)
 │     └─ ol.comment__replies
 │        └─ li.comment[data-indent="1"] …
 ├─ form.comments__form                            (servidor; hidden hasta que el list ok)
@@ -437,9 +439,9 @@ como hermanos del `<ol>`. Los `id` de formularios son internos y secuenciales; e
 | `post` visible no encontrado o `list` posterior fallido | `ol.thread__list` (`tabindex="-1"`); si está vacío, textarea del formulario |
 | borrado aceptado | hueco retirado si permanece; si no, `ol.thread__list` |
 
-- Nombres accesibles contextuales: «Responder a {alias}», «Votar a favor el comentario de
-  {alias}», «Votar en contra el comentario de {alias}» y «Borrar tu comentario». Sin alias,
-  «este comentario». Al abrir una respuesta, foco a la textarea, `aria-expanded`/`aria-controls`
+- Nombres accesibles contextuales: «Responder a {alias}», «Votar a favor del comentario de
+  {alias}», «Votar en contra del comentario de {alias}» y «Borrar tu comentario». Sin alias,
+  «Votar a favor de este comentario» / «Votar en contra de este comentario». Al abrir una respuesta, foco a la textarea, `aria-expanded`/`aria-controls`
   en «Responder»; al cancelar o pulsar Escape vuelve a «Responder». La confirmación de borrado
   («¿Borrar este comentario?», «Sí, borrar», «Cancelar») pone el foco inicial en «Cancelar» y
   Escape la cierra. Enviar, votar y borrar comparten guarda: `aria-disabled="true"`, un flag
