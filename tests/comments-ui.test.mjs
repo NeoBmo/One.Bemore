@@ -3,11 +3,13 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { findCommentById } from '../src/lib/comments/ui/find-comment.ts';
 import {
+  COPY,
   GENERIC_ERROR,
   UNAVAILABLE_TEXT,
   formatCommentDate,
   messageFor,
 } from '../src/lib/comments/ui/messages.ts';
+import { submitTextFor } from '../src/scripts/comments-view.ts';
 import {
   TOKEN_KEY,
   VOTES_KEY,
@@ -287,4 +289,54 @@ test('los scripts de la interfaz no interpretan HTML', async () => {
     const source = await readFile(file, 'utf8');
     for (const piece of forbidden) assert.equal(source.includes(piece), false, `${file} contiene ${piece}`);
   }
+});
+
+// --- Guardas de la corrección de respuestas, sangría y alias ---
+
+test('la sangría se aplica solo a hijos de padres data-indent 0-2', async () => {
+  const css = await readFile('src/styles/comments.css', 'utf8');
+  const start = css.indexOf('.comment[data-indent=');
+  const end = css.indexOf('/* Formularios */', start);
+  assert.ok(start !== -1 && end !== -1, 'no hay bloque de sangría');
+  const block = css.slice(start, end);
+  assert.match(block, /\.comment\[data-indent='0'\] > \.comment__replies/);
+  assert.match(block, /\.comment\[data-indent='1'\] > \.comment__replies/);
+  assert.match(block, /\.comment\[data-indent='2'\] > \.comment__replies/);
+  assert.doesNotMatch(block, /data-indent='3'/, 'el selector de sangría no puede usar data-indent=\'3\' como padre');
+});
+
+test('el alias no lleva maxlength: la validación de alias la hace el servidor', async () => {
+  for (const file of ['src/components/Comments.astro', 'src/scripts/comments-view.ts']) {
+    const source = await readFile(file, 'utf8');
+    assert.doesNotMatch(source, /maxlength|maxLength/, `${file} no debe llevar maxlength en el alias`);
+    assert.match(source, /LIMITS\.bodyMax/, `${file} debe seguir usando LIMITS para el contador del cuerpo`);
+  }
+});
+
+test('el finally de submitReply limpia el busy del formulario sin condición', async () => {
+  const source = await readFile('src/scripts/comments.ts', 'utf8');
+  const start = source.indexOf('const submitReply');
+  const end = source.indexOf('\n  // --- Eventos ---', start);
+  assert.ok(start !== -1 && end !== -1, 'no hay submitReply');
+  const body = source.slice(start, end);
+  assert.match(body, /setFormBusy\(form, false\);/, 'el finally debe limpiar el busy del formulario capturado');
+  assert.doesNotMatch(body, /if \(reply\?\.commentId === commentId\) setFormBusy/, 'el finally no puede ser condicional');
+});
+
+test('closeReply deja el submit del formulario de respuesta en su estado normal', async () => {
+  const source = await readFile('src/scripts/comments.ts', 'utf8');
+  const start = source.indexOf('const closeReply');
+  const end = source.indexOf('\n  const ensureReplyWidget', start);
+  assert.ok(start !== -1 && end !== -1, 'no hay closeReply');
+  const body = source.slice(start, end);
+  assert.match(body, /setFormBusy\(node\.replyForm, false\);/, 'closeReply debe limpiar el busy del formulario de respuesta');
+});
+
+// --- Lógica pura de busy del formulario (sin DOM) ---
+
+test('el texto del submit del formulario depende del estado de busy y el tipo', () => {
+  assert.equal(submitTextFor('comment', false), COPY.submit);
+  assert.equal(submitTextFor('comment', true), COPY.sending);
+  assert.equal(submitTextFor('reply', false), COPY.reply);
+  assert.equal(submitTextFor('reply', true), COPY.sending);
 });

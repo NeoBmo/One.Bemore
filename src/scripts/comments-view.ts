@@ -67,6 +67,11 @@ export interface ThreadView {
   nodes: Map<string, CommentNodeView>;
 }
 
+// Texto del botón de envío según el estado de busy del formulario. Al quedar
+// sin busy el texto vuelve al normal de su tipo ('reply' o 'comment').
+export const submitTextFor = (kind: FormView['kind'], busy: boolean): string =>
+  busy ? COPY.sending : kind === 'reply' ? COPY.reply : COPY.submit;
+
 export interface ThreadOptions {
   // Primer comentario raíz en el orden renderizado: lleva el rombo si no hay nota.
   openerId: string | null;
@@ -115,7 +120,6 @@ const createReplyForm = (_comment: PublicComment, sequence: number): ReplyFormVi
   alias.name = 'alias';
   alias.type = 'text';
   alias.setAttribute('autocomplete', 'nickname');
-  alias.maxLength = LIMITS.aliasMax;
   alias.setAttribute('aria-describedby', statusId);
 
   const turnstile = el('div', 'comment__turnstile');

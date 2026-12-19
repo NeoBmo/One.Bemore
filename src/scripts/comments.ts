@@ -11,6 +11,7 @@ import { scoreAfterToggle, toggleVoteHint, type VoteValue } from '../lib/comment
 import {
   renderThread,
   setCommentBusy,
+  submitTextFor,
   updateVoteState,
   type CommentNodeView,
   type FormView,
@@ -132,7 +133,6 @@ export const initComments = () => {
     state.hidden = false;
     retry.hidden = true;
     formEl.hidden = true;
-    state.focus();
     return;
   }
   const sitekey: string = resolution.sitekey;
@@ -213,12 +213,11 @@ export const initComments = () => {
     if (busy) {
       parts.form.setAttribute('aria-busy', 'true');
       parts.submit.setAttribute('aria-disabled', 'true');
-      parts.submit.textContent = COPY.sending;
     } else {
       parts.form.removeAttribute('aria-busy');
       parts.submit.removeAttribute('aria-disabled');
-      parts.submit.textContent = parts.kind === 'reply' ? COPY.reply : COPY.submit;
     }
+    parts.submit.textContent = submitTextFor(parts.kind, busy);
   };
 
   const resetForm = (parts: FormView) => {
@@ -271,6 +270,9 @@ export const initComments = () => {
       node.replyForm.form.hidden = true;
       node.replyForm.status.textContent = '';
       clearInvalid(node.replyForm);
+      // El formulario queda oculto, pero su submit debe quedar activo con su
+      // texto normal para cuando se reabra.
+      setFormBusy(node.replyForm, false);
       if (discard) {
         node.replyForm.body.value = '';
         node.replyForm.alias.value = '';
@@ -768,7 +770,9 @@ export const initComments = () => {
       closeReply({ focusToggle: false, discard: true });
       await reloadThread({ focusId: id });
     } finally {
-      if (reply?.commentId === commentId) setFormBusy(form, false);
+      // Siempre: el formulario puede haberse cerrado ya (closeReply) y el
+      // submit debe quedar activo con su texto normal al reabrirlo.
+      setFormBusy(form, false);
     }
   };
 
@@ -786,6 +790,19 @@ export const initComments = () => {
       submitLocked = false;
       submit.removeAttribute('aria-disabled');
     }
+  });
+  // El contador del formulario de respuesta también se actualiza al teclear:
+  // el input se delega en `list` porque el formulario vive dentro del hilo.
+  list.addEventListener('input', (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const item = target.closest<HTMLElement>('.comment');
+    if (!item) return;
+    const commentId = item.dataset.commentId;
+    const node = commentId ? view?.nodes.get(commentId) : undefined;
+    if (!node?.replyForm) return;
+    if (!node.replyForm.form.contains(target)) return;
+    updateCounter(node.replyForm);
   });
   formEl.addEventListener('focusin', () => void ensureMainWidget(), { once: true });
 

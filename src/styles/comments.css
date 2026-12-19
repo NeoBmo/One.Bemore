@@ -70,10 +70,19 @@
   padding: 0.35rem 0;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--color-muted);
   text-decoration: underline;
   text-underline-offset: 0.2em;
   cursor: pointer;
+}
+
+/* «Reintentar» y «Sí, borrar»: muted en reposo y accent solo al tocar o
+   enfocar. */
+.comments__retry:hover,
+.comments__retry:focus-visible,
+.comment__confirm-yes:hover,
+.comment__confirm-yes:focus-visible {
+  color: var(--color-accent);
 }
 
 /* Lista */
@@ -193,7 +202,6 @@
 @media (hover: hover) and (pointer: fine) {
   .comment__vote:hover,
   .comment__action:hover,
-  .comments__retry:hover,
   .comments__submit:hover {
     color: var(--color-accent);
   }
@@ -219,7 +227,8 @@
   cursor: default;
 }
 
-/* Respuestas anidadas: sangría hasta el nivel 3. */
+/* Respuestas anidadas: el contenedor no tiene sangría; la sangría de cada
+   nivel la aportan los contenedores de los padres con data-indent 0-2. */
 .comment__replies {
   list-style: none;
   padding: 0;
@@ -227,17 +236,19 @@
   min-width: 0;
 }
 
+/* La sangría se aplica solo a hijos de padres con data-indent 0-2; a partir
+   del indent 3 no se añade sangría ni línea. */
+.comment[data-indent='0'] > .comment__replies,
 .comment[data-indent='1'] > .comment__replies,
-.comment[data-indent='2'] > .comment__replies,
-.comment[data-indent='3'] > .comment__replies {
+.comment[data-indent='2'] > .comment__replies {
   padding-left: 1.25rem;
   border-left: 1px solid var(--color-rule);
 }
 
 @media (min-width: 481px) {
+  .comment[data-indent='0'] > .comment__replies,
   .comment[data-indent='1'] > .comment__replies,
-  .comment[data-indent='2'] > .comment__replies,
-  .comment[data-indent='3'] > .comment__replies {
+  .comment[data-indent='2'] > .comment__replies {
     padding-left: 1.5rem;
   }
 }
@@ -368,7 +379,7 @@
   padding: 0.2rem 0;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--color-muted);
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 0.2em;
