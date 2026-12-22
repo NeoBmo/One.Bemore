@@ -1,0 +1,91 @@
+---
+import '../styles/comments.css';
+import { COPY } from '../lib/comments/ui/messages';
+import { LIMITS } from '../lib/comments/types';
+
+interface Props {
+  postSlug: string;
+  note?: string;
+}
+
+const { postSlug, note } = Astro.props;
+---
+
+<section
+  id="comentarios"
+  class="thread"
+  aria-labelledby="comments-title"
+  data-comments
+  data-post-slug={postSlug}
+  data-open={note ? '' : undefined}
+>
+  <h2 id="comments-title" class="visually-hidden">{COPY.title}</h2>
+
+  {
+    note && (
+      <div class="thread__note">
+        <p class="thread__label">{COPY.lastNote}</p>
+        <p>{note}</p>
+        <p class="thread__signature">— Luis Rodríguez</p>
+      </div>
+    )
+  }
+
+  <p class="thread__empty" data-state tabindex="-1" hidden></p>
+  <button class="comments__retry press" type="button" data-retry hidden>{COPY.retry}</button>
+  <p class="comments__notice" data-notice role="status" aria-live="polite" hidden></p>
+
+  <ol class="thread__list" data-list tabindex="-1"></ol>
+
+  <form class="comments__form" data-form novalidate hidden>
+    <p class="comments__field">
+      <label class="comments__label" for="comment-alias">{COPY.alias}</label>
+      <input
+        id="comment-alias"
+        class="comments__input"
+        name="alias"
+        type="text"
+        autocomplete="nickname"
+        data-alias
+        aria-describedby="comment-status"
+      />
+    </p>
+
+    <p class="comments__field">
+      <label class="comments__label" for="comment-body">{COPY.body}</label>
+      <textarea
+        id="comment-body"
+        class="comments__input comments__textarea"
+        name="body"
+        rows="4"
+        autocomplete="off"
+        data-body
+        aria-describedby="comment-status comment-counter"
+      ></textarea>
+    </p>
+    <p class="comments__counter" id="comment-counter" data-counter>0 / {LIMITS.bodyMax}</p>
+
+    <p class="comments__trap" aria-hidden="true">
+      <label for="comment-website">Sitio web</label>
+      <input
+        id="comment-website"
+        name="website"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+        data-trap
+      />
+    </p>
+
+    <div class="comments__turnstile" data-turnstile tabindex="-1"></div>
+    <p class="comments__form-status" id="comment-status" data-status role="status" aria-live="polite" tabindex="-1"></p>
+    <button class="comments__submit press" type="submit" data-submit>{COPY.submit}</button>
+  </form>
+
+  <noscript><p class="comments__noscript">{COPY.noscript}</p></noscript>
+</section>
+
+<script>
+  import { initComments } from '../scripts/comments';
+  initComments();
+</script>

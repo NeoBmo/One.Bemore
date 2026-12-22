@@ -5,9 +5,19 @@
 # SUPABASE_URL=https://<ref>.supabase.co
 # SUPABASE_SECRET_KEY=sb_secret_...
 
-# Clave secreta de prueba de Turnstile: siempre aprueba. Nunca la uses en producción.
+# Turnstile necesita dos claves: la pública (sitekey) la usa el navegador; la secreta,
+# el servidor. Nunca uses claves de prueba en producción.
+#
+# Pareja que siempre aprueba: sirve para probar el flujo normal.
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+#
+# Pareja que siempre falla: cambia las dos líneas para probar el error de verificación
+# y luego vuelve a la pareja que aprueba.
+# TURNSTILE_SITE_KEY=2x00000000000000000000AB
+# TURNSTILE_SECRET_KEY=2x0000000000000000000000000000000AA
 
-# Al menos 32 caracteres aleatorios cada uno.
+# Al menos 32 caracteres aleatorios cada uno. Rotar COMMENT_TOKEN_SECRET invalida
+# los tokens de los lectores: pierden «mío» y la posibilidad de borrar lo suyo.
 COMMENT_TOKEN_SECRET=
 IP_HASH_SALT=

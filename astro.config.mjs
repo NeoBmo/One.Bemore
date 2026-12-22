@@ -32,6 +32,8 @@ export default defineConfig({
   // nunca se copian al build. Opcionales: sin ellas los comentarios quedan «no disponibles».
   env: {
     schema: {
+      // Sitekey pública: el navegador la necesita para pintar el widget. Se incrusta en el build.
+      TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
       SUPABASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
       SUPABASE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),

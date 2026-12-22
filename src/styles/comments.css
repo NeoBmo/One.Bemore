@@ -1,0 +1,397 @@
+/* Comentarios: cuelgan de la última anotación. Este archivo es global porque el
+   script crea nodos sin el atributo de ámbito de Astro. */
+
+#comentarios [hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* El hilo no tiene línea por defecto. Solo se abre cuando hay nota o comentarios. */
+.thread {
+  margin-top: 3rem;
+}
+
+.thread[data-open] {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--color-rule);
+}
+
+.thread__note {
+  position: relative;
+}
+
+.thread[data-open] .thread__note::before,
+.comment--opener > .comment__body::before {
+  content: '';
+  position: absolute;
+  top: 0.6em;
+  left: calc(-1.5rem - 4px);
+  width: 7px;
+  height: 7px;
+  background: var(--color-muted);
+  transform: rotate(45deg);
+}
+
+.thread__label {
+  font-weight: 700;
+}
+
+.thread__note > p + p {
+  margin-top: 0.75rem;
+}
+
+.thread__signature {
+  color: var(--color-muted);
+}
+
+/* Estados y avisos */
+.thread__empty,
+.comments__notice,
+.comments__noscript {
+  margin-top: 1rem;
+  color: var(--color-muted);
+}
+
+.comments__notice:not([hidden]) {
+  color: var(--color-ink);
+}
+
+.comments__retry {
+  margin-top: 0.75rem;
+  min-height: 2rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* «Reintentar» y «Sí, borrar»: muted en reposo y accent solo al tocar o
+   enfocar. */
+.comments__retry:hover,
+.comments__retry:focus-visible,
+.comment__confirm-yes:hover,
+.comment__confirm-yes:focus-visible {
+  color: var(--color-accent);
+}
+
+/* Lista */
+.thread__list {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+}
+
+.thread__list:focus {
+  outline: none;
+}
+
+.thread__list:focus-visible {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 4px;
+}
+
+/* Comentario */
+.comment {
+  position: relative;
+  margin-top: 1.25rem;
+  min-width: 0;
+}
+
+.comment:focus {
+  outline: none;
+}
+
+.comment:focus-visible {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 4px;
+}
+
+.comment__body {
+  position: relative;
+  min-width: 0;
+}
+
+.comment__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+}
+
+.comment__alias {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.comment__date {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.comment__text {
+  margin-top: 0.35rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment__text--removed {
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+/* Acciones */
+.comment__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.6rem;
+  min-width: 0;
+}
+
+.comment__vote,
+.comment__action,
+.comments__submit,
+.comments__retry {
+  font: inherit;
+}
+
+.comment__vote,
+.comment__action {
+  min-height: 2rem;
+  min-width: 2rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.comment__vote {
+  min-width: 2rem;
+  font-weight: 700;
+}
+
+.comment__score {
+  min-width: 1.25rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.comment__action {
+  padding-inline: 0.1rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Solo lo interactivo usa rosado, y solo al tocarlo o al marcarlo. */
+@media (hover: hover) and (pointer: fine) {
+  .comment__vote:hover,
+  .comment__action:hover,
+  .comments__submit:hover {
+    color: var(--color-accent);
+  }
+}
+
+.comment__vote:focus-visible,
+.comment__action:focus-visible,
+.comments__retry:focus-visible,
+.comments__submit:focus-visible,
+.comments__input:focus-visible {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 3px;
+}
+
+.comment__vote[aria-pressed='true'] {
+  color: var(--color-accent);
+}
+
+.comment__vote[aria-disabled='true'],
+.comment__action[aria-disabled='true'],
+.comments__submit[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Respuestas anidadas: el contenedor no tiene sangría; la sangría de cada
+   nivel la aportan los contenedores de los padres con data-indent 0-2. */
+.comment__replies {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+/* La sangría se aplica solo a hijos de padres con data-indent 0-2; a partir
+   del indent 3 no se añade sangría ni línea. */
+.comment[data-indent='0'] > .comment__replies,
+.comment[data-indent='1'] > .comment__replies,
+.comment[data-indent='2'] > .comment__replies {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--color-rule);
+}
+
+@media (min-width: 481px) {
+  .comment[data-indent='0'] > .comment__replies,
+  .comment[data-indent='1'] > .comment__replies,
+  .comment[data-indent='2'] > .comment__replies {
+    padding-left: 1.5rem;
+  }
+}
+
+/* Formularios */
+.comments__form,
+.comment__reply,
+.comment__vote-panel,
+.comment__confirm {
+  margin-top: 1rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.comments__form {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.comments__field {
+  margin-top: 0.9rem;
+}
+
+.comments__field:first-child {
+  margin-top: 0;
+}
+
+.comments__label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.comments__input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-control);
+  background: transparent;
+  color: var(--color-ink);
+  line-height: 1.6;
+}
+
+.comments__textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.comments__input[aria-invalid='true'] {
+  border-color: var(--color-accent);
+}
+
+.comments__counter {
+  margin-top: 0.35rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.comments__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.comments__turnstile,
+.comment__turnstile {
+  margin-top: 1rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.comments__form-status {
+  min-height: 1.5em;
+  margin-top: 0.75rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.comments__form-status:not(:empty) {
+  color: var(--color-ink);
+}
+
+.comments__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  margin-top: 0.9rem;
+}
+
+.comments__submit {
+  min-height: 2.25rem;
+  padding: 0.45rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-control);
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.comments__submit:hover,
+.comments__submit:focus-visible {
+  border-bottom-color: var(--color-accent);
+}
+
+/* Panel de voto y confirmación de borrado */
+.comment__vote-panel,
+.comment__confirm {
+  padding-top: 0.75rem;
+}
+
+.comment__vote-label,
+.comment__confirm-text {
+  margin-bottom: 0.5rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.comment__confirm-yes {
+  min-height: 2rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.comment__confirm-yes[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.comment__confirm-yes:focus-visible {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 3px;
+}
