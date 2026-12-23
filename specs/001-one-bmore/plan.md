@@ -552,3 +552,23 @@ independiente de otra familia y aprobación de Luis antes de cerrar T14. T14 pue
 como interfaz implementada, pero la validación final de comentarios no se da por hecha sin la
 puerta de integración de T16: Worker compilado + Supabase real + Turnstile real + dominio
 final, con `list`, `post` visible, voto desde otra red, borrado y cuarentena, y limpieza.
+
+## Operación: mantener Supabase despierto (T16)
+
+Supabase pausa los proyectos del plan gratuito tras 7 días sin actividad (pasó el
+2026-11-18). Decisión: un cron diario de GitHub Actions
+(`.github/workflows/supabase-keepalive.yml`, `23 4 * * *` UTC, fuera de la hora en punto)
+llama a `POST /_actions/comments.list/` con el slug `lo-que-provocan-tus-ojos`. Es el mismo
+camino REST que una visita real al artículo: no hay secretos en GitHub ni cambios en el
+Worker. El job falla si el HTTP no es 2xx (`curl -f`) o si falta `"comments"` en la
+respuesta. `workflow_dispatch` permite lanzarlo a mano.
+
+Límites conocidos:
+
+- En un repositorio público, GitHub desactiva los workflows programados tras 60 días sin
+  actividad del repositorio (reactivar en Actions → Supabase keepalive → Enable workflow).
+- Cualquier visita al artículo también mantiene activo Supabase.
+- Si el artículo cambia de slug o pasa a borrador hay que actualizar el slug del workflow;
+  `tests/keepalive.test.mjs` lo vigila.
+- Rotar `COMMENT_TOKEN_SECRET`: la advertencia está en «Token y almacenamiento»; no se
+  repite aquí.

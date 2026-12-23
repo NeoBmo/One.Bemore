@@ -36,7 +36,7 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | T14b | Concha, estilos, hilo y formulario principal | `feat/comments-ui` | RF-24, RF-27, RF-32, RF-34, RF-36 | validada |
 | T14c | Respuestas, votos, borrado y ramas retiradas | `feat/comments-ui` | RF-28 a RF-32, RF-37, RF-38 | implementada |
 | T15 | Puerta de calidad y revisión independiente | `chore/launch` | Aceptación | pendiente |
-| T16 | Renombrar repositorio y desplegar | `chore/launch` | Aceptación | pendiente |
+| T16 | Renombrar repositorio y desplegar | `chore/launch` | Aceptación | en_progreso |
 
 ### Criterios de T14 (hecho cuando)
 
@@ -71,7 +71,6 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | T12 | Aprobar el proyecto nuevo de Supabase |
 | T14 | Aprobar el plan de la interfaz antes de implementar (riesgo alto) y revisar el hilo en navegador |
 | T16 | Sitekey y secreta reales, hostnames permitidos del widget (`workers.dev` actual, dominio final y `www` si aplica), prueba en cada hostname y puerta de integración con dominio final y Worker compilado + Supabase real + Turnstile real (list, post visible, voto desde otra red, borrado y cuarentena, con limpieza) |
-| T16 | Decidir la mitigación de la pausa de Supabase a los 7 días sin actividad (keepalive/cron o plan) y documentar que rotar `COMMENT_TOKEN_SECRET` rompe `mine` y el borrado de comentarios existentes |
 | T16 | Aprobar push, PR, renombre y despliegue |
 | Cuando exista | Enviar el dibujo de su hija para el logo |
 
@@ -104,3 +103,4 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | 2026-12-15 | T14 revisada por dos revisores ciegos: sin inferencia de voto por puntuación, sitekey verificable, secuencia de `post` y ciclo de Turnstile definidos, árbol DOM y foco normativos, verificación de voto real (o no validada) y puerta de integración en T16 |
 | 2026-12-16 | T14b/T14c implementadas en `feat/comments-ui`: concha Astro, estilos globales, controlador (list/post/voto/borrado/respuestas), Turnstile explícito perezoso y respaldo en memoria. `npm run test` (110), `npm run lint` y `npm run build` pasan sin variables de entorno; falta verificación en navegador real (coordinator). |
 | 2026-12-21 | T14a y T14b validadas con aprobación de Luis: revisión cruzada APROBADA, 115 tests, verificación visual en navegador (.astro/t14-visual y .astro/t14-visual-2) y REST real de Supabase confirmada (lectura y 3 RPC, 0 filas de prueba). T14c sigue implementada hasta el voto con dos IPs reales en la puerta T16. |
+| 2026-12-23 | T16: keepalive diario de Supabase con GitHub Actions en `.github/workflows/supabase-keepalive.yml` (llama a `comments.list`, sin secretos en GitHub) y test `tests/keepalive.test.mjs`; la rotación de `COMMENT_TOKEN_SECRET` ya está documentada en plan.md «Token y almacenamiento»; pendientes de T15/T16: voto con éxito desde otra IP (valida T14c), borrado, cuarentena, limpieza de filas, hostnames del widget y prueba en cada hostname, renombre del repositorio y aprobación de push/PR/deploy, y los arreglos de T15 (cabeceras de seguridad y HTTPS, política de privacidad/enlaces legales, `og:image`, pie en `/blog/` y `/sobre-mi/`, rendimiento de campo). |
