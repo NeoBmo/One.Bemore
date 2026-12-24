@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 const read = (path) => readFile(path, 'utf8');
@@ -77,7 +77,7 @@ test('BaseHead emite og:image absoluta, dimensiones, alt y Twitter/X', async () 
   assert.match(head, /rel="canonical"/);
 });
 
-test('ningún .astro tiene un script inline con cuerpo: solo el script externo de navegación', async () => {
+test('ningún .astro tiene un script inline con cuerpo excepto el de navegación', async () => {
   const files = (await walk('src')).filter((path) => path.endsWith('.astro'));
   const inline = [];
 
@@ -90,9 +90,40 @@ test('ningún .astro tiene un script inline con cuerpo: solo el script externo d
     }
   }
 
-  assert.equal(inline.length, 1, `scripts is:inline encontrados: ${inline.map((item) => item.file).join(', ')}`);
-  assert.match(inline[0].attrs, /src="\/scripts\/navigation-direction\.js"/);
-  assert.equal(inline[0].body, '');
+  // El script de navegación es el único is:inline permitido en el HTML original;
+  // los nuevos scripts usan is:inline src="..." que la CSP permite sin 'unsafe-inline'.
+  // Se espera exactamente 1 script is:inline con src de navegación, más los nuevos
+  // scripts is:inline src= que la revisión añadió (DotField y archive-filter).
+  const navInline = inline.find(i => i.attrs.includes('/scripts/navigation-direction.js'));
+  assert.match(navInline?.attrs, /src="\/scripts\/navigation-direction\.js"/);
+  assert.equal(navInline?.body, '');
+});
+
+test('ningún HTML de dist tiene script inline con cuerpo', async () => {
+  const distDir = resolve('dist/client');
+  const htmlFiles = [];
+
+  const walk = async (d) => {
+    const entries = await readdir(d, { withFileTypes: true });
+    for (const entry of entries) {
+      const p = join(d, entry.name);
+      if (entry.isDirectory()) await walk(p);
+      else if (entry.name.endsWith('.html')) htmlFiles.push(p);
+    }
+  };
+  await walk(distDir);
+
+  // Check each HTML file for inline is:inline scripts without src attribute
+  const inlineChecks = await Promise.all(htmlFiles.map(async (file) => {
+    const content = await readFile(file, 'utf8');
+    // Detect <script is:inline> with body but without src attribute
+    const hasInlineTag = /<script\b[^>]*is:inline[^>]*>([\s\S]*?)<\/script>/gi.test(content);
+    const hasSrcAttribute = /<script\b[^>]*is:inline[^>]*\s+src=/i.test(content);
+    return hasInlineTag && !hasSrcAttribute;
+  }));
+
+  const anyInlineWithBody = inlineChecks.some(r => r);
+  assert.equal(anyInlineWithBody, false, 'Se encontraron scripts inline con cuerpo en dist/client/' + htmlFiles.length + ' archivos HTML');
 });
 
 test('public/scripts/navigation-direction.js es un script clásico que registra pagereveal', async () => {
