@@ -61,6 +61,12 @@ comentarios, `@astrojs/cloudflare` 14 y `wrangler`. Supabase se usa por su API R
 | `src/lib/comments/supabase-store.ts` | Adaptador REST; solo llama a las funciones atómicas |
 | `src/lib/comments/turnstile.ts` | Verificación del desafío con Cloudflare |
 | `wrangler.jsonc`, `.dev.vars.example` | Worker `one-bemore` (el nombre del panel de Cloudflare) y variables locales de prueba, incluida `TURNSTILE_SITE_KEY` |
+| `src/worker.ts` | Entrypoint propio de Cloudflare: redirección HTTPS y cabeceras de seguridad (T15) |
+| `src/lib/security.ts` | Funciones puras de cabeceras, CSP y redirección (T15) |
+| `src/pages/privacidad.astro` | Política de privacidad (T15) |
+| `public/og-image.png`, `scripts/generate-og-image.mjs` | Imagen social genérica 1200×630 y su generador puntual (T15) |
+| `tests/security.test.mjs` | Tests de cabeceras, CSP y redirección (T15) |
+| `tests/launch-quality.test.mjs` | Guardas de metadatos, privacidad, enlaces y `og:image` (T15) |
 | `supabase/migrations/**` | Esquema y RLS |
 | `tests/*.test.mjs` | Lógica pura |
 
@@ -552,6 +558,293 @@ independiente de otra familia y aprobación de Luis antes de cerrar T14. T14 pue
 como interfaz implementada, pero la validación final de comentarios no se da por hecha sin la
 puerta de integración de T16: Worker compilado + Supabase real + Turnstile real + dominio
 final, con `list`, `post` visible, voto desde otra red, borrado y cuarentena, y limpieza.
+
+## Puerta de calidad (T15)
+
+Rama `chore/launch`, perfil `con-suite`, sin dependencias nuevas y con TDD. Luis ya
+autorizó push, PR y merge de `chore/launch` a `main` al cerrar T15; el renombre ya está
+hecho (`NeoBmo/One.Bemore`, fork de `ROCKOdeveloper/blogrdeveloper`) y las decisiones de
+datos públicos siguen cerradas (responsable Luis Rodríguez, contacto
+`https://github.com/NeoBmo`, jurisdicción Colombia). El despliegue no se da por
+automático: se confirma con Luis y se verifica tras el merge.
+
+### Archivos
+
+| Ruta | Responsabilidad |
+|---|---|
+| `wrangler.jsonc` | `main: "./src/worker.ts"` y `assets.run_worker_first: true`; conserva `directory`, `binding: "ASSETS"`, `observability` y `compatibility_date` |
+| `src/worker.ts` | Entrypoint de Cloudflare: redirección HTTPS, llamada a `handle` del adaptador y aplicación de cabeceras |
+| `src/lib/security.ts` | `SECURITY_HEADERS`, `httpsRedirect(url)` y `applySecurityHeaders(response, options)`; puro, sin Astro ni Cloudflare, testeable con Node |
+| `src/components/BaseHead.astro` | Sustituye el `<script is:inline>` de `pagereveal` por `<script is:inline src="/scripts/navigation-direction.js"></script>` y añade `og:image` y Twitter/X |
+| `public/scripts/navigation-direction.js` | Script clásico del propio origen que registra `pagereveal` antes de la primera revelación (extraído de `BaseHead.astro`) |
+| `src/components/SiteFooter.astro`, `src/layouts/Page.astro` | Opción A del pie (o, si Luis elige B, `SiteHeader.astro` y `Comments.astro`) y enlace «Privacidad» |
+| `src/pages/privacidad.astro` | Página `/privacidad/` con `Page` y `prose.css` |
+| `public/og-image.png` | PNG 1200×630, genérico para todo el sitio |
+| `scripts/generate-og-image.mjs` | Generador puntual con `sharp` (ya instalado como dependencia de Astro); no entra en build ni en `package.json` |
+| `tests/security.test.mjs` | Tests puros de cabeceras, CSP, redirección y aplicación a respuestas |
+| `tests/launch-quality.test.mjs` | Guardas estáticas de `og:image`, metadatos, ausencia de scripts inline, enlace legal y contenido esencial de privacidad |
+
+No se tocan `package.json`, `package-lock.json`, `astro.config.mjs` (no se usa
+`security.csp` de Astro), Supabase ni el dominio/acciones de comentarios.
+
+### Cabeceras de seguridad
+
+Se emiten desde el Worker para que cubran páginas, respuestas de Actions, assets,
+redirecciones y 404. No sirve `_headers` en `public/`: solo aplica a assets estáticos,
+no a respuestas del Worker (documentado por Astro), y `security.csp` de Astro emite
+`<meta>` (sin `frame-ancestors` ni HSTS) y tiene limitaciones con Shiki y estilos
+inline. Con `assets.run_worker_first: true` toda petición pasa por `src/worker.ts`
+antes de servir el asset, así que ninguna respuesta queda sin cabeceras.
+
+| Cabecera | Valor exacto |
+|---|---|
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
+| `Strict-Transport-Security` | `max-age=31536000` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` |
+| `X-Frame-Options` | `DENY` |
+
+- **Por qué cada pieza de la CSP.** `script-src` solo admite el bundle propio
+  (`/_astro/*.js`, más `/scripts/navigation-direction.js` que ya es `'self'`) y el script
+  de Turnstile (`challenges.cloudflare.com`, documentado por Cloudflare); ningún script
+  usa `is:inline` con cuerpo inline. `frame-src` permite el iframe de Turnstile y
+  `connect-src` incluye `'self'` para Astro Actions y `challenges.cloudflare.com` por si
+  Turnstile hace peticiones (pre-clearance). `style-src` lleva `'unsafe-inline'` porque
+  `<Font>` de Astro (`node_modules/astro/components/Font.astro:26`) emite un `<style>`
+  inline con `@font-face` y la variable `--font-reading`, y `inlineStylesheets: 'auto'`
+  puede insertar CSS pequeño en `<style>` (`plugin-css.js`, umbral de 4096 bytes);
+  además Shiki (`css-variables`) y `view-transition-name` en `Post.astro`/`PostRow.astro`
+  usan atributos `style`. No se renderiza HTML de usuario (el texto de comentarios se
+  inserta con `textContent`), así que el riesgo de estilos inline es bajo y `script-src`
+  sigue estricto; si se quisiera quitar `'unsafe-inline'` habría que externalizar el CSS
+  de la fuente y usar hashes, fuera del alcance de T15. `img-src` necesita `data:` por la
+  máscara SVG de `base.css`. La fuente la autoaloja Astro en `/_astro/`, así que no hay
+  orígenes externos de fuentes. `frame-ancestors 'none'` y `X-Frame-Options: DENY`
+  impiden incrustar el sitio; no afectan al iframe de Turnstile.
+- **HSTS conservador.** Sin `includeSubDomains` ni `preload` para no comprometer
+  subdominios; solo se añadirá `includeSubDomains`/preload con dominio propio y
+  decisión de Luis. El navegador ignora HSTS sobre HTTP, pero la redirección ya lo pasa
+  a HTTPS.
+- **Desarrollo.** En `astro dev` (`import.meta.env.DEV`) se omiten las cabeceras CSP
+  para no romper la barra de desarrollo de Astro (usa estilos en shadow DOM y HMR);
+  el resto de cabeceras no molesta. `astro preview` y producción sí llevan CSP. La
+  verificación de CSP se hace sobre el build (`npm run preview` o producción).
+- **Sin cookies, sin consentimiento.** No hay cookies propias ni analítica, de modo que
+  no hace falta banner; la política de privacidad lo explica.
+
+### Entrypoint y módulo de seguridad
+
+`wrangler.jsonc`:
+
+```jsonc
+{
+  "main": "./src/worker.ts",
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  }
+}
+```
+
+`src/worker.ts` importa `{ handle }` de `@astrojs/cloudflare/handler` (exportado por
+`@astrojs/cloudflare` 14.4.9; mismo patrón recomendado por la documentación del
+adaptador) y exporta `{ async fetch(request, env, ctx) }`:
+
+1. Construye `new URL(request.url)` y llama a `httpsRedirect(url)`; si devuelve destino,
+   responde `308` con `Location` y cabeceras de seguridad aplicadas.
+2. Si no, `const response = await handle(request, env, ctx)`; `handle` ya sirve assets,
+   páginas, redirecciones de Astro y Actions.
+3. Devuelve `applySecurityHeaders(response, { csp: !import.meta.env.DEV })`.
+
+`handle` tipa `env` y `ctx` con `Env`/`ExecutionContext` globales de Cloudflare que no
+están instalados como dependencia; con `skipLibCheck` de Astro se usa
+`Parameters<typeof handle>[1]` y `[2]` en el entrypoint para no añadir dependencias. Si
+`astro check` se queja, se añaden declaraciones ambientales mínimas en `src/env.d.ts`
+sin instalar `@cloudflare/workers-types`.
+
+`src/lib/security.ts` (puro):
+
+- `SECURITY_HEADERS: Readonly<Record<string, string>>` con los seis valores de la tabla.
+- `httpsRedirect(url: URL): string | null`: devuelve `null` si el protocolo no es
+  `http:` o si el host es loopback (`localhost`, `127.0.0.1`, `::1`, `[::1]`,
+  `0.0.0.0`); si no, devuelve la misma URL con `https:`, misma ruta y consulta, sin
+  puerto `:80`.
+- `applySecurityHeaders(response: Response, options?: { csp?: boolean }): Response`:
+  conserva estado, `statusText`, cuerpo y cabeceras originales, sobrescribe las seis
+  cabeceras de seguridad y reañade una a una las `Set-Cookie` si el runtime expone
+  `getSetCookie()`; con `csp: false` omite solo `Content-Security-Policy`. Funciona con
+  cuerpo `null` (204, 304, HEAD y redirecciones). Es idempotente: aplicarla dos veces no
+  duplica cabeceras.
+
+Efecto de `run_worker_first: true`: todos los requests (incluidos assets) cuentan como
+invocación del Worker; con 100 000/día gratis y un blog personal es aceptable a cambio
+de cubrir también assets y 404. `observability` ya está activo para vigilarlo.
+
+### Redirección HTTPS
+
+Solo en producción no local: una petición `http://one-bemore.neobmo.workers.dev/blog/?tipo=reflexion`
+responde `308` (permanente, conserva método y cuerpo) a la URL equivalente con `https://`.
+`astro dev` y `astro preview` en `http://localhost:*` no redirigen, para poder trabajar
+en local. La redirección se evalúa antes de `handle`; su respuesta también lleva las
+cabeceras de seguridad. Si más adelante se activa «Always Use HTTPS» en Cloudflare, la
+redirección del Worker no llega a ejecutarse y no estorba. Si un proxy intermedio
+confunde el esquema, se revisará con `cf-visitor` como alternativa.
+
+### Política de privacidad y pie
+
+`/privacidad/` (`src/pages/privacidad.astro`, `title="Privacidad"`, `.prose`) debe decir
+la verdad del código, sin textos de relleno:
+
+- **Responsable:** Luis Rodríguez, contacto `https://github.com/NeoBmo`, Colombia.
+  Fecha de actualización visible.
+- **Datos que se tratan al comentar:** alias (opcional; si se omite se genera
+  `Lector-XXXXXX`), texto, comentario padre, fecha, estado de moderación
+  (`visible`/`quarantined`/`hidden`/`deleted`) y marca `author_deleted`; IP solo como
+  hash SHA-256 con sal secreta (`IP_HASH_SALT`, nunca en claro; IPv6 normalizada a /64);
+  token de lector en `localStorage` (`onebemore:token:v1`) y solo su hash HMAC en
+  Supabase; votos (`±1`) con hash de lector e IP, y registros de voto por IP en
+  `onebemore:votes:v1` y en la tabla de eventos, que se purgan al siguiente voto. No hay
+  cuentas, correo ni cookies propias.
+- **Finalidades:** publicar, moderar (incluida cuarentena automática), ordenar por
+  votos, permitir que el autor borre lo suyo y prevenir abuso (límite de 5 comentarios
+  y 60 votos por IP cada 10 minutos, campo trampa y Turnstile).
+- **Turnstile:** solo se carga al interactuar con comentarios; el widget viene de
+  `challenges.cloudflare.com` y Cloudflare recibe datos técnicos (IP, navegador) según su
+  propia política; enlazar la política de Cloudflare.
+- **Proveedores:** Cloudflare (Worker y Turnstile) y Supabase (base de datos en
+  `sa-east-1`, Brasil) como encargados; no se venden ni ceden datos a otros.
+- **Conservación:** comentarios mientras exista el blog o hasta su borrado/solicitud;
+  los eventos de voto se purgan al votar; no hay purga automática de comentarios. El
+  autor puede borrar su comentario con su token (puede quedar «Comentario retirado.»).
+- **Derechos (Colombia):** Ley 1581 de 2012 y Decreto 1377 de 2013; conocer, actualizar,
+  rectificar, suprimir y revocar la autorización; presentar quejas ante la
+  Superintendencia de Industria y Comercio (SIC); cómo ejercerlos mediante el borrado
+  con token o el contacto de GitHub.
+- **Sin cookies ni rastreadores:** no hay analítica, publicidad ni perfilado; por eso no
+  hay banner de cookies.
+
+**Enlace en todas las páginas (opción A aprobada 2026-12-24).** Se implementó la opción A, recomendada por RF-43 y aprobada el 2026-12-24:
+
+| Opción | Qué cambia | Estado |
+|---|---|---|
+| A | `SiteFooter` añade un enlace `Privacidad` (`ink-link`) y `Page.astro` pone `footer = true` por defecto; todas las páginas llevan pie | **Aprobada** - enlaces en inicio, `/blog/`, `/sobre-mi/`, artículos, 404 y `/privacidad/` |
+| B | Se mantiene `footer = false` por defecto; «Privacidad» entra en `SiteHeader` (variante página y variante artículo) y se añade una nota con enlace en `Comments.astro`; el pie de inicio también enlaza | Descartada (opción A aprobada) |
+
+### Imagen social (`og:image`)
+
+- **Archivo:** `public/og-image.png`, PNG 1200×630, fondo negro `#000`, la cara del
+  dibujo en rosado `#f472b6` (reutilizando el trazado de `favicon.svg`/`face.svg`),
+  «One.Bemore» en `#ececec` y «Un cuaderno abierto.» en `#9a9a9a`; sin esquinas
+  redondeadas, sin degradados. Se sirve en `/og-image.png`.
+- **Reproducible:** `scripts/generate-og-image.mjs` compone un SVG con esos elementos y
+  lo rasteriza con `sharp` (`node scripts/generate-og-image.mjs`), ya presente en
+  `node_modules` como dependencia de Astro. Es una ejecución puntual, no forma parte de
+  `npm run build`; el PNG se versiona. Si en el futuro no hubiera Sharp, se regenera a
+  mano con estas medidas y colores.
+- **Metadatos en `BaseHead.astro`:** `const image = new URL('/og-image.png', Astro.site)`
+  y etiquetas `og:image` (absoluta), `og:image:width` `1200`, `og:image:height` `630`,
+  `og:image:type` `image/png`, `og:image:alt`; `twitter:card` `summary_large_image`,
+  `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`. Se
+  conservan `og:type` (`article` en artículos), `og:locale es_CO`, canonical y el resto.
+- **Alcance:** imagen genérica para todas las páginas; la imagen por artículo sigue en
+  «Después». Los recolectores sociales pueden cachear metadatos viejos tras desplegar.
+
+### Dependencias de build (`npm audit`)
+
+Estado de partida (2026-12-23): `npm audit` da 13 avisos (7 moderate, 6 high) **solo en
+herramientas de build** (`wrangler`, `@cloudflare/vite-plugin`, `miniflare`, `ws`,
+`css-select` y `domutils` vía `astro → svgo`), 0 en runtime. `npm audit fix --dry-run`
+propone subidas no-major que dejarían el total en 13; el resto exige cambios breaking
+(Astro incluido). Decisión: **no ejecutar `npm audit fix` ni `--force` en T15** y no
+tocar `package.json`/`package-lock.json`; verificar y anotar `npm audit --omit=dev`
+(debe dar 0) y el recuento completo con fecha en el Registro. Si `--omit=dev` deja de ser
+0, parar y consultar a Luis antes de cambiar dependencias. El arreglo se pospone como
+«Revisar dependencias de build tras el lanzamiento» (en `spec.md`, Sugerencias).
+
+### Verificación y pruebas
+
+**Tests (TDD antes de cada módulo).**
+
+- `tests/security.test.mjs`: `httpsRedirect` (https y loopback dan `null`; HTTP público
+  conserva ruta y consulta; puerto 80 fuera); `SECURITY_HEADERS` con la CSP exacta
+  (Turnstile en `script-src`/`frame-src`/`connect-src`, `'unsafe-inline'` solo en
+  `style-src`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri` y
+  `form-action` en `'self'`, sin `unsafe-eval` ni `unsafe-inline` en `script-src`);
+  `applySecurityHeaders` sobre 200, 204/304, HEAD, 404 y respuesta con dos `Set-Cookie`
+  (conserva estado, cabeceras y cuerpo; sobrescribe cabeceras de seguridad; `csp: false`
+  omite solo CSP; idempotente).
+- `tests/launch-quality.test.mjs`: `public/og-image.png` tiene firma PNG y cabecera IHDR
+  1200×630; `BaseHead.astro` contiene `og:image`, dimensiones, tipo, alt y las etiquetas
+  de Twitter/X; ningún `.astro` de `src/` tiene `<script is:inline>` con cuerpo inline
+  (el único `is:inline` es `<script is:inline src="/scripts/navigation-direction.js">`);
+  `/privacidad/` existe y su contenido cubre responsable, contacto, hashes,
+  `localStorage`, Turnstile, Supabase, conservación y derechos; el enlace «Privacidad»
+  está en los componentes que correspondan a la opción aprobada.
+- Guardar que `wrangler.jsonc` declara `main: "./src/worker.ts"` y
+  `assets.run_worker_first: true`.
+
+**Comandos y comprobaciones locales.**
+
+1. `npm run test`, `npm run lint`, `npm run build` pasan sin variables de entorno.
+2. `dist/server/wrangler.json` lleva `run_worker_first: true` y un `main` que apunta al
+   worker compilado desde `src/worker.ts` (no al entrypoint por defecto
+   `@astrojs/cloudflare/entrypoints/server`); `npx wrangler deploy --dry-run` (sin
+   desplegar) termina correctamente.
+3. `npm run dev`: home, `/blog/`, `/sobre-mi/`, artículo y `/privacidad/` cargan; CSS,
+   fuentes, `/favicon.svg`, `/og-image.png`, `/rss.xml` y buscador funcionan; la barra de
+   desarrollo de Astro se usa con normalidad (CSP omitida en dev).
+4. `npm run preview`: comprobar cabeceras en `/`, `/blog/`, `/sobre-mi/`, `/privacidad/`,
+   un artículo, `/rss.xml`, `/sitemap-index.xml`, `/robots.txt`, `/favicon.svg`,
+   `/og-image.png`, un asset `/_astro/*`, una ruta 404 y `/_actions/comments.list/`;
+   `/about` redirige a `/sobre-mi/` con cabeceras; `/.dev.vars`, `/.env`, `/.git/config`,
+   `/server/` y `/dist/` siguen en 404 con cabeceras. En navegador real (escritorio y
+   375 px), la consola no muestra violaciones CSP; las transiciones adelante/atrás/subir
+   siguen funcionando con `/scripts/navigation-direction.js` (registro temprano de
+   `pagereveal`); `view-transition-name` y la fuente se aplican; el widget
+   de Turnstile carga bajo CSP con una sitekey ficticia de formato real (`0x4…`) en el
+   build (Turnstile real y flujo de comentarios se validan en T16).
+5. `npm audit --omit=dev` y `npm audit`: anotar resultados y fecha.
+6. Revisión visual de `/privacidad/`, pie elegido y `og-image.png` en escritorio y
+   375 px, con `prefers-reduced-motion`; pasar `web-quality-gate` y medir rendimiento
+   móvil con Lighthouse o `slow-network-check` sobre preview/producción, guardando la
+   evidencia en `.astro/` (ignorado por git) y el resumen en el Registro, sin inventar
+   métricas.
+
+**Despliegue y verificación post-deploy.**
+
+1. Antes de fusionar: revisión independiente de otra familia (`blind-review`) con
+   `APROBADO` y aprobación de Luis; luego push, PR y merge de `chore/launch` a `main`
+   (ya autorizados).
+2. Tras el merge, comprobar si el sitio producido se actualizó (hay un workflow de
+   keepalive, no de deploy; no dar por hecho Workers Builds). Si no se actualizó, pedir
+   a Luis desplegar: `npm run build` y `npx wrangler deploy` sin `-c` (usa
+   `dist/server/wrangler.json`; `.dev.vars` copiado a `dist/server/` no se sirve), o desde
+   el panel de Cloudflare.
+3. Sobre producción (`https://one-bemore.neobmo.workers.dev` o dominio final): cabeceras
+   en rutas, assets y 404; `http://<host>/<ruta>?x=1` responde `308` con `Location`
+   `https://…`; `https://<host>/og-image.png` responde 200 `image/png`; HTML con
+   `og:image`/Twitter absolutos y enlace «Privacidad» en todas las páginas; `/privacidad/`
+   correcta; Turnstile real carga sin violaciones CSP y el flujo de comentarios se
+   completa (puerta de integración de T16); consola limpia también a 375 px. Anotar el
+   resultado y la fecha en el Registro.
+
+### Riesgos y decisiones
+
+| Caso | Decisión o comportamiento |
+|---|---|
+| `run_worker_first: true` | Todo request pasa por el Worker y consume invocación; con 100 000/día y tráfico bajo es aceptable para cubrir assets y 404. Si se acercara al límite, revisar plan o patrones selectivos (perdiendo cabeceras en assets) |
+| Entrypoint propio y adaptador | `@astrojs/cloudflare` va fijado `^14.4.9`; el build debe compilar `src/worker.ts` como worker (el `main` del `dist/server/wrangler.json` generado apunta al artefacto compilado) y conservar `run_worker_first: true`. Verificar dev, preview, build y `deploy --dry-run`; no actualizar el adaptador en T15 |
+| CSP rompe Turnstile o una animación | `tests/launch-quality.test.mjs` impide nuevos `<script is:inline>` con cuerpo inline; si Turnstile necesita otro origen, añadir solo el que documente Cloudflare, nunca `'unsafe-inline'` en scripts. Verificar el widget en preview con sitekey ficticia y en producción con la real |
+| `style-src 'unsafe-inline'` | Necesario para el `<style>` inline de `<Font>` (Astro), CSS pequeño inline y atributos `style` de Shiki/`view-transition-name`; `script-src` sigue sin `'unsafe-inline'` ni `'unsafe-eval'` y no se renderiza HTML de usuario. Quitarlo exigiría externalizar el CSS de la fuente y hashes |
+| Redirección HTTPS y proxies | Solo `http:` fuera de loopback; si Cloudflare añade «Always Use HTTPS» o un proxy cambia el esquema, comprobar que no hay bucles; alternativa `cf-visitor` si hiciera falta |
+| HSTS | `max-age=31536000` sin subdominios ni preload; no ampliar sin decisión de Luis y dominio propio con todos los subdominios en HTTPS |
+| Privacidad desactualizada | El texto sigue al código (hash de IP, token, votos, Turnstile, Supabase); los tests guardan los puntos esenciales y cualquier cambio en datos de comentarios obliga a revisar `/privacidad/` |
+| `og:image` genérica y caché social | La imagen por artículo queda para después; tras desplegar, las redes pueden mostrar metadatos viejos hasta refrescar su caché |
+| `npm audit` | 13 avisos solo de tooling/build documentados; `--omit=dev` debe ser 0; prohibido `--force` o cambios major en T15; revisión posterior al lanzamiento |
+| Despliegue no automático | Verificación post-merge obligatoria; si el merge no despliega, `npx wrangler deploy` tras el build o panel de Cloudflare, con Luis. Las comprobaciones de producción no se dan por hechas sin ejecutarse |
+| Pie A/B | No se implementa hasta que Luis elija; ambas opciones cumplen RF-43 y la recomendación es A |
 
 ## Operación: mantener Supabase despierto (T16)
 
