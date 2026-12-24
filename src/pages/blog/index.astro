@@ -59,7 +59,11 @@ const posts = await getPosts();
   <button class="archive__more press" type="button" data-more hidden>Ver más</button>
 </Page>
 
-<script is:inline src="/scripts/archive-filter.js"></script>
+<script>
+  import { initArchiveFilter } from '../../scripts/archive-filter';
+
+  initArchiveFilter();
+</script>
 
 <style>
   .archive__header {
