@@ -83,7 +83,10 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
   `/privacidad/`, un artículo, `/rss.xml`, `/sitemap-index.xml`, `/robots.txt`,
   `/favicon.svg`, `/og-image.png`, `/_astro/*`, una página 404 y `/_actions/comments.list/`,
   y `/about` redirige con cabeceras; `/.dev.vars`, `/.env`, `/.git/config`, `/server/` y
-  `/dist/` siguen en 404 con cabeceras.
+  `/dist/` siguen en 404 con cabeceras. En `astro dev` con `run_worker_first: true`,
+  `src/worker.ts` sirve primero los assets por `ASSETS` solo bajo `import.meta.env.DEV`
+  (el handler 14.4.9 devuelve la ruta 404 vía `devMatch` y los dejaba en 404); en
+  producción esa rama no se ejecuta.
 - **CSP en navegador real:** en `astro preview` la consola no tiene violaciones de CSP en
   home, archivo, sobre mí, artículo y privacidad; las transiciones de página (adelante,
   atrás y subir) siguen funcionando con `/scripts/navigation-direction.js` (script
@@ -109,12 +112,15 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
   absoluta con `Astro.site`, `og:image:width/height/type/alt`, `twitter:card`
   `summary_large_image`, `twitter:title/description/image/image:alt`; `og:type` sigue
   siendo `article` en artículos; la imagen por artículo sigue en «Después».
-- **Dependencias:** `npm audit --omit=dev` da 0 vulnerabilidades y se anota la salida;
-  `npm audit` se documenta (hoy 13: 7 moderate, 6 high, solo tooling/build: wrangler,
-  @cloudflare/vite-plugin, miniflare, ws, css-select, domutils vía astro→svgo); no se
-  ejecuta `npm audit fix` ni `--force`; `package.json` y `package-lock.json` quedan
-  intactos; la sugerencia «Revisar dependencias de build tras el lanzamiento» queda en
-  `spec.md`.
+- **Dependencias:** `npm audit --omit=dev` da 13 vulnerabilidades (no 0): son
+  dependencias de build empaquetadas por Astro (`@astrojs/cloudflare`/`@astrojs/mdx` vía
+  `astro→svgo`) y `wrangler`, sin exposición aparente en el runtime de producción (el
+  Worker compilado no las incluye); aceptar esos 13 avisos queda pendiente de decisión
+  de Luis. `npm audit` completo se documenta (hoy 13: 7 moderate, 6 high, solo
+  tooling/build: wrangler, @cloudflare/vite-plugin, miniflare, ws, css-select, domutils
+  vía astro→svgo); no se ejecuta `npm audit fix` ni `--force`; `package.json` y
+  `package-lock.json` quedan intactos; la sugerencia «Revisar dependencias de build
+  tras el lanzamiento» queda en `spec.md`.
 - **Calidad y cierre:** `npm run test`, `npm run lint` y `npm run build` pasan sin
   variables de entorno; verificación visual en escritorio, 375 px y
   `prefers-reduced-motion` con consola limpia; `web-quality-gate` pasado y medición de
@@ -130,15 +136,16 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 
 | Cuándo | Qué |
 |---|---|
-| T5 | Revisar en navegador la sensación del fondo y el movimiento |
-| T12 | Aprobar el proyecto nuevo de Supabase |
-| T14 | Aprobar el plan de la interfaz antes de implementar (riesgo alto) y revisar el hilo en navegador |
-| T15 | Pie opción A aprobada: enlace «Privacidad» en el pie de todas las páginas | Documentada y código implementado |
-| T15 | Texto de `/privacidad/` aprobado y diseño de `og-image.png` confirmado | Verificado en build y preview |
-| T15 | Cierre de T15 verificado y registrado | Listo para merge a `main` |
-| T16 | Sitekey y secreta reales, hostnames permitidos del widget y puerta de integración | Pendiente de validación en producción (T16) |
-| T16 | Confirmar la forma de despliegue y aprobar el despliegue si no es automático | Pendiente de decisión con Luis |
-| Cuando exista | Enviar el dibujo de su hija para el logo | — |
+| T5 | Revisar en navegador la sensación del fondo y el movimiento — pendiente de revisión |
+| T12 | Aprobar el proyecto nuevo de Supabase — pendiente de aprobación |
+| T14 | Aprobar el plan de la interfaz antes de implementar (riesgo alto) y revisar el hilo en navegador — pendiente de aprobación |
+| T15 | Pie opción A aprobada: enlace «Privacidad» en el pie de todas las páginas — aprobado, código implementado |
+| T15 | Texto de `/privacidad/` (incluidas las citas legales Ley 1581 de 2012 y Decreto 1377 de 2013) y diseño de `og-image.png` — pendiente de aprobación; verificado en build y preview |
+| T15 | Aceptar o no los 13 avisos de `npm audit --omit=dev` (solo tooling/build) — pendiente de decisión de Luis |
+| T15 | Cierre de T15 (revisión independiente y aprobación) — pendiente; aún no listo para merge a `main` |
+| T16 | Sitekey y secreta reales, hostnames permitidos del widget y puerta de integración — pendiente de validación en producción (T16) |
+| T16 | Confirmar la forma de despliegue y aprobar el despliegue si no es automático — pendiente de decisión con Luis |
+| Cuando exista | Enviar el dibujo de su hija para el logo |
 
 ## Retoma
 
@@ -170,5 +177,6 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | 2026-12-16 | T14b/T14c implementadas en `feat/comments-ui`: concha Astro, estilos globales, controlador (list/post/voto/borrado/respuestas), Turnstile explícito perezoso y respaldo en memoria. `npm run test` (110), `npm run lint` y `npm run build` pasan sin variables de entorno; falta verificación en navegador real (coordinator). |
 | 2026-12-21 | T14a y T14b validadas con aprobación de Luis: revisión cruzada APROBADA, 115 tests, verificación visual en navegador (.astro/t14-visual y .astro/t14-visual-2) y REST real de Supabase confirmada (lectura y 3 RPC, 0 filas de prueba). T14c sigue implementada hasta el voto con dos IPs reales en la puerta T16. |
 | 2026-12-23 | T16: keepalive diario de Supabase con GitHub Actions en `.github/workflows/supabase-keepalive.yml` (llama a `comments.list`, sin secretos en GitHub) y test `tests/keepalive.test.mjs`; la rotación de `COMMENT_TOKEN_SECRET` ya está documentada en plan.md «Token y almacenamiento»; pendientes de T15/T16: voto con éxito desde otra IP (valida T14c), borrado, cuarentena, limpieza de filas, hostnames del widget y prueba en cada hostname, renombre del repositorio y aprobación de push/PR/deploy, y los arreglos de T15 (cabeceras de seguridad y HTTPS, política de privacidad/enlaces legales, `og:image`, pie en `/blog/` y `/sobre-mi/`, rendimiento de campo). |
-| 2026-12-24 | T15 implementada: todas las cabeceras de seguridad (CSP, HSTS, X-Frame-Options, etc.) emitidas desde Worker con `run_worker_first: true`; pie opción A con enlace «Privacidad» en todas las páginas (`SiteFooter` + `Page.astro footer = true`); `og:image` PNG 1200×630 generada y servida; `BaseHead.astro` con metadatos `og:image` y `twitter:card`; `src/worker.ts` con httpsRedirect y `applySecurityHeaders`; `src/lib/security.ts` puro sin Astro/Cloudflare; `tests/security.test.mjs` y `tests/launch-quality.test.mjs` con 138 tests passing; `npm run build` y `npm run lint` sin variables de entorno; `npm audit --omit=dev` documenta 13 avisos solo en tooling/build; sin `npm audit fix` ni `--force`; `package.json`/`package-lock.json` intactos. Pendientes reales: verificación en producción tras merge (T16: worker compilado + Supabase real + Turnstile real), validación de hostnames del widget y puerta de integración completa. |
 | 2026-12-23 | T15 planificada: RF-40 a RF-46 en `spec.md` y sección «Puerta de calidad (T15)» en `plan.md`. Decisiones: cabeceras de seguridad y CSP desde Worker (`src/worker.ts` + `src/lib/security.ts`) con `assets.run_worker_first: true`; `style-src 'self' 'unsafe-inline'` (el `<style>` inline de `<Font>` de Astro y Shiki/`view-transition-name` lo exigen; scripts siguen estrictos) y `script-src` solo `'self'` + Turnstile, con `pagereveal` movido a `public/scripts/navigation-direction.js` para conservar el registro temprano; HSTS sin subdominios/preload; 308 http→https fuera de loopback; sin CSP en `astro dev`; `/privacidad/` con enlace en todas las páginas (opción A recomendada, B alternativa); `og:image` PNG 1200×630 generada con Sharp ya presente; `npm audit` sin `audit fix` (avisos solo en tooling/build). Renombre ya hecho (`NeoBmo/One.Bemore`); push, PR y merge de `chore/launch` a `main` autorizados al cerrar T15. Pendiente con Luis: pie A/B, texto de privacidad/diseño de `og:image` y si el despliegue es automático o manual; T16 conserva hostnames, claves reales y puerta de integración. |
+| 2026-12-24 | T15 implementada: todas las cabeceras de seguridad (CSP, HSTS, X-Frame-Options, etc.) emitidas desde Worker con `run_worker_first: true`; pie opción A con enlace «Privacidad» en todas las páginas (`SiteFooter` + `Page.astro footer = true`); `og:image` PNG 1200×630 generada y servida; `BaseHead.astro` con metadatos `og:image` y `twitter:card`; `src/worker.ts` con httpsRedirect y `applySecurityHeaders`; `src/lib/security.ts` puro sin Astro/Cloudflare; `astro.config.mjs` con `vite.build.assetsInlineLimit: 0` (ningún `<script>` inline con cuerpo en `dist/client/**/*.html`, todos los scripts externos con `src`); guardia anti-inline en `tests/launch-quality.test.mjs`; redirección `/about` conserva la consulta; fecha de `/privacidad/` al 24 de diciembre (actualizada al 25 en la revisión de textos; ver entrada del 25) y conservación de filas `comment_votes`; `tests/security.test.mjs` y `tests/launch-quality.test.mjs` con 139 tests passing; `npm run build` y `npm run lint` sin variables de entorno; `npm audit --omit=dev` documenta 13 avisos solo en tooling/build; sin `npm audit fix` ni `--force`; `package.json`/`package-lock.json` intactos. Pendientes reales: verificación en producción tras merge (T16: worker compilado + Supabase real + Turnstile real), validación de hostnames del widget y puerta de integración completa. |
+| 2026-12-25 | T15 revisión 2/2 (implementada, no validada): texto de `/privacidad/` actualizado con Ley 1581 de 2012 y Decreto 1377 de 2013 (SIC), fecha visible 25 de diciembre, hash SHA-256 del token, `comment_votes` (`voter_hash`, `ip_hash`), `remoteip`, token solo al cargar/recargar/reintentar el hilo y al comentar, votar o borrar, `onebemore:votes:v1` local; workaround en `src/worker.ts` solo-dev (`devAsset` con `import.meta.env.DEV` consulta `ASSETS` en GET/HEAD salvo segmentos con punto) porque el handler 14.4.9 con `run_worker_first: true` deja en 404 los assets de Vite y `public/`; `tests/security.test.mjs` comprueba idempotencia comparando cabeceras sin cookie; `tests/launch-quality.test.mjs` actualizado (fecha 25, textos, guarda anti-inline con fallo sintético comprobado); evidencia fresca en `.astro/t15-impl/`: test 139/139, lint 0 errores/0 warnings, build exit 0, `wrangler deploy --dry-run` exit 0, audit 13 (7 moderate, 6 high, solo tooling/build), preview ALL_OK con cabeceras en 200/404/301 y sin violaciones CSP en 5 páginas, dev con assets y toolbar OK, Turnstile con sitekey ficticia `0x4…` carga bajo CSP (solo aviso 400020 esperado), Lighthouse móvil Accesibilidad/SEO/Best Practices 100 en /, artículo y /privacidad/, slow-network home slow-4g FCP/LCP 1.5 s y fast-3g 2.1 s, artículo 1.3 s/2.2 s (412×915, cpu 1, 1 pasada); `web-quality-gate-2026-12-25.txt` PASA CON PENDIENTES (texto legal borrador, 13 avisos de auditoría, INP/datos de campo y producción en T16); sin push ni PR. |

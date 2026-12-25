@@ -152,9 +152,11 @@ test('applySecurityHeaders es idempotente y no duplica cabeceras ni cookies', ()
   const twice = applySecurityHeaders(once);
 
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
-    assert.deepEqual(twice.headers.getSetCookie().filter((cookie) => cookie === value), [], name);
     assert.equal(twice.headers.get(name), value, name);
   }
+  const withoutCookies = (response) =>
+    Object.fromEntries([...response.headers].filter(([name]) => name.toLowerCase() !== 'set-cookie'));
+  assert.deepEqual(withoutCookies(twice), withoutCookies(once));
   assert.deepEqual(twice.headers.getSetCookie(), ['a=1; Path=/', 'b=2; Path=/']);
   assert.equal(twice.headers.get('content-type'), 'text/plain');
 });

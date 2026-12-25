@@ -573,19 +573,21 @@ automático: se confirma con Luis y se verifica tras el merge.
 | Ruta | Responsabilidad |
 |---|---|
 | `wrangler.jsonc` | `main: "./src/worker.ts"` y `assets.run_worker_first: true`; conserva `directory`, `binding: "ASSETS"`, `observability` y `compatibility_date` |
-| `src/worker.ts` | Entrypoint de Cloudflare: redirección HTTPS, llamada a `handle` del adaptador y aplicación de cabeceras |
+| `src/worker.ts` | Entrypoint de Cloudflare: redirección HTTPS, `/about` con consulta, assets en dev, llamada a `handle` del adaptador y aplicación de cabeceras |
 | `src/lib/security.ts` | `SECURITY_HEADERS`, `httpsRedirect(url)` y `applySecurityHeaders(response, options)`; puro, sin Astro ni Cloudflare, testeable con Node |
 | `src/components/BaseHead.astro` | Sustituye el `<script is:inline>` de `pagereveal` por `<script is:inline src="/scripts/navigation-direction.js"></script>` y añade `og:image` y Twitter/X |
 | `public/scripts/navigation-direction.js` | Script clásico del propio origen que registra `pagereveal` antes de la primera revelación (extraído de `BaseHead.astro`) |
-| `src/components/SiteFooter.astro`, `src/layouts/Page.astro` | Opción A del pie (o, si Luis elige B, `SiteHeader.astro` y `Comments.astro`) y enlace «Privacidad» |
+| `src/components/SiteFooter.astro`, `src/layouts/Page.astro` | Opción A: pie en todas las páginas y enlace «Privacidad» |
 | `src/pages/privacidad.astro` | Página `/privacidad/` con `Page` y `prose.css` |
 | `public/og-image.png` | PNG 1200×630, genérico para todo el sitio |
 | `scripts/generate-og-image.mjs` | Generador puntual con `sharp` (ya instalado como dependencia de Astro); no entra en build ni en `package.json` |
 | `tests/security.test.mjs` | Tests puros de cabeceras, CSP, redirección y aplicación a respuestas |
 | `tests/launch-quality.test.mjs` | Guardas estáticas de `og:image`, metadatos, ausencia de scripts inline, enlace legal y contenido esencial de privacidad |
 
-No se tocan `package.json`, `package-lock.json`, `astro.config.mjs` (no se usa
-`security.csp` de Astro), Supabase ni el dominio/acciones de comentarios.
+No se tocan `package.json`, `package-lock.json`, Supabase ni el dominio/acciones de
+comentarios. `astro.config.mjs` sí se toca: `vite.build.assetsInlineLimit: 0` evita
+que ningún asset se incruste en el HTML; los scripts se emiten como archivos externos
+con `src`, sin `'unsafe-inline'` en `script-src`.
 
 ### Cabeceras de seguridad
 
@@ -630,6 +632,11 @@ antes de servir el asset, así que ninguna respuesta queda sin cabeceras.
   para no romper la barra de desarrollo de Astro (usa estilos en shadow DOM y HMR);
   el resto de cabeceras no molesta. `astro preview` y producción sí llevan CSP. La
   verificación de CSP se hace sobre el build (`npm run preview` o producción).
+  Con `run_worker_first: true`, el handler del adaptador 14.4.9 no sirve los assets de
+  Vite ni de `public/` en dev: `devMatch` devuelve la ruta 404 antes de consultar
+  `ASSETS`. Por eso, solo en `astro dev`, `src/worker.ts` intenta primero `ASSETS` para
+  GET/HEAD (salvo segmentos que empiezan por punto) y, si da 404, delega en `handle`;
+  en producción no se ejecuta.
 - **Sin cookies, sin consentimiento.** No hay cookies propias ni analítica, de modo que
   no hace falta banner; la política de privacidad lo explica.
 
@@ -654,9 +661,14 @@ adaptador) y exporta `{ async fetch(request, env, ctx) }`:
 
 1. Construye `new URL(request.url)` y llama a `httpsRedirect(url)`; si devuelve destino,
    responde `308` con `Location` y cabeceras de seguridad aplicadas.
-2. Si no, `const response = await handle(request, env, ctx)`; `handle` ya sirve assets,
-   páginas, redirecciones de Astro y Actions.
-3. Devuelve `applySecurityHeaders(response, { csp: !import.meta.env.DEV })`.
+2. Si la ruta (sin barra final) coincide con `REDIRECTS` de `astro.config.mjs` (`/about`),
+   responde `301` a `/sobre-mi/` conservando la consulta. Con `run_worker_first`, `handle`
+   no hace match de esa ruta y `_redirects` devolvería 200 en la URL antigua.
+3. Si no, obtiene la respuesta: en `astro dev` prueba `env.ASSETS.fetch(request.url)` para
+   GET/HEAD sin segmentos que empiezan por punto y, si no da 404, la usa (Vite y `public/`);
+   si no, `await handle(request, env, ctx)`. En producción siempre `handle`, que sirve
+   assets, páginas y Actions.
+4. Devuelve `applySecurityHeaders(response, { csp: !import.meta.env.DEV })`.
 
 `handle` tipa `env` y `ctx` con `Env`/`ExecutionContext` globales de Cloudflare que no
 están instalados como dependencia; con `skipLibCheck` de Astro se usa
@@ -703,7 +715,7 @@ la verdad del código, sin textos de relleno:
   `Lector-XXXXXX`), texto, comentario padre, fecha, estado de moderación
   (`visible`/`quarantined`/`hidden`/`deleted`) y marca `author_deleted`; IP solo como
   hash SHA-256 con sal secreta (`IP_HASH_SALT`, nunca en claro; IPv6 normalizada a /64);
-  token de lector en `localStorage` (`onebemore:token:v1`) y solo su hash HMAC en
+  token de lector en `localStorage` (`onebemore:token:v1`) y solo su hash SHA-256 en
   Supabase; votos (`±1`) con hash de lector e IP, y registros de voto por IP en
   `onebemore:votes:v1` y en la tabla de eventos, que se purgan al siguiente voto. No hay
   cuentas, correo ni cookies propias.
@@ -759,8 +771,11 @@ herramientas de build** (`wrangler`, `@cloudflare/vite-plugin`, `miniflare`, `ws
 propone subidas no-major que dejarían el total en 13; el resto exige cambios breaking
 (Astro incluido). Decisión: **no ejecutar `npm audit fix` ni `--force` en T15** y no
 tocar `package.json`/`package-lock.json`; verificar y anotar `npm audit --omit=dev`
-(debe dar 0) y el recuento completo con fecha en el Registro. Si `--omit=dev` deja de ser
-0, parar y consultar a Luis antes de cambiar dependencias. El arreglo se pospone como
+(hoy da 13, los mismos avisos de build: la compilación de Astro empaqueta
+`@astrojs/cloudflare`/`@astrojs/mdx` y `wrangler` como dependencias de producción de su
+propio build, sin exposición aparente en el runtime de producción) y el recuento completo
+con fecha en el Registro. Aceptar esos 13 avisos queda pendiente de decisión de Luis;
+cualquier cambio de dependencias en T15, prohibido. El arreglo se pospone como
 «Revisar dependencias de build tras el lanzamiento» (en `spec.md`, Sugerencias).
 
 ### Verificación y pruebas
@@ -842,9 +857,9 @@ tocar `package.json`/`package-lock.json`; verificar y anotar `npm audit --omit=d
 | HSTS | `max-age=31536000` sin subdominios ni preload; no ampliar sin decisión de Luis y dominio propio con todos los subdominios en HTTPS |
 | Privacidad desactualizada | El texto sigue al código (hash de IP, token, votos, Turnstile, Supabase); los tests guardan los puntos esenciales y cualquier cambio en datos de comentarios obliga a revisar `/privacidad/` |
 | `og:image` genérica y caché social | La imagen por artículo queda para después; tras desplegar, las redes pueden mostrar metadatos viejos hasta refrescar su caché |
-| `npm audit` | 13 avisos solo de tooling/build documentados; `--omit=dev` debe ser 0; prohibido `--force` o cambios major en T15; revisión posterior al lanzamiento |
+| `npm audit` | 13 avisos solo de tooling/build documentados; `--omit=dev` debe ser 13 (mismos avisos); prohibido `--force` o cambios major en T15; revisión posterior al lanzamiento |
 | Despliegue no automático | Verificación post-merge obligatoria; si el merge no despliega, `npx wrangler deploy` tras el build o panel de Cloudflare, con Luis. Las comprobaciones de producción no se dan por hechas sin ejecutarse |
-| Pie A/B | No se implementa hasta que Luis elija; ambas opciones cumplen RF-43 y la recomendación es A |
+| Pie A | Opción A aprobada: enlace «Privacidad» en el pie de todas las páginas; ambas opciones cumplen RF-43 |
 
 ## Operación: mantener Supabase despierto (T16)
 

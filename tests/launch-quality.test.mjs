@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 const read = (path) => readFile(path, 'utf8');
@@ -95,6 +95,30 @@ test('ningún .astro tiene un script inline con cuerpo: solo el script externo d
   assert.equal(inline[0].body, '');
 });
 
+test('dist/client/**/*.html no tiene un <script> sin src con cuerpo', async () => {
+  // Sin build no hay HTML que revisar: el test pasa sin dist (npm run test no lo rompe).
+  const distDir = resolve('dist/client');
+  let dirStat;
+  try {
+    dirStat = await stat(distDir);
+  } catch {
+    return;
+  }
+  if (!dirStat.isDirectory()) return;
+
+  const htmlFiles = (await walk(distDir)).filter((path) => path.endsWith('.html'));
+  assert.ok(htmlFiles.length > 0, 'dist/client no tiene HTML');
+  const pattern = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  for (const file of htmlFiles) {
+    const content = await read(file);
+    for (const match of content.matchAll(pattern)) {
+      const attrs = match[1] ?? '';
+      if (/\bsrc=/.test(attrs)) continue;
+      assert.ok(match[2].trim() === '', `script sin src con cuerpo en ${file}`);
+    }
+  }
+});
+
 test('public/scripts/navigation-direction.js es un script clásico que registra pagereveal', async () => {
   const script = await read('public/scripts/navigation-direction.js');
 
@@ -109,7 +133,7 @@ test('/privacidad/ existe en español, usa Page y prose, y dice la verdad del c�
   assert.match(page, /<Page\b[^>]*title="Privacidad"/);
   assert.match(page, /import '\.\.\/styles\/prose\.css'/);
   assert.match(page, /class="prose"/);
-  assert.match(page, /<time datetime="2026-12-23">/);
+  assert.match(page, /<time datetime="2026-12-25">/);
   assert.match(page, /<html lang="es">|<Page/);
 
   const required = [
@@ -137,6 +161,12 @@ test('/privacidad/ existe en español, usa Page y prose, y dice la verdad del c�
     '60 votos',
     '10 minutos',
     'https://www.cloudflare.com/privacypolicy/',
+    'comment_votes',
+    'voter_hash',
+    'ip_hash',
+    'remoteip',
+    'nunca sale de tu navegador',
+    'reintentar el hilo',
   ];
   for (const text of required) {
     assert.ok(page.includes(text), `falta en /privacidad/: ${text}`);

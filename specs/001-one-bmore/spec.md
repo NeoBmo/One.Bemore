@@ -81,6 +81,16 @@ cuentas de usuario y funciones de IA dentro del blog.
 texto mayormente en mayúsculas (más de 20 letras y más del 70 % mayúsculas) o un carácter repetido 8 veces seguidas.
 Las respuestas a un comentario en cuarentena tampoco se muestran.
 
+### Lanzamiento y privacidad
+
+- RF-40: CUANDO una petición llegue por HTTP a un host público, EL SISTEMA responderá con un 308 a la misma URL en HTTPS conservando ruta y consulta.
+- RF-41: EL SISTEMA enviará en toda respuesta las cabeceras de seguridad: Content-Security-Policy restrictiva (scripts propios y de Turnstile, estilos propios con `'unsafe-inline'` solo en CSS, imágenes propias y `data:`, fuentes propias y `frame-ancestors 'none'`), HSTS sin subdominios ni preload, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restrictiva y `X-Frame-Options: DENY`.
+- RF-42: SI se solicita una ruta inexistente o un archivo interno (`.dev.vars`, `.env`, `.git`, `/server/`, `/dist/`), ENTONCES EL SISTEMA responderá 404 con las mismas cabeceras de seguridad.
+- RF-43: EL SISTEMA ofrecerá `/privacidad/` en español y enlazará a ella desde todas las páginas.
+- RF-44: EL SISTEMA publicará `/og-image.png` de 1200×630 y declarará `og:image` y las tarjetas de Twitter/X (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`) con URL absoluta.
+- RF-45: EL SISTEMA detallará en `/privacidad/` los datos que trata (alias, texto, hash de IP con sal, hash del token, votos y almacenamiento local), sus fines, el responsable y contacto, proveedores, conservación y derechos conforme a la legislación colombiana.
+- RF-46: EL SISTEMA no usará cookies propias, analítica ni rastreadores de terceros; Turnstile solo se cargará al interactuar con los comentarios.
+
 ## Criterios de aceptación
 
 1. `npm run test`, `npm run lint` y `npm run build` pasan.
@@ -88,6 +98,8 @@ Las respuestas a un comentario en cuarentena tampoco se muestran.
 3. Verificado en navegador real: escritorio, 375 px, `prefers-reduced-motion` y consola sin errores.
 4. El sitio pasa `web-quality-gate` antes de publicarse.
 5. Comentarios: revisión independiente con la capacidad más alta y aprobación de Luis.
+6. En producción, todas las rutas y respuestas llevan las cabeceras de seguridad, `http://` redirige con 308 a HTTPS, `/privacidad/` es accesible desde todas las páginas y `/og-image.png` responde 200.
+7. `npm audit --omit=dev` da 13 avisos (solo tooling/build: wrangler, @cloudflare/vite-plugin, miniflare, ws, css-select, domutils vía astro→svgo); los avisos de `npm audit` (7 moderate, 6 high) se documentan sin cambios major ni `--force` en T15. Son dependencias de build empaquetadas por Astro y wrangler, sin exposición aparente en el runtime de producción; aceptarlos queda pendiente de decisión de Luis.
 
 ## Sugerencias
 
@@ -96,8 +108,10 @@ Las respuestas a un comentario en cuarentena tampoco se muestran.
 | Última anotación como raíz del hilo | v1 |
 | Archivo por año, anterior y siguiente, RSS visible | v1 |
 | Colofón en `/sobre-mi/` que explique cómo está hecho | v1 |
+| Imagen social genérica (`og:image`) | v1 (T15) |
 | Fuente propia con la letra de Luis | Después; pasa por `vet` |
 | Imagen social por artículo | Después |
+| Revisar dependencias de build tras el lanzamiento | Después; 13 avisos de `npm audit` solo en herramientas de build |
 | Lista de sitios recomendados | Después; necesita sus enlaces |
 | Página `/ahora`, botones 88x31 | Después |
 | Aviso a Luis cuando entre un comentario | Después; es el mayor riesgo de abrirlos |
