@@ -1,6 +1,6 @@
 import { ANNOTATION_LIMIT, revealDelay, startsHidden } from '../lib/reveal';
 
-const PIECES = '.card, .prose > h2, .prose > blockquote, .taped, .prose p:has(> img:only-child)';
+const PIECES = '.card, .note, .prose > h2, .prose > blockquote, .taped, .prose p:has(> img:only-child)';
 const ANNOTATIONS = '.prose :is(mark, del, [data-annotate])';
 
 export const initReveal = () => {

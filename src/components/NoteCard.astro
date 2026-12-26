@@ -1,0 +1,112 @@
+---
+import { POST_TYPES } from '../consts';
+import { postUrl, titleTransition, type Post } from '../lib/blog';
+import { formatDate } from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { title, pubDate, type } = post.data;
+---
+
+<!-- Nota pegada en la portada. Como en las tarjetas, el enlace del título cubre toda la nota. -->
+<article class="note sketch press">
+  <p class="note__type">{POST_TYPES[type].label}</p>
+  <h2 class="note__title" style={`view-transition-name: ${titleTransition(post)}`}>
+    <a href={postUrl(post)}>{title}</a>
+  </h2>
+  <time class="note__date" datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+</article>
+
+<style>
+  /* La inclinación usa «rotate» para no chocar con el «transform» de pulsar y pasar el cursor. */
+  .note {
+    --sketch-color: var(--color-control);
+    display: flex;
+    flex-direction: column;
+    min-height: 9rem;
+    padding: 1.75rem 1.1rem 1rem;
+    rotate: -1.2deg;
+    transition: transform var(--duration-hover) steps(3);
+  }
+
+  .note:nth-child(2) {
+    rotate: 0.9deg;
+  }
+
+  .note:nth-child(3) {
+    rotate: -0.5deg;
+  }
+
+  @media (min-width: 40rem) {
+    .note {
+      min-height: 12rem;
+    }
+  }
+
+  /* Cinta */
+  .note::after {
+    content: '';
+    position: absolute;
+    top: -0.8rem;
+    left: 50%;
+    width: 5rem;
+    height: 1.5rem;
+    background: var(--color-tape);
+    clip-path: polygon(0 8%, 3% 0, 97% 4%, 100% 18%, 98% 34%, 100% 52%, 97% 70%, 99% 96%, 60% 100%, 2% 95%, 4% 74%, 0 58%, 3% 38%, 1% 22%);
+    transform: translateX(-50%) rotate(-5deg);
+    pointer-events: none;
+  }
+
+  .note:nth-child(2)::after {
+    left: 38%;
+    transform: translateX(-50%) rotate(6deg);
+  }
+
+  .note:nth-child(3)::after {
+    left: 62%;
+    transform: translateX(-50%) rotate(-2deg);
+  }
+
+  .note__type,
+  .note__date {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .note__title {
+    margin-block: 0.35rem 1rem;
+    font-size: var(--text-lg);
+  }
+
+  .note__title a {
+    text-decoration: none;
+  }
+
+  .note__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .note__date {
+    margin-top: auto;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .note:hover {
+      --sketch-color: var(--color-accent-text);
+      transform: translateY(-4px);
+    }
+  }
+
+  .note:has(a:focus-visible) {
+    --sketch-color: var(--color-accent-text);
+  }
+
+  .note:active {
+    transform: scale(0.99);
+  }
+</style>

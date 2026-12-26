@@ -209,8 +209,7 @@ empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
 
 | Cuándo | Qué |
 |---|---|
-| T15.5 · F3 | Sí a trazos animados, revelado y hover por pasos en navegador real — pendiente |
-| T15.5 · Portada | Elegir cómo presenta el blog e invita a buscar — pendiente |
+| T15.5 · Portada | Sí a la portada «cuaderno» ya construida, en navegador real — pendiente |
 | T15.5 · F4 | Puerta de calidad y cierre (`plan.md`) — pendiente |
 | T16 | Sitekey y secreta reales, hostnames permitidos del widget, voto con éxito desde otra IP (valida T14c), borrado, cuarentena, limpieza de filas y puerta de integración — pendiente en producción |
 | T16 | Verificación en producción tras el merge de `chore/launch` (cabeceras, 308 http→https, 404 internos, metadatos, `/privacidad/` y Turnstile real) — pendiente |
@@ -219,8 +218,8 @@ empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
 ## Retoma
 
 1. Lee esta tabla y busca la primera tarea sin `validada`: hoy están T14c
-   (`implementada`; su voto con éxito se valida en T16), T15.5 (`en_progreso`; F0 a F2
-   cerradas y F3 implementada el 2026-12-26, espera el sí de Luis) y T16 (`en_progreso`;
+   (`implementada`; su voto con éxito se valida en T16), T15.5 (`en_progreso`; F0 a F3
+   cerradas y portada «cuaderno» implementada el 2026-12-26, espera el sí de Luis) y T16 (`en_progreso`;
    verificación en producción tras el merge de `chore/launch`).
 2. Cambia a su rama, o créala desde la rama anterior. T15.5 usará
    `feat/paper-redesign`, creada tras el merge de `chore/launch` en `main`.
@@ -229,7 +228,7 @@ empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
 
 T15 se validó con la aprobación de Luis del 2026-12-26 y su merge lo ejecuta el
 coordinador tras el commit documental. T15.5 no pasa a F4 hasta que Luis dé el sí
-a F3. Las decisiones de F0 están en `plan.md`, «Resultado de F0».
+a la portada. Las decisiones de F0 están en `plan.md`, «Resultado de F0».
 
 ## Registro
 
@@ -264,3 +263,4 @@ a F3. Las decisiones de F0 están en `plan.md`, «Resultado de F0».
 | 2026-12-26 | T15.5 F0 cerrada y F1 implementada con autorización de Luis para empezar: trazos propios en vez de Rough Notation (D4), Shantell Sans local de 76 596 B, paleta papel con tema automático y `tests/theme.test.mjs`. Evidencia: 146 tests, `astro check` 0/0, build y preview con CSP sin mensajes de consola, 6 páginas sin scroll horizontal a 375 px. Sin revisión independiente todavía (F4). F1 espera el sí de Luis |
 | 2026-12-26 | T15.5 F1 aprobada por Luis (paleta y fuente) con ajustes: titulares finos y altos, letras irregulares y controles dibujados a mano. F2 implementada: `PaperField` (puntos y grano), `sketch.css`, cinta y giros en imágenes. Evidencia: 147 tests, `astro check` 0/0, 6 páginas sin scroll horizontal a 375 px, ambos temas, paralaje quieto con movimiento reducido, CLS 0 en un artículo. Sin medir: «Paint flashing», móvil real y Turnstile. F2 espera el sí de Luis |
 | 2026-12-26 | T15.5 F2 aprobada por Luis con ajustes: tarjetas sin relleno, nombre del logo solo en portada e iconos a mano. F3 implementada: `src/lib/reveal.ts`, `src/scripts/reveal.ts` (526 B gzip), anotaciones en `sketch.css` y hover por pasos. Evidencia: 152 tests, `astro check` 0/0, build; con un artículo temporal (borrado), 8 de 12 anotaciones se dibujan y las otras 4 salen completas; con movimiento reducido no se prepara ninguna; CLS 0; 375 px sin scroll horizontal. Sin comprobar: móvil real, lector de pantalla, hover en directo y tareas largas. F3 espera el sí de Luis |
+| 2026-12-26 | T15.5 F3 aprobada por Luis, que elige la portada «cuaderno» (3 últimos artículos) y guiar a la búsqueda. Implementada: `NoteCard.astro` y buscador en `index.astro`; sustituye «Lo último» plegado (RF-11). Evidencia: 152 tests, `astro check` 0/0, build; buscar «habitos» desde la portada abre el archivo con 1 resultado; 375, 660 y 1280 px sin scroll horizontal; consola limpia. Espera el sí de Luis |

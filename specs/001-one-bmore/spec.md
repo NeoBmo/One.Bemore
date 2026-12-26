@@ -42,7 +42,7 @@ cuentas de usuario y funciones de IA dentro del blog.
 
 ### Navegación
 
-- RF-11: EL SISTEMA mostrará en el inicio el título, una línea que diga qué es el blog y «Lo último» plegado; al abrirlo, los 3 artículos más recientes.
+- RF-11: EL SISTEMA mostrará en el inicio el título, una línea que diga qué es el blog, los 3 artículos más recientes como notas pegadas con cinta y un buscador que lleva al archivo con el resultado (ajuste de Luis del 2026-12-26).
 - RF-12: EL SISTEMA ofrecerá `/blog/` como lista de 10 artículos que crece con «Ver más».
 - RF-13: CUANDO la persona escriba en el buscador, EL SISTEMA filtrará por título sin recargar.
 - RF-14: CUANDO la persona elija un tipo, EL SISTEMA filtrará por ese tipo y lo reflejará en `?tipo=`.

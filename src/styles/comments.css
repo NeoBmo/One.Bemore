@@ -5,15 +5,6 @@
   display: none !important;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* El hilo no tiene línea por defecto. Solo se abre cuando hay nota o comentarios. */
 .thread {
   margin-top: 3rem;

@@ -1003,7 +1003,9 @@ Luis aprueba F2 con estos cambios, que mandan sobre el resto de la sección:
 - **Logo:** el nombre acompaña al dibujo solo en la portada; en el resto, solo la cara.
 - **Iconos a mano:** lupa, flechas y aspa son máscaras SVG propias (`--icon-*`). Los votos
   usan flechas arriba y abajo en lugar de «+» y «−».
-- **Pendiente de Luis:** replantear la portada (cómo presenta el blog e invita a buscar).
+- **Portada «cuaderno»:** los 3 últimos artículos como notas pegadas con cinta, siempre a la
+  vista, y un buscador (`GET /blog/?q=`) que abre el archivo filtrado. Las notas llevan una
+  inclinación de hasta 1.2°: excepción a «sin rotación ni cinta en texto».
 
 F3 se resolvió con CSS y un script de 526 B gzip, sin SVG insertado ni chunk aparte:
 
