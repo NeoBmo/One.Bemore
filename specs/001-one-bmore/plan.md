@@ -979,6 +979,22 @@ Donde choque con el resto de esta sección, manda esto:
   flashing», que se comprueban en F2 sobre la capa real.
 - **Puntos:** en claro bajan a `#e8e1d3` para que el rosado de texto conserve 4.5:1 encima.
 
+### Ajustes de Luis tras F1 (2026-12-26)
+
+Luis aprueba paleta y fuente. Donde choque con el resto de esta sección, manda esto:
+
+- **Titulares finos y altos:** peso 300 (h3, 400) y más tamaño, para que parezcan escritos
+  con el mismo bolígrafo que el texto. Sustituye los pesos 600–700 de la jerarquía.
+- **Defectos a propósito:** el eje `BNCE` hace bailar las letras de titulares y logo, con un
+  giro de hasta 0.7°. La fuente pasa a un archivo de Google Fonts, latín, con `BNCE` 0–50 y
+  `wght` 300–800: 105 396 B (103 KiB, tope 115). Sumar `INFM` llevaba el archivo a unos
+  150 KiB aun recortando caracteres, así que queda fuera.
+- **Los controles también se dibujan:** botones, campos, tarjetas, enlaces y separadores usan
+  trazos irregulares (`src/styles/sketch.css`). Deroga la parte de D7 y RF-54 que los
+  mantenía rectos. El contorno de foco sigue regular para que se reconozca siempre.
+- **Contraste con grano:** peor píxel sobre papel ≥ 5.01:1; sobre un punto de 2 px baja a
+  4.39:1 en el caso extremo.
+
 ### Mini-investigaciones a ejecutar en F0 (antes de implementar)
 
 Consultas hechas el 2026-12-26 a fuentes oficiales; lo que falta verificar en F0 se indica

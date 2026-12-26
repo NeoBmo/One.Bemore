@@ -32,7 +32,7 @@ const { postSlug, note } = Astro.props;
   }
 
   <p class="thread__empty" data-state tabindex="-1" hidden></p>
-  <button class="comments__retry press" type="button" data-retry hidden>{COPY.retry}</button>
+  <button class="comments__retry ink-button press" type="button" data-retry hidden>{COPY.retry}</button>
   <p class="comments__notice" data-notice role="status" aria-live="polite" hidden></p>
 
   <ol class="thread__list" data-list tabindex="-1"></ol>
@@ -79,7 +79,7 @@ const { postSlug, note } = Astro.props;
 
     <div class="comments__turnstile" data-turnstile tabindex="-1"></div>
     <p class="comments__form-status" id="comment-status" data-status role="status" aria-live="polite" tabindex="-1"></p>
-    <button class="comments__submit press" type="submit" data-submit>{COPY.submit}</button>
+    <button class="comments__submit sketch press" type="submit" data-submit>{COPY.submit}</button>
   </form>
 
   <noscript><p class="comments__noscript">{COPY.noscript}</p></noscript>

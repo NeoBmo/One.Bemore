@@ -209,8 +209,8 @@ empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
 
 | Cuándo | Qué |
 |---|---|
-| T15.5 · F1 | Muestras visuales en navegador real: revisión de la paleta D1 (aprobada para probar; se ajusta si hace falta) y legibilidad de Shantell Sans en muestra de artículo largo (escritorio y 375 px, claro y oscuro) — pendiente; sin ese sí no se pasa a F2 |
-| T15.5 · F2–F4 | Puertas por fase (`plan.md`): F2 fondo y movimiento, F3 anotaciones/revelado/stepped, F4 calidad y cierre — pendientes; nada avanza sin sí explícito |
+| T15.5 · F2 | Sí a la sensación de papel, trazos, cinta y titulares en navegador real — pendiente |
+| T15.5 · F3–F4 | Puertas por fase (`plan.md`): F3 anotaciones, revelado y stepped; F4 calidad y cierre — pendientes |
 | T16 | Sitekey y secreta reales, hostnames permitidos del widget, voto con éxito desde otra IP (valida T14c), borrado, cuarentena, limpieza de filas y puerta de integración — pendiente en producción |
 | T16 | Verificación en producción tras el merge de `chore/launch` (cabeceras, 308 http→https, 404 internos, metadatos, `/privacidad/` y Turnstile real) — pendiente |
 | Cuando exista | Enviar el dibujo de su hija para el logo |
@@ -218,8 +218,8 @@ empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
 ## Retoma
 
 1. Lee esta tabla y busca la primera tarea sin `validada`: hoy están T14c
-   (`implementada`; su voto con éxito se valida en T16), T15.5 (`en_progreso`; F0 cerrada
-   y F1 implementada el 2026-12-26, espera que Luis apruebe paleta y legibilidad) y T16 (`en_progreso`;
+   (`implementada`; su voto con éxito se valida en T16), T15.5 (`en_progreso`; F0 y F1
+   cerradas y F2 implementada el 2026-12-26, espera el sí de Luis) y T16 (`en_progreso`;
    verificación en producción tras el merge de `chore/launch`).
 2. Cambia a su rama, o créala desde la rama anterior. T15.5 usará
    `feat/paper-redesign`, creada tras el merge de `chore/launch` en `main`.
@@ -227,8 +227,8 @@ empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
 4. Ejecuta `npm run test`, `npm run lint` y `npm run build` antes de seguir.
 
 T15 se validó con la aprobación de Luis del 2026-12-26 y su merge lo ejecuta el
-coordinador tras el commit documental. T15.5 no pasa a F2 hasta que Luis dé el sí
-a F1. Las decisiones de F0 están en `plan.md`, «Resultado de F0».
+coordinador tras el commit documental. T15.5 no pasa a F3 hasta que Luis dé el sí
+a F2. Las decisiones de F0 están en `plan.md`, «Resultado de F0».
 
 ## Registro
 
@@ -261,3 +261,4 @@ a F1. Las decisiones de F0 están en `plan.md`, «Resultado de F0».
 | 2026-12-26 | T15.5: decisiones de Luis (sustituyen la recomendación del planner donde difieran). **D1** paleta aprobada para probar («me parece perfecta, pero probemos y luego vemos si la ajustamos»), con revisión obligatoria tras ver F1 en navegador real. **D2** tema solo automático por `prefers-color-scheme`: sin selector manual, sin `localStorage`, sin script de tema; vía B descartada por coste. **D3** Shantell Sans única y se elimina iA Writer Quattro (sustituye los dos papeles y el fallback a iA de RF-50; riesgo nº 1: legibilidad en texto largo, vigilado con muestra real de artículo largo en escritorio y 375 px que Luis aprueba en la puerta de F1 antes de F2; si no convence, se para y decide con Luis, sin reintroducir iA en silencio). Fondo: patrón de **puntos tipo bullet-journal** (rejilla de puntos, sin líneas ni cuadrícula) con **grano de papel prioritario** (`feTurbulence` u otra estrategia medida en F0), `PaperField` con paralaje sobrio sin luces ni rastro. **D4** Rough Notation aprobada en principio, condicionada al `vet` de F0 (MIT, ~3.83 KiB gzip, Vite, sin CDN; si no pasa, réplica propia mínima). **D5** (excepción `stroke-dashoffset`, tope 8 por página) y **D7** (bordes asimétricos, redondeo ≤ 2 px decorativo) sin objeción; D6 mantenida con la precisión de puntos + grano. Actualizados `spec.md` (RF-47 a RF-61 y criterios), `plan.md` (D1–D7 con estado, F1 reescrita, presupuesto de una sola familia ≈ 74.8 KiB, riesgos), `tasks.md` y «Necesita a Luis» (solo lo vivo: `vet` de F0 —Rough Notation y fuente Shantell—, muestras de F1 y puertas F2–F4). Solo documentación: sin código ni cambios en `package.json`, `.dev.vars`, `README.md` ni `MEMORY.md`. |
 | 2026-12-26 | PR #9 fusionado (`b709d50`) y producción verificada el 26/12: las seis cabeceras exactas en 21 respuestas, 308 http→https, `/privacidad/` enlazada en todas las páginas, `og:image`, navegador escritorio/375 px y `prefers-reduced-motion` PASS; evidencia en `.astro/t15-prod/`. Excepción Turnstile aceptada por Luis (ver plan «Excepción Turnstile (aceptada 2026-12-26)»): sin `'unsafe-eval'` en `script-src`; el envío y el voto reales quedan en la puerta T16. Pendientes honestos: métricas de campo LCP/INP no verificadas por la herramienta (CLS 0 y el resto 100 en lab), y revisión legal humana sobre el enlace a `/privacidad/` dentro del formulario de comentarios y el registro de consentimiento (hoy: enlace en el pie y consentimiento por conducta inequívoca). |
 | 2026-12-26 | T15.5 F0 cerrada y F1 implementada con autorización de Luis para empezar: trazos propios en vez de Rough Notation (D4), Shantell Sans local de 76 596 B, paleta papel con tema automático y `tests/theme.test.mjs`. Evidencia: 146 tests, `astro check` 0/0, build y preview con CSP sin mensajes de consola, 6 páginas sin scroll horizontal a 375 px. Sin revisión independiente todavía (F4). F1 espera el sí de Luis |
+| 2026-12-26 | T15.5 F1 aprobada por Luis (paleta y fuente) con ajustes: titulares finos y altos, letras irregulares y controles dibujados a mano. F2 implementada: `PaperField` (puntos y grano), `sketch.css`, cinta y giros en imágenes. Evidencia: 147 tests, `astro check` 0/0, 6 páginas sin scroll horizontal a 375 px, ambos temas, paralaje quieto con movimiento reducido, CLS 0 en un artículo. Sin medir: «Paint flashing», móvil real y Turnstile. F2 espera el sí de Luis |

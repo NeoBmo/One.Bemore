@@ -12,8 +12,8 @@ export default defineConfig({
   markdown: { shikiConfig: { theme: 'css-variables' } },
   compressHTML: true,
   // Una sola fuente variable para todo el sitio: el peso marca la jerarquía.
-  // El archivo es local (@fontsource-variable/shantell-sans 6.0.0) porque el proveedor de
-  // Fontsource elige la variante con todos los ejes, que pesa más del doble.
+  // El archivo es local (Google Fonts, latín, ejes BNCE 0-50 y wght 300-800) porque el
+  // proveedor de Fontsource descarga todos los ejes, que pesan un 65 % más.
   fonts: [
     {
       provider: fontProviders.local(),
@@ -23,7 +23,7 @@ export default defineConfig({
       options: {
         variants: [
           {
-            src: ['./src/assets/fonts/shantell-sans-latin-wght-normal.woff2'],
+            src: ['./src/assets/fonts/shantell-sans-latin-bnce-wght.woff2'],
             weight: '300 800',
             style: 'normal',
           },

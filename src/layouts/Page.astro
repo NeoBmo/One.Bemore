@@ -1,6 +1,6 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
-import DotField from '../components/DotField.astro';
+import PaperField from '../components/PaperField.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader, { type HeaderVariant } from '../components/SiteHeader.astro';
 
@@ -22,7 +22,7 @@ const { title, description, type, header = 'page', footer = true } = Astro.props
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
-    <DotField />
+    <PaperField />
     <SiteHeader variant={header} />
     <main id="contenido" class="wrap">
       <slot />

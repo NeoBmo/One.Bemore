@@ -20,8 +20,8 @@
 }
 
 .thread[data-open] {
+  position: relative;
   padding-left: 1.5rem;
-  border-left: 1px solid var(--color-rule);
 }
 
 .thread__note {
@@ -41,7 +41,7 @@
 }
 
 .thread__label {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .thread__note > p + p {
@@ -71,8 +71,6 @@
   border: 0;
   background: none;
   color: var(--color-muted);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
   cursor: pointer;
 }
 
@@ -131,7 +129,7 @@
 
 .comment__alias {
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink);
   overflow-wrap: anywhere;
 }
@@ -182,7 +180,7 @@
 
 .comment__vote {
   min-width: 2rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .comment__score {
@@ -194,8 +192,6 @@
 
 .comment__action {
   padding-inline: 0.1rem;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 
 /* Solo lo interactivo usa rosado, y solo al tocarlo o al marcarlo. */
@@ -241,8 +237,8 @@
 .comment[data-indent='0'] > .comment__replies,
 .comment[data-indent='1'] > .comment__replies,
 .comment[data-indent='2'] > .comment__replies {
+  position: relative;
   padding-left: 1.25rem;
-  border-left: 1px solid var(--color-rule);
 }
 
 @media (min-width: 481px) {
@@ -265,8 +261,8 @@
 
 .comments__form {
   margin-top: 1.75rem;
+  position: relative;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--color-rule);
 }
 
 .comments__field {
@@ -290,7 +286,7 @@
   min-width: 0;
   max-width: 100%;
   padding: 0.7rem 0.8rem;
-  border: 1px solid var(--color-control);
+  border: 0;
   background: transparent;
   color: var(--color-ink);
   line-height: 1.6;
@@ -299,10 +295,6 @@
 .comments__textarea {
   min-height: 7rem;
   resize: vertical;
-}
-
-.comments__input[aria-invalid='true'] {
-  border-color: var(--color-accent-text);
 }
 
 .comments__counter {
@@ -348,9 +340,8 @@
 
 .comments__submit {
   min-height: 2.25rem;
-  padding: 0.45rem 0;
+  padding: 0.45rem 1.25rem;
   border: 0;
-  border-bottom: 1px solid var(--color-control);
   background: none;
   color: var(--color-ink);
   cursor: pointer;
@@ -358,7 +349,7 @@
 
 .comments__submit:hover,
 .comments__submit:focus-visible {
-  border-bottom-color: var(--color-accent-text);
+  --sketch-color: var(--color-accent-text);
 }
 
 /* Panel de voto y confirmación de borrado */
@@ -381,8 +372,6 @@
   background: none;
   color: var(--color-muted);
   font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
   cursor: pointer;
 }
 

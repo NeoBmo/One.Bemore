@@ -28,13 +28,17 @@
 }
 
 .prose a {
+  padding-bottom: 0.15em;
+  background: var(--line-link) 0 100% / 90px 8px repeat-x;
   color: var(--color-accent-text);
-  text-decoration-thickness: 1px;
+  text-decoration: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .prose a:hover {
-    text-decoration-thickness: 3px;
+    background-size: 90px 12px;
   }
 }
 
@@ -61,16 +65,22 @@
 }
 
 .prose blockquote {
+  position: relative;
   padding-left: 1.25em;
-  border-left: 3px solid var(--color-control);
   font-style: italic;
 }
 
+.prose blockquote::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 8px;
+  background: var(--color-accent-text);
+  mask: var(--stroke-left) center / 100% 100% no-repeat;
+}
+
 .prose hr {
-  height: 0;
   margin-block: 3em;
-  border: 0;
-  border-top: 1px solid var(--color-rule);
 }
 
 .prose :not(pre) > code {
@@ -97,7 +107,6 @@
 .prose pre {
   overflow-x: auto;
   padding: 1.25em;
-  border: 1px solid var(--color-rule);
   font-size: var(--text-sm);
   line-height: 1.6;
 }

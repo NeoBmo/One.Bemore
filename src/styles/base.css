@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './sketch.css';
 
 *,
 *::before,
@@ -68,16 +69,29 @@ a {
   text-underline-offset: 0.2em;
 }
 
+/* Titulares con el mismo bolígrafo que el texto: crecen en altura, no en grosor.
+   BNCE hace bailar las letras sobre la línea y el giro es el de una mano sin regla. */
 h1,
 h2,
 h3 {
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 300;
+  font-variation-settings: 'BNCE' 40;
+  line-height: 1.12;
   text-wrap: balance;
 }
 
+h1,
+h2 {
+  transform: rotate(-0.7deg);
+  transform-origin: left;
+}
+
+h2:nth-of-type(even) {
+  transform: rotate(0.4deg);
+}
+
 h3 {
-  font-weight: 600;
+  font-weight: 400;
 }
 
 ::selection {
@@ -111,35 +125,6 @@ h3 {
   transform: none;
 }
 
-/* Trazo a mano bajo los enlaces de navegación: crece desde la izquierda. */
-.ink-link {
-  position: relative;
-  display: inline-block;
-  text-decoration: none;
-}
-
-.ink-link::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -0.15em;
-  height: 0.4em;
-  background: var(--color-accent-text);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5c18-4 30 3 48 0s34-3 68 0' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--duration-hover) var(--ease-out);
-}
-
-.ink-link[aria-current='page']::after {
-  transform: scaleX(1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ink-link:hover::after {
-    transform: scaleX(1);
-  }
-}
-
 .press {
   transition: transform var(--duration-press) var(--ease-out);
 }
@@ -154,7 +139,7 @@ h3 {
   navigation: auto;
 }
 
-.dot-field {
+.paper-field {
   view-transition-name: notebook;
 }
 

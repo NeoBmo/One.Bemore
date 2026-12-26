@@ -1,0 +1,175 @@
+/* Trazo a mano: lo que antes eran bordes y subrayados rectos. El dibujo es una máscara
+   (tokens --stroke-*) y el color sale del tema. Todo es decorativo y no recibe clics.
+   El foco no se dibuja: conserva su contorno regular para que se reconozca siempre. */
+
+/* Marco: cuatro trazos que se pasan un poco en las esquinas, como con regla y prisa. */
+.sketch {
+  --sketch-color: var(--color-control);
+  position: relative;
+}
+
+.sketch::before,
+.comments__field::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  background: var(--sketch-color, var(--color-control));
+  mask:
+    var(--stroke-top) top / 100% 8px no-repeat,
+    var(--stroke-bottom) bottom / 100% 8px no-repeat,
+    var(--stroke-left) left / 8px 100% no-repeat,
+    var(--stroke-right) right / 8px 100% no-repeat;
+  pointer-events: none;
+}
+
+/* Espejar el marco evita que dos piezas seguidas salgan calcadas. */
+.sketch:nth-child(even)::before,
+:nth-child(even) > .sketch::before {
+  transform: scaleX(-1);
+}
+
+.sketch:nth-child(3n)::before,
+:nth-child(3n) > .sketch::before {
+  transform: scaleY(-1);
+}
+
+/* Un campo no admite pseudo-elementos: el marco lo pone su contenedor, en la misma celda. */
+.comments__field {
+  display: grid;
+  position: relative;
+}
+
+.comments__field::after {
+  position: relative;
+  inset: auto;
+  grid-area: 2 / 1;
+  margin: -3px;
+}
+
+.comments__field > .comments__input {
+  grid-area: 2 / 1;
+}
+
+.comments__field:focus-within,
+.comments__field:has([aria-invalid='true']) {
+  --sketch-color: var(--color-accent-text);
+}
+
+/* Línea suelta: separadores. */
+.rule,
+.prose hr {
+  height: 8px;
+  border: 0;
+  background: var(--color-control);
+  mask: var(--stroke-top) center / 100% 8px no-repeat;
+}
+
+/* Guías del hilo de comentarios: verticales para anidar y una horizontal antes del formulario. */
+.thread[data-open]::before,
+.comment:is([data-indent='0'], [data-indent='1'], [data-indent='2']) > .comment__replies:not(:empty)::before,
+.comments__form::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -4px;
+  width: 8px;
+  background: var(--color-rule);
+  mask: var(--stroke-left) center / 100% 100% no-repeat;
+}
+
+.comments__form::before {
+  inset: -4px 0 auto;
+  width: auto;
+  height: 8px;
+  mask-image: var(--stroke-top);
+}
+
+/* Subrayado de una sola línea: enlaces de navegación y botones de texto. */
+.ink-link,
+.ink-button {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.ink-link::after,
+.ink-button::after {
+  content: '';
+  position: absolute;
+  inset: auto -2px -0.15em;
+  height: 0.4em;
+  background: var(--color-accent-text);
+  mask: var(--stroke-under) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.ink-button::after {
+  bottom: 0;
+  height: 0.3em;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* En la navegación el trazo crece desde la izquierda. */
+.ink-link::after {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-hover) var(--ease-out);
+}
+
+.ink-link[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ink-link:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Papel pegado con cinta: solo para imágenes, nunca para texto ni controles. */
+.taped,
+.prose p:has(> img:only-child) {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0.75rem;
+  background: var(--color-paper-raised);
+  transform: rotate(-1.2deg);
+}
+
+.taped::before,
+.prose p:has(> img:only-child)::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -0.8rem;
+  left: 50%;
+  width: 6.5rem;
+  height: 1.7rem;
+  background: var(--color-tape);
+  clip-path: polygon(0 8%, 3% 0, 97% 4%, 100% 18%, 98% 34%, 100% 52%, 97% 70%, 99% 96%, 60% 100%, 2% 95%, 4% 74%, 0 58%, 3% 38%, 1% 22%);
+  transform: translateX(-50%) rotate(-5deg);
+  pointer-events: none;
+}
+
+.prose p:nth-of-type(even):has(> img:only-child) {
+  transform: rotate(0.9deg);
+}
+
+.prose p:nth-of-type(even):has(> img:only-child)::before {
+  left: 30%;
+  transform: translateX(-50%) rotate(7deg);
+}
+
+/* Con contraste forzado las máscaras pueden perder el color: vuelven los bordes nativos. */
+@media (forced-colors: active) {
+  .sketch,
+  .comments__input {
+    border: 1px solid CanvasText;
+  }
+
+  .ink-button {
+    text-decoration: underline;
+  }
+}

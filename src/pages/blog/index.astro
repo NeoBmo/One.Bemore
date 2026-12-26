@@ -15,7 +15,7 @@ const posts = await getPosts();
 
   <!-- Sin JavaScript el buscador queda oculto y se ve la lista completa. -->
   <form class="search" data-filters hidden role="search" aria-label="Buscar artículos">
-    <div class="search__bar" data-bar>
+    <div class="search__bar sketch" data-bar>
       <button
         class="search__toggle press"
         type="button"
@@ -56,7 +56,7 @@ const posts = await getPosts();
     )
   }
   <p class="archive__empty" data-empty hidden>Nada por aquí con esa búsqueda. Prueba otra palabra.</p>
-  <button class="archive__more press" type="button" data-more hidden>Ver más</button>
+  <button class="archive__more sketch press" type="button" data-more hidden>Ver más</button>
 </Page>
 
 <script>
@@ -95,7 +95,7 @@ const posts = await getPosts();
   }
 
   /* Un solo control: la lupa y, al abrirla, el campo y el selector en la misma fila
-     y con la misma altura. El borde vive en ::before para poder estirarlo con transform. */
+     y con la misma altura. El marco (.sketch) se estira con transform. */
   .search__bar {
     position: relative;
     display: inline-flex;
@@ -109,17 +109,13 @@ const posts = await getPosts();
     justify-self: stretch;
   }
 
-  .search__bar::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: 1px solid var(--color-control);
+  .search .search__bar::before {
+    transform: none; /* sin espejo: se estira desde la izquierda */
     transform-origin: left;
-    pointer-events: none;
   }
 
-  .search__bar[data-open]::before {
-    border-color: var(--color-accent-text);
+  .search__bar[data-open] {
+    --sketch-color: var(--color-accent-text);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -241,14 +237,14 @@ const posts = await getPosts();
     display: block;
     margin: 1.5rem auto 0;
     padding: 0.6rem 1.5rem;
-    border: 1px solid var(--color-control);
+    border: 0;
     background: transparent;
     cursor: pointer;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .archive__more:hover {
-      border-color: var(--color-accent-text);
+      --sketch-color: var(--color-accent-text);
     }
   }
 
