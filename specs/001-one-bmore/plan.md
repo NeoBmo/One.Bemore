@@ -642,6 +642,27 @@ antes de servir el asset, así que ninguna respuesta queda sin cabeceras.
 - **Sin cookies, sin consentimiento.** No hay cookies propias ni analítica, de modo que
   no hace falta banner; la política de privacidad lo explica.
 
+### Excepción Turnstile (aceptada 2026-12-26)
+
+En producción (verificación del 26/12, PR #9 `b709d50`) el widget se pinta y funciona,
+pero Chrome registró una violación `eval` (`kEvalViolation`, `script-src`) desde el script
+del documento `rch/` de `challenges.cloudflare.com`.
+
+La investigación (`.astro/t15-prod/turnstile-eval-investigation.md`) establece que el
+`eval` lo construye la VM ofuscada del iframe `rch/` de Cloudflare, que sirve su propia
+CSP con `'unsafe-eval'`; según CSP §7.8 la política del padre no gobierna un iframe
+HTTPS cross-origin. La guía oficial
+(https://developers.cloudflare.com/turnstile/reference/content-security-policy/) no
+exige `'unsafe-eval'` en el padre, y los modos `managed`/`non-interactive`/`invisible`
+ejecutan la misma Challenge Platform (ninguno lo evita; el modo es de la sitekey en el
+panel, no un parámetro JS).
+
+**Decisión de Luis (26/12): se acepta la excepción y no se añade `'unsafe-eval'` a
+`script-src`**, porque no es acotable por host y no afecta al iframe: solo rebajaría la
+protección del padre. Reabrir solo si la prueba humana de completar la verificación falla
+en algún navegador (pendiente en T16). Los avisos `pat/ 401` y `brunhild` son no
+bloqueantes según la guía oficial de troubleshooting.
+
 ### Entrypoint y módulo de seguridad
 
 `wrangler.jsonc`:
