@@ -23,6 +23,8 @@ cuentas de usuario y funciones de IA dentro del blog.
 | Fondo | Cuaderno negro de puntos muy tenues, parallax lento y rastro de luz con ratón o dedo |
 | Estilos | CSS propio con tokens, sin Tailwind |
 
+> **Pendiente de aprobación (T15.5):** el rediseño «papel» propone sustituir varias filas de esta tabla (Color, Fuente, Fondo y «sin esquinas redondeadas»). Los requisitos están en RF-47 a RF-61 y las derogaciones numeradas como decisiones en `plan.md`; esta tabla no cambia hasta que Luis las apruebe.
+
 ## Requisitos
 
 ### Contenido
@@ -91,6 +93,37 @@ Las respuestas a un comentario en cuarentena tampoco se muestran.
 - RF-45: EL SISTEMA detallará en `/privacidad/` los datos que trata (alias, texto, hash de IP con sal, hash del token, votos y almacenamiento local), sus fines, el responsable y contacto, proveedores, conservación y derechos conforme a la legislación colombiana.
 - RF-46: EL SISTEMA no usará cookies propias, analítica ni rastreadores de terceros; Turnstile solo se cargará al interactuar con los comentarios.
 
+### Rediseño visual papel (T15.5)
+
+Requisitos propuestos; su aprobación es por fases (ver `plan.md`, sección «Rediseño visual papel (T15.5)»). Las decisiones marcadas como pendientes en `tasks.md` no se dan por aprobadas.
+
+- RF-47: EL SISTEMA ofrecerá tema claro de papel hueso y tema oscuro de tinta cálida, con contraste mínimo 4.5:1 en texto normal, 3:1 en texto grande y en controles o foco, y seguirá `prefers-color-scheme` cuando no haya elección manual.
+- RF-48: SI Luis aprueba el selector manual de tema, CUANDO la persona elija claro, oscuro o sistema, EL SISTEMA guardará la elección en `localStorage` (`onebemore:theme:v1`), la aplicará antes del primer pintado sin destello de tema y usará el sistema si no hay elección guardada o el almacenamiento falla.
+- RF-49: EL SISTEMA usará iA Writer Quattro para párrafos, listas, comentarios, formularios y texto corrido, y Shantell Sans solo para titulares, subtítulos, etiquetas y cifras destacadas; ningún párrafo corrido usará Shantell Sans.
+- RF-50: SI Shantell Sans no supera la prueba de legibilidad o el presupuesto de peso de F1, ENTONCES EL SISTEMA conservará iA Writer Quattro en los papeles de display afectados y dejará constancia de la decisión.
+- RF-51: EL SISTEMA sustituirá el fondo de puntos con luces actual por dos capas vivas: un fondo de papel (color hueso o tinta cálida, patrón de puntos tenue y grano de papel) y el contenido encima; sin luces, rastro ni onda de cursor.
+- RF-52: MIENTRAS se haga scroll y `prefers-reduced-motion: no-preference` esté activo, EL SISTEMA desplazará la capa de puntos a 0.12 de la velocidad del contenido o menos mediante `transform`; con `prefers-reduced-motion: reduce` las capas quedarán quietas.
+- RF-53: CUANDO una página muestre imágenes de contenido, EL SISTEMA las presentará con cinta adhesiva semitransparente de bordes irregulares, en diagonal y con ángulo variado pero coherente, y con micro-rotaciones decorativas de hasta ±1.5°; nunca rotará texto corrido, controles ni elementos enfocados, ni provocará scroll horizontal a 375 px.
+- RF-54: EL SISTEMA aplicará bordes asimétricos y redondeos minúsculos de hasta 2 px solo a piezas decorativas y tarjetas, sin redondear los controles de formulario ni el foco visible.
+- RF-55: CUANDO una sección o anotación entre en el viewport, EL SISTEMA la revelará una sola vez con `IntersectionObserver`, de forma escalonada y usando `transform` y `opacity`; sin JavaScript el contenido será visible en su estado final y con `prefers-reduced-motion: reduce` aparecerá sin movimiento.
+- RF-56: EL SISTEMA aplicará anotaciones rough (subrayar, resaltar, cerrar, tachar) solo sobre elementos semánticos existentes (`<mark>`, `<del>`, `<em>`, `strong`), con el SVG decorativo `aria-hidden="true"` y `pointer-events: none`, manteniendo el texto legible y anunciado una sola vez por lector de pantalla; sin JavaScript se verá el estilo nativo o estático y nunca texto oculto.
+- RF-57: CUANDO una anotación rough entre en viewport, EL SISTEMA la dibujará una sola vez (con `stroke-dashoffset` limitado a anotaciones decorativas si Luis aprueba la excepción, o con capas de `opacity` si la rechaza) y con `prefers-reduced-motion: reduce` la mostrará completa de inmediato.
+- RF-58: EL SISTEMA aplicará un efecto *stepped* (transición por pasos) al hover y la pulsación de elementos interactivos, usando solo `transform` y `opacity`, y lo desactivará con `prefers-reduced-motion: reduce`.
+- RF-59: EL SISTEMA respetará el presupuesto de rendimiento: fuentes totales ≤ 115 KiB woff2, JavaScript añadido ≤ 5 KiB gzip, CLS < 0.1, LCP móvil sin regresión superior al 10 % sobre la línea base de T15 y grano de papel sin repintado al hacer scroll.
+- RF-60: EL SISTEMA conservará las garantías vigentes: CSP sin scripts inline ni orígenes nuevos de script, sin cookies propias ni rastreadores, sin scroll horizontal a 375 px, consola limpia, buscador, comentarios y enlaces legales intactos, y `prefers-reduced-motion` respetado en toda animación nueva.
+- RF-61: EL SISTEMA no modificará los artículos ni añadirá anotaciones o tachones al contenido existente sin aprobación de Luis; las capacidades de anotación quedarán disponibles para el Markdown que él marque (`<mark>`, `<del>` y atributos de anotación).
+
+**Criterios de aceptación de T15.5 (verificables):**
+
+1. `npm run test`, `npm run lint` y `npm run build` pasan sin variables de entorno; `npm run preview` no muestra violaciones de CSP con los scripts nuevos del propio origen.
+2. Tests nuevos en la suite (`node --test`): contraste calculado desde los tokens de ambos temas (texto ≥ 4.5:1, texto grande y controles/foco ≥ 3:1, rosado de texto claro ≥ 4.5:1); papeles tipográficos (cuerpo con iA, display con Shantell y guarda de que `.prose` no usa la manuscrita); `paper-field` (desplazamiento y apagado con movimiento reducido); revelado y anotaciones (configuración pura, estado final con movimiento reducido, SVG decorativo `aria-hidden` y `pointer-events: none`, sin texto duplicado); guardas estáticas (sin scripts inline con cuerpo, sin orígenes nuevos en CSP, sin `innerHTML` en scripts nuevos, reglas de rotación solo sobre imágenes/decorativos).
+3. Navegador real en escritorio y 375 px, tema claro y oscuro: sin scroll horizontal, consola limpia, foco visible en ambos temas y contraste comprobado; si hay selector de tema, sin destello de tema al cargar.
+4. Con JavaScript desactivado: páginas completas, tachones (`<del>`) y resaltados (`<mark>`) visibles, sin secciones ocultas por animaciones.
+5. Con `prefers-reduced-motion: reduce`: sin paralaje, sin revelado animado, sin efecto stepped y anotaciones completas desde el primer pintado.
+6. Rendimiento medido contra la línea base de T15 (Lighthouse o `slow-network-check` móvil, capturas de repintado al hacer scroll): fuentes ≤ 115 KiB woff2, JS añadido ≤ 5 KiB gzip, CLS < 0.1, LCP ≤ +10 % sobre la base y sin repintado del grano.
+7. Accesibilidad: lector de pantalla o árbol de accesibilidad anuncia una sola vez el texto tachado/resaltado; anotaciones y cinta son decorativas; foco y controles cumplen contraste en ambos temas.
+8. `vet` de Rough Notation con veredicto positivo y aprobación de Luis antes de instalarla; cada fase (F0 a F4) cerrada con aprobación explícita de Luis; `web-quality-gate` pasado; revisión independiente de otra familia (`blind-review`) `APROBADO`; aprobación final de Luis antes de merge o despliegue.
+
 ## Criterios de aceptación
 
 1. `npm run test`, `npm run lint` y `npm run build` pasan.
@@ -99,7 +132,7 @@ Las respuestas a un comentario en cuarentena tampoco se muestran.
 4. El sitio pasa `web-quality-gate` antes de publicarse.
 5. Comentarios: revisión independiente con la capacidad más alta y aprobación de Luis.
 6. En producción, todas las rutas y respuestas llevan las cabeceras de seguridad, `http://` redirige con 308 a HTTPS, `/privacidad/` es accesible desde todas las páginas y `/og-image.png` responde 200.
-7. `npm audit --omit=dev` da 13 avisos (solo tooling/build: wrangler, @cloudflare/vite-plugin, miniflare, ws, css-select, domutils vía astro→svgo); los avisos de `npm audit` (7 moderate, 6 high) se documentan sin cambios major ni `--force` en T15. Son dependencias de build empaquetadas por Astro y wrangler, sin exposición aparente en el runtime de producción; aceptarlos queda pendiente de decisión de Luis.
+7. `npm audit --omit=dev` da 13 avisos (solo tooling/build: wrangler, @cloudflare/vite-plugin, miniflare, ws, css-select, domutils vía astro→svgo); los avisos de `npm audit` (7 moderate, 6 high) se documentan sin cambios major ni `--force` en T15. Son dependencias de build empaquetadas por Astro y wrangler, sin exposición aparente en el runtime de producción; aceptados por Luis (2026-12-26) para este merge.
 
 ## Sugerencias
 
