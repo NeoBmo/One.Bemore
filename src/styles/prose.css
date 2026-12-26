@@ -46,11 +46,6 @@
   color: var(--color-ink);
 }
 
-.prose mark {
-  background: var(--color-highlight);
-  color: var(--color-ink);
-}
-
 .prose ul,
 .prose ol {
   padding-left: 1.5em;

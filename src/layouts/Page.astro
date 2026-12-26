@@ -28,5 +28,9 @@ const { title, description, type, header = 'page', footer = true } = Astro.props
       <slot />
     </main>
     {footer && <SiteFooter />}
+    <script>
+      import { initReveal } from '../scripts/reveal';
+      initReveal();
+    </script>
   </body>
 </html>

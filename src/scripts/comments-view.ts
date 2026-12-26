@@ -87,7 +87,10 @@ const field = (labelText: string, control: HTMLElement, id: string) => {
 };
 
 const voteButton = (comment: PublicComment, value: VoteValue, hint: VoteHint) => {
-  const node = button('comment__vote press', value === 1 ? '+' : '−');
+  const node = button('comment__vote press', '');
+  const arrow = el('span', `icon comment__arrow comment__arrow--${value === 1 ? 'up' : 'down'}`);
+  arrow.setAttribute('aria-hidden', 'true');
+  node.append(arrow);
   node.dataset.vote = String(value);
   node.dataset.action = 'vote';
   node.setAttribute('aria-label', COPY.voteLabel(comment.alias, value));

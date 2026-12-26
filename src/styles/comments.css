@@ -183,6 +183,14 @@
   font-weight: 600;
 }
 
+.comment__arrow--up {
+  --icon: var(--icon-up);
+}
+
+.comment__arrow--down {
+  --icon: var(--icon-down);
+}
+
 .comment__score {
   min-width: 1.25rem;
   color: var(--color-muted);

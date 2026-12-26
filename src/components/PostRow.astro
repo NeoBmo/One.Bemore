@@ -26,16 +26,15 @@ const minutes = readingMinutes(post.body ?? '');
     <a href={postUrl(post)}>{title}</a>
   </h2>
   <p class="card__summary">{description}</p>
-  <span class="card__arrow" aria-hidden="true">→</span>
+  <span class="card__arrow icon" aria-hidden="true"></span>
 </article>
 
 <style>
   .card {
-    --sketch-color: var(--color-rule);
+    --sketch-color: var(--color-control);
     padding: 1.25rem 3rem 1.25rem 1.25rem;
-    background: var(--color-paper-raised);
     /* Solo se anima el movimiento; el borde cambia de color al instante. */
-    transition: transform var(--duration-hover) var(--ease-out);
+    transition: transform var(--duration-hover) steps(3);
   }
 
   .card + :global(.card) {
@@ -70,6 +69,7 @@ const minutes = readingMinutes(post.body ?? '');
   }
 
   .card__arrow {
+    --icon: var(--icon-right);
     position: absolute;
     top: 50%;
     right: 1.25rem;
@@ -78,7 +78,7 @@ const minutes = readingMinutes(post.body ?? '');
     transform: translate(-6px, -50%);
     transition:
       opacity var(--duration-hover) ease,
-      transform var(--duration-hover) var(--ease-out);
+      transform var(--duration-hover) steps(3);
   }
 
   /* En escritorio la tarjeta responde al pasar: sube, se enciende el borde y aparece la flecha. */

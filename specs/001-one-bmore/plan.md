@@ -995,6 +995,26 @@ Luis aprueba paleta y fuente. Donde choque con el resto de esta sección, manda 
 - **Contraste con grano:** peor píxel sobre papel ≥ 5.01:1; sobre un punto de 2 px baja a
   4.39:1 en el caso extremo.
 
+### Ajustes de Luis tras F2 y resultado de F3 (2026-12-26)
+
+Luis aprueba F2 con estos cambios, que mandan sobre el resto de la sección:
+
+- **Tarjetas sin relleno:** solo el marco dibujado, con el papel detrás.
+- **Logo:** el nombre acompaña al dibujo solo en la portada; en el resto, solo la cara.
+- **Iconos a mano:** lupa, flechas y aspa son máscaras SVG propias (`--icon-*`). Los votos
+  usan flechas arriba y abajo en lugar de «+» y «−».
+- **Pendiente de Luis:** replantear la portada (cómo presenta el blog e invita a buscar).
+
+F3 se resolvió con CSS y un script de 526 B gzip, sin SVG insertado ni chunk aparte:
+
+- `<mark>`, `~~tachado~~`, `<em data-annotate="underline">` y
+  `<strong data-annotate="circle">`. Las tres primeras son fondos que siguen el texto de
+  línea en línea; el círculo es para palabras o frases cortas.
+- El trazo crece con `background-size` en vez de `stroke-dashoffset`: misma excepción de D5
+  (solo anotaciones, una vez, tope de 8). Las que pasen del tope salen ya dibujadas.
+- El script solo oculta lo que está bajo la pantalla; sin JavaScript o con movimiento
+  reducido todo se ve completo desde el inicio.
+
 ### Mini-investigaciones a ejecutar en F0 (antes de implementar)
 
 Consultas hechas el 2026-12-26 a fuentes oficiales; lo que falta verificar en F0 se indica

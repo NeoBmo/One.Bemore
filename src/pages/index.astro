@@ -17,7 +17,7 @@ const latest = (await getPosts()).slice(0, 3);
   <details class="latest">
     <summary class="latest__toggle press">
       <span>Lo último</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg>
+      <span class="icon latest__arrow" aria-hidden="true"></span>
     </summary>
     <div class="latest__list">
       {
@@ -65,23 +65,19 @@ const latest = (await getPosts()).slice(0, 3);
     display: none;
   }
 
-  .latest__toggle svg {
-    width: 1.1rem;
-    height: 1.1rem;
-    fill: none;
-    stroke: var(--color-accent-text);
-    stroke-width: 2;
-    stroke-linecap: square;
-    transition: transform var(--duration-hover) var(--ease-out);
+  .latest__arrow {
+    --icon: var(--icon-right);
+    color: var(--color-accent-text);
+    transition: transform var(--duration-hover) steps(3);
   }
 
   /* La flecha gira hacia abajo al abrir: indica que el contenido está debajo. */
-  .latest[open] .latest__toggle svg {
+  .latest[open] .latest__arrow {
     transform: rotate(90deg);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .latest:not([open]) .latest__toggle:hover svg {
+    .latest:not([open]) .latest__toggle:hover .latest__arrow {
       transform: translateX(4px);
     }
   }
