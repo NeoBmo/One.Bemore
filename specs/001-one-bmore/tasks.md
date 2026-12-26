@@ -146,35 +146,46 @@ empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
 - **F0 — Investigación y `vet`:** veredicto `vet` de Rough Notation con fuentes citadas
   (MIT, `0.5.1`, 3.83 KiB gzip, sin dependencias de ejecución, sin
   `IntersectionObserver` ni `prefers-reduced-motion`, `<style>` inyectado permitido por
-  `style-src 'unsafe-inline'`, mantenimiento); Shantell Sans confirmada en
-  `fontProviders.fontsource()` con variable `wght` normal latín (76 596 B) o, si no,
-  alternativa propuesta a Luis; grano A (tile SVG `feTurbulence`) frente a B (PNG/WebP)
-  medido en móvil (bytes y «Paint flashing»); contrastes de tokens comprobados (tabla de
-  `plan.md`); D1–D7 con respuesta explícita de Luis; `src/` y `package.json` intactos.
+  `style-src 'unsafe-inline'`, mantenimiento) y veredicto `vet` del paquete de fuente
+  Shantell Sans de Fontsource (OFL-1.1, procedencia, mantenimiento, archivos); Shantell
+  Sans confirmada en `fontProviders.fontsource()` con variable `wght` 300–800 normal
+  latín (76 596 B) o, si no, alternativa propuesta a Luis; decisión documentada sobre
+  itálica (normal con oblicua sintetizada o propuesta de ampliar presupuesto); grano A
+  (tile SVG `feTurbulence`) frente a B (PNG/WebP) medido en móvil (bytes y «Paint
+  flashing») con patrón de puntos bullet-journal (sin líneas ni cuadrícula); contrastes
+  de tokens comprobados (tabla de `plan.md`); D1–D7 ya respondidas por Luis el
+  2026-12-26 (D1 a probar, D2 solo automático, D3 Shantell única, D4 condicionada al
+  `vet`, D5/D6/D7 aprobadas); `src/` y `package.json` intactos.
 - **F1 — Tokens, tema y tipografía:** `tests/theme.test.mjs` pasa: ratios WCAG por tema
   (texto normal ≥ 4.5:1, texto grande/controles/foco ≥ 3:1) y `--color-accent`
-  (`#f472b6` en claro, 2.35:1) no se usa en texto, foco ni controles; `.prose`, cuerpo
-  y controles usan `--font-reading`, solo los selectores de display usan `--font-hand`.
-  `dist` con iA + Shantell ≤ 115 KiB woff2 (≈ 112.2 KiB con la variable `wght` normal
-  latina). Capturas en navegador real (escritorio, 375 px, claro y oscuro, consola
-  limpia, sin scroll horizontal, foco visible) y legibilidad de Shantell aprobada por
-  Luis o aplicado RF-50 (fallback a iA). Si D2-B: `theme-init.js` externo y síncrono en
-  `<head>`, sin destello de tema con CPU lenta, `onebemore:theme:v1` declarado en
-  `/privacidad/` y lista blanca de dos scripts externos en `tests/launch-quality.test.mjs`.
-  `npm run test`, `npm run lint`, `npm run build` y `npm run preview` sin violaciones
-  de CSP.
+  (`#f472b6` en claro, 2.35:1) no se usa en texto, foco ni controles; **Shantell Sans
+  única**: `astro.config.mjs` sin iA Writer Quattro y con Shantell Sans variable `wght`
+  300–800 normal latín (`fontProviders.fontsource()`, `cssVariable: --font-reading`,
+  respaldo solo `sans-serif`), `body`, `.prose` y controles usan `--font-reading`, sin
+  `--font-hand` ni segunda familia; guarda de tema solo automático (sin `theme-init.js`,
+  sin `localStorage` de tema ni atributo de tema). `dist` solo con Shantell (≈ 74.8 KiB
+  woff2; ≤ 115 KiB; sin archivos de iA). Capturas en navegador real (escritorio, 375 px,
+  claro y oscuro, consola limpia, sin scroll horizontal, foco visible) **y muestra real
+  de artículo largo (escritorio y 375 px, ambos temas) con legibilidad de Shantell
+  aprobada por Luis antes de F2**; si no convence, F1 no se cierra y se vuelve a decidir
+  con Luis (RF-50, sin reintroducir iA en silencio). Paleta D1 revisada por Luis tras ver
+  F1 (ajustes aplicados y contrastes re-medidos). `npm run test`, `npm run lint`,
+  `npm run build` y `npm run preview` sin violaciones de CSP.
 - **F2 — Papel, grano, puntos, bordes, rotaciones y cinta:** `tests/paper-field.test.mjs`
   sustituye a `tests/dot-field.test.mjs` (offset por módulo ≤ periodo, scroll negativo,
-  cero con `prefers-reduced-motion: reduce`). Guardas estáticas: sin luces, rastro ni
-  onda de cursor; sin `<filter>` SVG vivo a pantalla completa; sin rotación ni cinta en
-  texto, controles o foco; cinta solo como pseudo-elemento decorativo. Navegador real:
-  375 px sin scroll horizontal, «Paint flashing» sin repintar el grano al hacer scroll,
-  consola limpia, ambos temas y `prefers-reduced-motion`. `npm run test`, `npm run lint`,
-  `npm run build` y `npm run preview` en verde. Luis aprueba la sensación del fondo y del
-  movimiento (absorbe la fila T5 de «Necesita a Luis»).
-- **F3 — Anotaciones rough, revelado con IO y stepped:** si D4, `rough-notation@0.5.1`
-  exacta; el chunk de anotaciones solo se carga si existe `[data-annotate]` (tope 8 por
-  página; sin marcas no hay chunk). `tests/annotations.test.mjs` y `tests/reveal.test.mjs`
+  cero con `prefers-reduced-motion: reduce`). Guardas estáticas: patrón de puntos tipo
+  bullet-journal (rejilla de puntos, sin líneas ni cuadrícula) y grano estático con
+  prioridad (estrategia A/B/C elegida en F0); sin luces, rastro ni onda de cursor; sin
+  `<filter>` SVG vivo a pantalla completa; sin rotación ni cinta en texto, controles o
+  foco; cinta solo como pseudo-elemento decorativo. Navegador real: 375 px sin scroll
+  horizontal, «Paint flashing» sin repintar el grano al hacer scroll, consola limpia,
+  ambos temas y `prefers-reduced-motion`. `npm run test`, `npm run lint`, `npm run build`
+  y `npm run preview` en verde. Luis aprueba la sensación del fondo y del movimiento
+  (absorbe la fila T5 de «Necesita a Luis»).
+- **F3 — Anotaciones rough, revelado con IO y stepped:** si el `vet` de F0 pasó (D4
+  aprobada en principio), `rough-notation@0.5.1` exacta; si no, réplica propia mínima.
+  El chunk de anotaciones solo se carga si existe `[data-annotate]` (tope 8 por página,
+  excepción D5 aprobada; sin marcas no hay chunk). `tests/annotations.test.mjs` y `tests/reveal.test.mjs`
   pasan (configuración pura, retardos con tope, `animate: false` con movimiento
   reducido). Guardas: SVG de anotación `aria-hidden="true"`, `focusable="false"` y
   `pointer-events: none`; sin `innerHTML` en scripts nuevos, sin CDN y sin orígenes
@@ -188,8 +199,9 @@ empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
   ≤ 115 KiB, JS añadido ≤ 5 KiB gzip, CSS añadido ≤ 4 KiB gzip) con números reales en
   `.astro/t15-5/`; `npm run test`, `npm run lint`, `npm run build`, `npx wrangler deploy
   --dry-run` en verde; revisión independiente de otra familia (`blind-review`)
-  `APROBADO`; `spec.md` (tabla Identidad y RF), `plan.md`, `CLAUDE.md` y Registro
-  actualizados solo con lo aprobado; sí final de Luis; push, PR y merge solo si Luis lo
+  `APROBADO`; `spec.md` (tabla Identidad con paleta revisada, Shantell Sans única, tema
+  automático y puntos + grano; RF), `plan.md`, `CLAUDE.md` y Registro actualizados solo
+  con lo aprobado; sí final de Luis; push, PR y merge solo si Luis lo
   autoriza; T15.5 `validada` con fecha y verificación en producción anotada si se
   despliega.
 
@@ -197,14 +209,9 @@ empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
 
 | Cuándo | Qué |
 |---|---|
-| T15.5 | D1 — Paleta papel claro (`#f6f1e7`/`#2b2a28`/`#5f5a52`/`#b0306f`) y oscuro (`#171512`/`#ece6da`/`#a39c8f`/`#f472b6`) con `#f472b6` solo decorativo/resaltado en claro — pendiente de aprobación |
-| T15.5 | D2 — Tema: solo `prefers-color-scheme` (A) o también selector manual persistido (B) — pendiente de decisión |
-| T15.5 | D3 — Shantell Sans en titulares, subtítulos, etiquetas y cifras (iA Writer Quattro en cuerpo); si F1 no pasa legibilidad o peso, RF-50 vuelve a iA — pendiente de aprobación |
-| T15.5 | D4 — `rough-notation@0.5.1` como dependencia npm tras `vet` positivo (licencia MIT), empaquetada y sin CDN — pendiente de `vet` y aprobación |
-| T15.5 | D5 — Excepción a «solo `transform` y `opacity`»: `stroke-dashoffset` únicamente al dibujar anotaciones rough decorativas — pendiente de aprobación |
-| T15.5 | D6 — Sustituir DotField por PaperField (papel, puntos, grano y paralaje sobrio); retirar luces, rastro y onda — pendiente de aprobación |
-| T15.5 | D7 — Bordes asimétricos y redondeos ≤ 2 px solo en tarjetas y decorativos; controles y foco rectos — pendiente de aprobación |
-| T15.5 | Puerta de cada fase F0, F1, F2, F3 y F4 — pendiente; nada avanza sin sí explícito |
+| T15.5 · F0 | Resultado de `vet`: Rough Notation (`0.5.1`, MIT) y paquete de fuente Shantell Sans de Fontsource (OFL-1.1); sí para pasar a F1 — pendiente; si `vet` no pasa, D4 pasa a réplica propia mínima |
+| T15.5 · F1 | Muestras visuales en navegador real: revisión de la paleta D1 (aprobada para probar; se ajusta si hace falta) y legibilidad de Shantell Sans en muestra de artículo largo (escritorio y 375 px, claro y oscuro) — pendiente; sin ese sí no se pasa a F2 |
+| T15.5 · F2–F4 | Puertas por fase (`plan.md`): F2 fondo y movimiento, F3 anotaciones/revelado/stepped, F4 calidad y cierre — pendientes; nada avanza sin sí explícito |
 | T16 | Sitekey y secreta reales, hostnames permitidos del widget, voto con éxito desde otra IP (valida T14c), borrado, cuarentena, limpieza de filas y puerta de integración — pendiente en producción |
 | T16 | Verificación en producción tras el merge de `chore/launch` (cabeceras, 308 http→https, 404 internos, metadatos, `/privacidad/` y Turnstile real) — pendiente |
 | Cuando exista | Enviar el dibujo de su hija para el logo |
@@ -212,9 +219,9 @@ empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
 ## Retoma
 
 1. Lee esta tabla y busca la primera tarea sin `validada`: hoy están T14c
-   (`implementada`; su voto con éxito se valida en T16), T15.5 (`pendiente`; espera las
-   decisiones D1–D7 de Luis y F0) y T16 (`en_progreso`; verificación en producción tras
-   el merge de `chore/launch`).
+   (`implementada`; su voto con éxito se valida en T16), T15.5 (`pendiente`; decisiones
+   D1–D7 tomadas el 2026-12-26, espera el `vet` de F0) y T16 (`en_progreso`;
+   verificación en producción tras el merge de `chore/launch`).
 2. Cambia a su rama, o créala desde la rama anterior. T15.5 usará
    `feat/paper-redesign`, creada tras el merge de `chore/launch` en `main`.
 3. Lee los requisitos citados en `spec.md`.
@@ -222,7 +229,7 @@ empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
 
 T15 se validó con la aprobación de Luis del 2026-12-26 y su merge lo ejecuta el
 coordinador tras el commit documental. T15.5 no toca código ni `package.json` hasta
-que Luis responda D1–D7 y se cierre F0.
+que se cierre F0 (`vet` de Rough Notation y de la fuente Shantell) y Luis dé el sí a F1.
 
 ## Registro
 
@@ -252,3 +259,4 @@ que Luis responda D1–D7 y se cierre F0.
 | 2026-12-25 | T15 revisión 2/2 (implementada, no validada): texto de `/privacidad/` actualizado con Ley 1581 de 2012 y Decreto 1377 de 2013 (SIC), fecha visible 25 de diciembre, hash SHA-256 del token, `comment_votes` (`voter_hash`, `ip_hash`), `remoteip`, token solo al cargar/recargar/reintentar el hilo y al comentar, votar o borrar, `onebemore:votes:v1` local; workaround en `src/worker.ts` solo-dev (`devAsset` con `import.meta.env.DEV` consulta `ASSETS` en GET/HEAD salvo segmentos con punto) porque el handler 14.4.9 con `run_worker_first: true` deja en 404 los assets de Vite y `public/`; `tests/security.test.mjs` comprueba idempotencia comparando cabeceras sin cookie; `tests/launch-quality.test.mjs` actualizado (fecha 25, textos, guarda anti-inline con fallo sintético comprobado); evidencia fresca en `.astro/t15-impl/`: test 139/139, lint 0 errores/0 warnings, build exit 0, `wrangler deploy --dry-run` exit 0, audit 13 (7 moderate, 6 high, solo tooling/build), preview ALL_OK con cabeceras en 200/404/301 y sin violaciones CSP en 5 páginas, dev con assets y toolbar OK, Turnstile con sitekey ficticia `0x4…` carga bajo CSP (solo aviso 400020 esperado), Lighthouse móvil Accesibilidad/SEO/Best Practices 100 en /, artículo y /privacidad/, slow-network home slow-4g FCP/LCP 1.5 s y fast-3g 2.1 s, artículo 1.3 s/2.2 s (412×915, cpu 1, 1 pasada); `web-quality-gate-2026-12-25.txt` PASA CON PENDIENTES (texto legal borrador, 13 avisos de auditoría, INP/datos de campo y producción en T16); sin push ni PR. |
 | 2026-12-26 | T15 validada: revisión independiente APROBADA (`nemotron-3.5-super-vl-free#xhigh`) y recomprobación PASS del 25/12 (139/139 tests, lint 0 errores/0 warnings, build limpio, `wrangler deploy --dry-run` OK, 0 scripts inline, evidencia en `.astro/t15-impl/`); Luis aprobó el texto de `/privacidad/` para v1, los 13 avisos de `npm audit --omit=dev` para este merge y fusionar T15 ahora. Workers Builds despliega `main` (confirmado con Luis). El merge de `chore/launch` a `main` lo ejecuta el coordinador tras el commit documental; la verificación en producción queda en T16. |
 | 2026-12-26 | T15.5 planificada (sin tocar código ni dependencias): RF-47 a RF-61 y criterios en `spec.md`; sección «Rediseño visual papel (T15.5)» en `plan.md` con intención 80/20, arquitectura de dos capas (papel + contenido), presupuesto de rendimiento, fases F0–F4 con puerta de Luis y pre-mortem. Mini-investigaciones con fuentes del 26/12: Rough Notation `0.5.1` MIT (~3.83 KiB gzip, sin dependencias de ejecución, sin `IntersectionObserver` ni `prefers-reduced-motion`, anima con `stroke-dashoffset` e inyecta `<style>` admitido por CSP); Shantell Sans en Fontsource (OFL-1.1, variable `wght` normal latín 76 596 B; iA actual 38 296 B; total ≈ 112.2 KiB ≤ 115); contrastes WCAG calculados (`#f472b6` sobre hueso 2.35:1 → solo decoración; texto `#b0306f` 5.33:1; grafito 12.74:1; tinta oscura 14.66:1). Decisiones D1–D7 pendientes del sí de Luis; sin commit de código. |
+| 2026-12-26 | T15.5: decisiones de Luis (sustituyen la recomendación del planner donde difieran). **D1** paleta aprobada para probar («me parece perfecta, pero probemos y luego vemos si la ajustamos»), con revisión obligatoria tras ver F1 en navegador real. **D2** tema solo automático por `prefers-color-scheme`: sin selector manual, sin `localStorage`, sin script de tema; vía B descartada por coste. **D3** Shantell Sans única y se elimina iA Writer Quattro (sustituye los dos papeles y el fallback a iA de RF-50; riesgo nº 1: legibilidad en texto largo, vigilado con muestra real de artículo largo en escritorio y 375 px que Luis aprueba en la puerta de F1 antes de F2; si no convence, se para y decide con Luis, sin reintroducir iA en silencio). Fondo: patrón de **puntos tipo bullet-journal** (rejilla de puntos, sin líneas ni cuadrícula) con **grano de papel prioritario** (`feTurbulence` u otra estrategia medida en F0), `PaperField` con paralaje sobrio sin luces ni rastro. **D4** Rough Notation aprobada en principio, condicionada al `vet` de F0 (MIT, ~3.83 KiB gzip, Vite, sin CDN; si no pasa, réplica propia mínima). **D5** (excepción `stroke-dashoffset`, tope 8 por página) y **D7** (bordes asimétricos, redondeo ≤ 2 px decorativo) sin objeción; D6 mantenida con la precisión de puntos + grano. Actualizados `spec.md` (RF-47 a RF-61 y criterios), `plan.md` (D1–D7 con estado, F1 reescrita, presupuesto de una sola familia ≈ 74.8 KiB, riesgos), `tasks.md` y «Necesita a Luis» (solo lo vivo: `vet` de F0 —Rough Notation y fuente Shantell—, muestras de F1 y puertas F2–F4). Solo documentación: sin código ni cambios en `package.json`, `.dev.vars`, `README.md` ni `MEMORY.md`. |

@@ -888,27 +888,35 @@ Límites conocidos:
 
 ## Rediseño visual papel (T15.5)
 
-Estado: **planificación** (2026-12-26). No se ha tocado código, no se ha instalado nada y
-`package.json` sigue intacto. Requisitos: `spec.md` RF-47 a RF-61. Rama prevista:
-`feat/paper-redesign`, creada desde `main` después del merge de T15 (o la que decida
-Luis). Cada fase F0–F4 se cierra con un **sí explícito de Luis**; nada de este rediseño
-se da por aprobado por estar escrito aquí. Perfil `con-suite`: TDD con la suite actual de
+Estado: **planificación** (2026-12-26), con las decisiones D1–D7 de Luis tomadas el
+2026-12-26 (D1 aprobada para probar y revisar tras F1; D2 tema solo automático; D3
+Shantell Sans única y fuera iA Writer Quattro; patrón de puntos tipo apunte con grano
+prioritario; D4 aprobada en principio y condicionada al `vet` de F0; D5, D6 y D7
+aprobadas). No se ha tocado código, no se ha instalado nada y `package.json` sigue
+intacto. Requisitos: `spec.md` RF-47 a RF-61. Rama prevista: `feat/paper-redesign`,
+creada desde `main` después del merge de T15 (o la que decida Luis). Cada fase F0–F4 se
+cierra con un **sí explícito de Luis** sobre evidencia real; nada de este rediseño se da
+por aprobado por estar escrito aquí. Perfil `con-suite`: TDD con la suite actual de
 `node --test`.
 
 ### Intención 80/20 operativa
 
 | 80 % limpio y estructurado (legibilidad primero) | 20 % artesanal e imperfecto |
 |---|---|
-| Cuerpo en iA Writer Quattro; papel hueso o tinta cálida; grafito con contraste ≥ 4.5:1; `--measure` de 42 rem y márgenes generosos; jerarquía clara; controles y foco visibles; animación solo cuando comunica estado | Shantell Sans solo en display; micro-rotaciones ±1.5° en imágenes; cinta en fotos; anotaciones rough y tachones; grano y puntos de papel; hover *stepped*; bordes asimétricos y redondeos ≤ 2 px |
+| Shantell Sans única con compensación de legibilidad (tamaño de cuerpo ≥ 1 rem, interlineado generoso, `--measure` de 42 rem y márgenes anchos); papel hueso o tinta cálida; grafito con contraste ≥ 4.5:1; jerarquía clara por peso variable y tamaño; controles y foco visibles; animación solo cuando comunica estado | Detalles a mano dentro de la misma familia (titulares y etiquetas con más peso); micro-rotaciones ±1.5° en imágenes; cinta en fotos; anotaciones rough y tachones; grano y puntos de papel; hover *stepped*; bordes asimétricos y redondeos ≤ 2 px |
 
 Reglas de contención para que el 20 % no invada el 80 %:
 
-- Ningún párrafo, lista, comentario, campo de formulario ni texto de interfaz usa
-  Shantell Sans. La fuente a mano solo aparece en cadenas cortas (títulos, subtítulos,
-  etiquetas, fechas, cifras y contadores).
+- Una sola familia, Shantell Sans (D3), en todo el sitio; el código usa la monoespaciada
+  del sistema. La legibilidad del texto largo se compensa con tamaño mínimo de cuerpo
+  (≥ 1 rem; objetivo 1.0625–1.125 rem), interlineado generoso (≈ 1.65–1.75), `--measure`
+  de 42 rem y márgenes anchos, y se valida con una muestra real de artículo largo en
+  escritorio y 375 px en la puerta de F1. Si esa muestra no convence, la fase se detiene
+  y se vuelve a decidir con Luis (RF-50): nunca se reintroduce iA Writer Quattro en
+  silencio.
 - Nada de rotación en texto corrido, controles ni elementos enfocados; solo imágenes y
   piezas decorativas, como máximo una cinta por imagen y con ángulo determinista.
-- Como máximo una anotación rough por frase corta y un tope por página (propuesta: 8);
+- Como máximo una anotación rough por frase corta y un tope por página (aprobado: 8);
   nunca sobre párrafos largos ni envolviendo controles.
 - Toda decoración (grano, puntos, cinta, SVG de anotación) es `aria-hidden`,
   `pointer-events: none` y no sustituye información: el texto semántico (`<del>`,
@@ -916,22 +924,24 @@ Reglas de contención para que el 20 % no invada el 80 %:
 - El 20 % nunca baja el contraste ni el presupuesto de rendimiento; si choca, gana el
   80 %.
 
-### Decisiones que necesitan el sí de Luis (no aprobadas)
+### Decisiones de diseño (estado 2026-12-26)
 
-| # | Decisión | Recomendación | Qué deroga o cuesta |
+| # | Decisión | Estado | Qué deroga o cuesta |
 |---|---|---|---|
-| D1 | Paleta papel: tema claro hueso `#f6f1e7` con grafito `#2b2a28`, muted `#5f5a52` y rosado de texto `#b0306f`; tema oscuro tinta cálida `#171512` con `#ece6da`, `#a39c8f` y `#f472b6`; `#f472b6` queda solo como acento decorativo/resaltado en claro | Sí a la paleta propuesta (ver tabla de contraste) | Deroga «Negro `#000`… rosado `#f472b6`» de la fila Color |
-| D2 | Tema claro/oscuro: solo automático por `prefers-color-scheme` (A) o automático + selector manual persistido en `localStorage` (B) | A en v1 (cero JS, cero FOUC, sin tocar `/privacidad/`); B si Luis quiere control manual | B cuesta un script clásico externo en `<head>`, botón accesible, clave `onebemore:theme:v1` en `/privacidad/` y actualizar la guarda de scripts inline de `launch-quality` |
-| D3 | Dos papeles tipográficos: iA Writer Quattro en cuerpo y Shantell Sans en titulares, subtítulos, etiquetas y cifras destacadas (variable `wght` 300–800, solo normal, latín) | Sí; cuerpo nunca en Shantell. Si F1 no pasa legibilidad, RF-50 devuelve esos papeles a iA | Deroga «iA Writer Quattro en todo el sitio»; añade ~74.8 KiB de fuente |
-| D4 | Rough Notation como dependencia npm `rough-notation@0.5.1` (MIT) empaquetada en el build, tras `vet` aprobado | Sí si `vet` pasa; si no, réplica propia mínima | Deroga «sin dependencias nuevas»; ~3.83 KiB gzip en chunk diferido; última publicación 2020 |
-| D5 | Excepción acotada a «solo `transform` y `opacity`»: permitir `stroke-dashoffset`/`stroke-dasharray` únicamente al dibujar anotaciones rough decorativas | Sí con tope de anotaciones; alternativa: revelar por capas de `opacity` | Deroga RF-21 (y la restricción global) solo para anotaciones; pinta en el hilo principal |
-| D6 | Sustituir DotField por PaperField: papel + puntos + grano + paralaje sobrio (0.12 o menos); retirar luces, rastro y onda del cursor | Sí | Deroga RF-19 y RF-19b y la fila Fondo; `tests/dot-field.test.mjs` se reemplaza por `tests/paper-field.test.mjs` |
-| D7 | Bordes asimétricos y redondeos minúsculos (≤ 2 px) solo en tarjetas y piezas decorativas; controles y foco siguen rectos y uniformes | Sí | Deroga «Sin esquinas redondeadas» de Color/Estilos |
+| D1 | Paleta papel: tema claro hueso `#f6f1e7` con grafito `#2b2a28`, muted `#5f5a52` y rosado de texto `#b0306f`; tema oscuro tinta cálida `#171512` con `#ece6da`, `#a39c8f` y `#f472b6`; `#f472b6` queda solo como acento decorativo/resaltado en claro | **Aprobada para probar** (Luis, 2026-12-26: «la paleta me parece perfecta, pero probemos y luego vemos si la ajustamos»). Revisión obligatoria tras ver F1 en navegador real; no se da por cerrada para siempre | Deroga «Negro `#000`… rosado `#f472b6`» de la fila Color; cualquier ajuste tras F1 se re-mide con el test de contraste |
+| D2 | Tema claro/oscuro: solo automático por `prefers-color-scheme`; sin selector manual, sin `localStorage` y sin script de tema | **Aprobada: solo automático** (Luis, 2026-12-26: «para no agregar más complejidad»). La vía B (selector manual persistido) queda **descartada por coste** | Deja el tema en CSS puro; sin tocar `/privacidad/` ni la guarda de scripts inline; sin riesgo de FOUC |
+| D3 | Shantell Sans como única familia del sitio (variable `wght` 300–800, normal, latín) en titulares, subtítulos, etiquetas, cifras, párrafos, listas, comentarios, formularios y controles; respaldo solo `sans-serif` del sistema; monoespaciada del sistema solo en código | **Aprobada: Shantell Sans única; se elimina iA Writer Quattro** (Luis, 2026-12-26). Riesgo nº 1: legibilidad en texto largo; se vigila con muestra real en la puerta de F1 | Deroga «iA Writer Quattro en todo el sitio» y sustituye los dos papeles propuestos; el presupuesto de fuentes pasa de dos familias (≈ 112.2 KiB) a una (≈ 74.8 KiB). Si F1 no convence, se para y se decide con Luis (RF-50), sin reintroducir iA en silencio |
+| D4 | Rough Notation como dependencia npm `rough-notation@0.5.1` (MIT) empaquetada por Vite en el build, jamás CDN, tras `vet` aprobado | **Aprobada en principio, condicionada a que pase el `vet` de F0** (licencia MIT, ~3.83 KiB gzip, empaquetada por Vite, sin CDN). Si `vet` no pasa, réplica propia mínima | Deroga «sin dependencias nuevas»; ~3.83 KiB gzip en chunk diferido; última publicación 2020 |
+| D5 | Excepción acotada a «solo `transform` y `opacity`»: permitir `stroke-dashoffset`/`stroke-dasharray` solo al dibujar anotaciones rough decorativas, con tope de 8 anotaciones por página | **Aprobada** (sin objeción de Luis, 2026-12-26) | Deroga RF-21 (y la restricción global) solo para anotaciones; pinta en el hilo principal |
+| D6 | Sustituir DotField por PaperField: patrón de **puntos tipo bullet-journal** (rejilla de puntos tenue, sin líneas ni cuadrícula) + **grano de papel con prioridad** (`feTurbulence` u otra estrategia medida en F0) + paralaje sobrio (≤ 0.12); retirar luces, rastro y onda del cursor | **Aprobada** con la precisión de patrón de Luis (2026-12-26): entre líneas, doble línea, cuadrícula, hoja lisa y puntos, prefiere **puntos** para apuntes porque deja libertad para rayar y dibujar sin márgenes; la intención «papel» es evitar el fondo liso digital buscando grano/textura | Deroga RF-19 y RF-19b y la fila Fondo; `tests/dot-field.test.mjs` se reemplaza por `tests/paper-field.test.mjs` |
+| D7 | Bordes asimétricos y redondeos minúsculos (≤ 2 px) solo en tarjetas y piezas decorativas; controles y foco siguen rectos y uniformes | **Aprobada** (sin objeción de Luis, 2026-12-26) | Deroga «Sin esquinas redondeadas» de Color/Estilos |
 
 ### Mini-investigaciones a ejecutar en F0 (antes de implementar)
 
 Consultas hechas el 2026-12-26 a fuentes oficiales; lo que falta verificar en F0 se indica
-en cada punto.
+en cada punto. Las decisiones D1–D7 ya tienen respuesta de Luis; F0 valida el `vet` de
+Rough Notation y de la fuente Shantell Sans, la viabilidad técnica y las mediciones que
+fijan los números de F1/F2.
 
 #### 1. Rough Notation: librería o réplica propia
 
@@ -964,8 +974,12 @@ Fuentes: `https://github.com/rough-stuff/rough-notation`,
 
 | Vía | Coste | Beneficio | Riesgo |
 |---|---|---|---|
-| Librería npm (recomendada si `vet` pasa) | +3.83 KiB gzip en chunk diferido; `vet` y aprobación de Luis; límites de uso | Trazos rough probados, tipos TS, API pequeña y estable; coincide con la preferencia de Luis | Paquete de 2020; integración con tokens de color y tema; repintado durante el trazo |
+| Librería npm (D4: aprobada en principio, condicionada al `vet` de F0) | +3.83 KiB gzip en chunk diferido; `vet`; límites de uso | Trazos rough probados, tipos TS, API pequeña y estable; coincide con la preferencia de Luis | Paquete de 2020; integración con tokens de color y tema; repintado durante el trazo |
 | Réplica propia mínima (`src/lib/annotations.ts` + SVG/CSS) | ~80–120 líneas TS + tests; ~1–1.5 KiB gzip | Sin dependencia ni `vet`; control total de `aria-hidden`, tema, `reduced-motion` y animación por `opacity` si se rechaza D5 | Más mantenimiento y riesgo de peor aspecto artesanal; hay que generar y probar el jitter |
+
+Decisión D4 (2026-12-26): aprobada en principio por Luis; se instala solo si el `vet` de
+F0 pasa y Luis da el sí a la puerta F0. Si `vet` no pasa, se implementa la réplica propia
+mínima.
 
 #### 2. Shantell Sans: disponibilidad, pesos, subset y peso
 
@@ -977,13 +991,16 @@ y listados de archivos de `@fontsource/shantell-sans@6.0.0` y
 - **Disponibilidad:** en Fontsource (`id: shantell-sans`, categoría `display`), licencia
   **OFL-1.1**, pesos 300–800, estilos normal e itálica, variable, subsets `latin`,
   `latin-ext`, `cyrillic`, `vietnamese`, `extra`. El proyecto ya usa
-  `fontProviders.fontsource()` para iA Writer Quattro, así que **no hace falta instalar un
-  paquete npm**; se declara en `astro.config.mjs` y se autoaloja en el build.
+  `fontProviders.fontsource()` en `astro.config.mjs`, así que **no hace falta instalar un
+  paquete npm**; se declara en `astro.config.mjs` y se autoaloja en el build. Decisión D3:
+  Shantell Sans es la **única familia** del sitio y se elimina el provider de iA Writer
+  Quattro; F0 pasa `vet` al paquete de fuente de Fontsource (OFL-1.1, procedencia,
+  mantenimiento y archivos) junto con Rough Notation.
 - **Tamaños woff2 latinos medidos (bytes):**
 
 | Archivo | Bytes |
 |---|---:|
-| iA Writer Quattro 400/700 normal + itálica (4 archivos actuales) | 8 892 + 10 272 + 8 948 + 10 184 = **38 296** (~37.4 KiB) |
+| iA Writer Quattro 400/700 normal + itálica (4 archivos actuales, **se eliminan por D3**) | 8 892 + 10 272 + 8 948 + 10 184 = **38 296** (~37.4 KiB) |
 | Shantell Sans estática 400 normal | 44 956 |
 | Shantell Sans estática 700 normal | 44 872 |
 | Shantell Sans itálica estática (400/700) | 46 080 / 46 004 |
@@ -991,29 +1008,50 @@ y listados de archivos de `@fontsource/shantell-sans@6.0.0` y
 | Shantell Sans variable `wght`, itálica | 79 672 |
 | Shantell Sans variable todos los ejes (`full`), normal / itálica | 171 688 / 200 592 |
 
-- **Opciones:** (a) **variable solo `wght`, normal, latín**: 76 596 B; con iA suma
-  114 892 B (≈ 112.2 KiB), dentro del presupuesto de 115 KiB; cubre 300–800 y basta para
-  jerarquía; la énfasis en texto corrido sigue en iA. (b) dos estáticas (400 y 700):
-  89 828 B; total 128 124 B, fuera del presupuesto y más pesado. (c) `full` con rebote y
-  espaciado: 171 688 B; se descarta. **Recomendación: (a), sin itálica de Shantell.**
+- **Opciones:** (a) **variable solo `wght`, normal, latín**: 76 596 B; al eliminar iA
+  Writer Quattro (38 296 B) el total de fuentes baja de ≈ 112.2 KiB (dos familias) a
+  **≈ 74.8 KiB** (una sola familia), con margen amplio bajo el tope de 115 KiB; cubre
+  300–800 y basta para toda la jerarquía. (b) dos estáticas (400 y 700): 89 828 B; más
+  pesada y sin pesos intermedios. (c) `full` con rebote y espaciado: 171 688 B; se
+  descarta. (d) itálica variable: 79 672 B; sumada a (a) da 156 268 B (≈ 152.6 KiB) y
+  supera el tope de 115 KiB, así que **no entra en el presupuesto base**: F0/F1 miden con
+  muestra si la énfasis en texto corrido se resuelve con la normal (oblicua sintetizada
+  por el navegador) o si conviene proponer a Luis ampliar presupuesto; no se decide en
+  silencio. **Recomendación: (a), sin itálica descargada.**
 - **F0 verifica:** que Astro 7.4 `fontProviders.fontsource()` acepte el rango variable
   (`weights` de 300 a 800 o el formato que exija la API de Astro), los archivos exactos
-  emitidos en `dist`, `display: swap`, y el coste de FOUT/CLS en el titular. Preload
-  actual de iA se conserva; el de Shantell se decide midiendo si el `h1` es LCP y si hay
+  emitidos en `dist`, `display: swap`, y el coste de FOUT/CLS en el titular. El `<Font>`
+  de `BaseHead.astro` usa `cssVariable="--font-reading"` con Shantell y respaldo solo
+  `sans-serif` del sistema; el preload se decide midiendo si el `h1` es LCP y si hay
   salto (objetivo CLS < 0.1). Si Astro no soporta el rango variable, se vuelve a Luis con
-  la comparación (b) frente a bajar el peso o mantener iA en display (RF-50).
+  la comparación (b) frente a bajar el peso.
 
-**Papeles tipográficos propuestos (hipótesis a validar en F1):**
+**Jerarquía tipográfica con una sola familia (hipótesis a validar en F1):**
 
-| Papel | Fuente | Notas |
+| Papel | Peso y tamaño con Shantell Sans | Notas |
 |---|---|---|
-| Párrafos, listas, citas, comentarios, formularios, navegación | iA Writer Quattro 400/700, normal e itálica | Sin cambios |
-| `h1`, `h2` de página y artículo | Shantell Sans 700 | Tamaños grandes; `text-wrap: balance` |
-| `h3` | Shantell Sans 600 | Solo títulos, nunca párrafos |
-| Etiquetas cortas (tipo de artículo, «Última anotación»), fechas, minutos, contadores y cifras | Shantell Sans 500–600 | ≥ 0.875 rem, cadenas cortas; revisar legibilidad a 375 px |
-| Código y bloques `pre` | Monoespaciada del sistema | Sin cambios |
+| `h1`, `h2` de página y artículo | 700; tamaños actuales (`--text-title`, `--text-xl`) | `text-wrap: balance`; títulos cortos |
+| `h3` | 600; `--text-lg` | Solo títulos |
+| Párrafos, listas, citas, comentarios, formularios, navegación | 400; cuerpo ≥ 1 rem (objetivo 1.0625–1.125 rem) | Interlineado generoso (≈ 1.65–1.75), `--measure` 42 rem, márgenes anchos; sin rotación |
+| Etiquetas cortas (tipo de artículo, «Última anotación»), fechas, minutos, contadores y cifras | 500–600; ≥ 0.875 rem | Revisar legibilidad a 375 px |
+| Código y bloques `pre` | Monoespaciada del sistema (`--font-mono`) | Sin cambios |
+
+**Muestra de legibilidad larga (puerta de F1).** Antes de pasar a F2, se monta una
+muestra real con el artículo más largo del blog (texto corrido, listas, citas, código y
+al menos un resaltado/tachón) en escritorio y 375 px, en tema claro y oscuro, y **Luis
+la lee y aprueba** la legibilidad de Shantell. Si no convence, F1 no se cierra y se
+vuelve a decidir con él (RF-50: ajustes de tamaño/interlineado/márgenes o alternativa);
+no se reintroduce iA Writer Quattro en silencio.
 
 #### 3. Grano de papel y puntos
+
+**Patrón (decisión de Luis, 2026-12-26).** Entre los papeles de líneas, doble línea,
+cuadrícula, hoja lisa y puntos, Luis prefiere la hoja de **puntos** para apuntes porque
+deja libertad para rayar y dibujar sin márgenes. El patrón de `.paper-field__dots` es una
+rejilla de puntos tenue tipo bullet-journal (puntos en rejilla regular, **sin líneas ni
+cuadrícula**). La intención «papel» es evitar el fondo liso digital: el **grano de papel
+tiene prioridad** como capa estática sobre el color de papel. El `DotField` actual (hoja
+perforada con luces) se retira y se sustituye por `PaperField` en esa dirección (D6).
 
 | Estrategia | Coste / riesgo | Veredicto inicial |
 |---|---|---|
@@ -1025,9 +1063,11 @@ y listados de archivos de `@fontsource/shantell-sans@6.0.0` y
 Regla: el grano y los puntos van en una capa fija `.paper-field` con `aria-hidden="true"`
 y `pointer-events: none`; solo la subcapa de puntos se mueve con
 `transform: translate3d(...)` (paralaje `<= 0.12`, módulo del periodo, ya probado en
-`src/lib/dot-field.ts`), el grano queda estático. El color de papel vive en `html` para
-evitar destellos. F0 mide en `slow-network-check`/DevTools (paint flashing) y elige A o B
-con números; el grano no debe añadir contraste que baje el texto de 4.5:1.
+`src/lib/dot-field.ts`), el grano queda estático encima del color de papel y con
+opacidad limitada para no ensuciar ni bajar el texto de 4.5:1. El color de papel vive en
+`html` para evitar destellos. F0 mide en `slow-network-check`/DevTools (paint flashing)
+y elige A o B con números (C como respaldo); con `prefers-reduced-motion: reduce` no hay
+paralaje y las capas quedan quietas.
 
 #### 4. Tokens claro/oscuro y contraste calculado
 
@@ -1054,28 +1094,23 @@ decorativos y máscaras; los enlaces, el foco y los estados activos usan
 `--color-accent-text` (`#b0306f`). En oscuro, `#f472b6` sirve para texto, pero no como
 fondo bajo la tinta clara con el rosado puro (2.13:1): el resaltado usa `#8f2f67`.
 Mecanismo propuesto: `color-scheme: light dark` en `:root` y tokens con `light-dark(...)`
-(más declaración de respaldo previa), con `[data-theme='light'|'dark']` forzando
-`color-scheme` si se aprueba D2-B. F1 confirma el soporte en los navegadores de prueba; si
-falla, se usan bloques explícitos `:root` + `@media (prefers-color-scheme: dark)` +
-`[data-theme]`. Un test nuevo leerá `src/styles/tokens.css` y comprobará los ratios de
-todos los pares de ambos temas (incluido el peor caso de punto/grano compuesto).
+(más declaración de respaldo previa), **sin** `[data-theme]` (selector manual descartado,
+D2). F1 confirma el soporte en los navegadores de prueba; si falla, se usan bloques
+explícitos `:root` + `@media (prefers-color-scheme: dark)`. Un test nuevo leerá
+`src/styles/tokens.css` y comprobará los ratios de todos los pares de ambos temas
+(incluido el peor caso de punto/grano compuesto). Los valores de la tabla son la base
+aprobada para probar (D1); cualquier ajuste tras ver F1 se aplica aquí y se re-mide.
 
 #### 5. Tema claro/oscuro: mecanismo y FOUC
 
-- **Opción A (recomendada para v1):** solo `prefers-color-scheme`; sin JS, sin
-  almacenamiento, sin FOUC y sin cambios en `/privacidad/` ni en las guardas de scripts.
-  Dos `<meta name="theme-color">` con `media` para claro y oscuro.
-- **Opción B (si Luis quiere selector):** script clásico externo
-  `public/scripts/theme-init.js` en el `<head>`, síncrono y antes del CSS (≈ 0.3–0.5 KB),
-  que lee `localStorage['onebemore:theme:v1']` (`light`/`dark`/`system`), captura errores
-  de almacenamiento y escribe `document.documentElement.dataset.theme` antes del primer
-  pintado; `<html>` sin atributo sigue el sistema. CSP: mismo origen, sin inline, no toca
-  `script-src`. Coste: actualizar `tests/launch-quality.test.mjs`, que hoy exige
-  exactamente un `<script is:inline src>` (`navigation-direction.js`), para permitir una
-  lista blanca de dos scripts externos sin cuerpo; actualizar `/privacidad/` y su test
-  para declarar `onebemore:theme:v1`; botón accesible en cabecera o pie (`aria-pressed` o
-  estado claro, texto «Tema» / «Claro» / «Oscuro» / «Sistema») y listener para cambiar
-  `color-scheme`; `theme-color` actualizado por JS o por media query.
+- **Decisión D2 (Luis, 2026-12-26): solo automático por `prefers-color-scheme`.**
+  Sin JS, sin `localStorage`, sin selector manual y sin FOUC; sin cambios en
+  `/privacidad/` ni en las guardas de scripts de `tests/launch-quality.test.mjs`.
+  Dos `<meta name="theme-color">` con `media` para claro y oscuro en `BaseHead.astro`.
+- **Vía B (selector manual persistido) descartada por coste:** habría exigido script
+  clásico externo `theme-init.js` síncrono en `<head>`, botón accesible, clave
+  `onebemore:theme:v1` declarada en `/privacidad/` y lista blanca de dos scripts externos
+  en `tests/launch-quality.test.mjs`. No se implementa.
 
 ### Arquitectura propuesta
 
@@ -1098,21 +1133,33 @@ html (color de papel de fondo, sin destello)
   componentes (`--color-paper`, `--color-ink`, `--color-muted`, `--color-accent`,
   `--color-rule`, `--color-control`, `--color-dot`) y se añaden `--color-accent-text`,
   `--color-highlight`, `--color-paper-raised`, `--color-paper-well`, `--color-on-accent`,
-  `--dot-size`, `--dot-period`, `--grain-opacity`, `--radius-hair: 2px`, `--tilt`,
-  `--font-reading` (iA), `--font-hand` (Shantell) y `--font-mono`. Auditoría de los
-  estilos de todos los `.astro` y `src/styles/*.css` para que ningún texto use
-  `--color-accent` directamente en claro (sustituir por `--color-accent-text` en
-  enlaces, foco, botones y estados activos). `::selection`, `caret-color`,
-  `accent-color`, `scrollbar-color` pasan a tokens por tema.
-- **Tipografía:** `astro.config.mjs` añade Shantell Sans (variable `wght`, normal,
-  subconjunto `latin`, `fontProviders.fontsource()`); sin paquete npm. `base.css` y
-  `prose.css` asignan `--font-hand` a `h1/h2/h3`, etiquetas y cifras; `.prose` y cuerpo
-  fijan `--font-reading`. Fallback del sistema mientras carga (`sans-serif`/métricas
-  ajustadas si Astro las ofrece).
+  `--dot-size`, `--dot-period`, `--grain-opacity`, `--radius-hair: 2px` y `--tilt`.
+  `--font-reading` pasa a ser **Shantell Sans + `sans-serif` del sistema** (única
+  familia, D3); se elimina `--font-hand` (no hay dos papeles con fuentes distintas) y
+  `--font-mono` queda para código. Los tokens de luz (`--light-core`, `--light-mid`,
+  `--light-edge`) se retiran con DotField. Auditoría de los estilos de todos los `.astro`
+  y `src/styles/*.css` para que ningún texto use `--color-accent` directamente en claro
+  (sustituir por `--color-accent-text` en enlaces, foco, botones y estados activos).
+  `::selection`, `caret-color`, `accent-color`, `scrollbar-color` pasan a tokens por
+  tema. Se retiran los tokens de iA Writer Quattro y cualquier regla que fije esa fuente.
+- **Tipografía:** `astro.config.mjs` **retira el provider de iA Writer Quattro** y
+  declara Shantell Sans como única fuente (`fontProviders.fontsource()`, variable `wght`
+  300–800, normal, subconjunto `latin`, `cssVariable: '--font-reading'`, respaldo
+  `sans-serif`); sin paquete npm, tras el `vet` de F0. `BaseHead.astro` carga
+  `<Font cssVariable="--font-reading" preload />` con Shantell. `base.css`, `prose.css` y
+  `comments.css` usan `--font-reading` en todo el texto y jerarquizan por tamaño y peso
+  variable (no por familia): cuerpo ≥ 1 rem, interlineado generoso y `--measure` de
+  42 rem; `h1/h2` 700, `h3` 600, etiquetas 500–600. Fallback únicamente `sans-serif` del
+  sistema mientras carga (métricas ajustadas si Astro las ofrece). No queda ninguna
+  referencia a iA Writer Quattro en `astro.config.mjs`, tokens, estilos ni guardas; el
+  texto visible de `README.md`/`CLAUDE.md` se actualiza en F4 cuando Luis apruebe el
+  resultado.
 - **Fondo:** `PaperField.astro` con estilo de ámbito y un módulo pequeño
   (`src/lib/paper-field.ts` reutiliza la lógica de módulo del periodo y añade el flag de
-  movimiento reducido); el listener de scroll usa `requestAnimationFrame` y solo aplica
-  `transform` a `.paper-field__dots`. Se eliminan luces, rastro y onda (DOM, CSS y
+  movimiento reducido); dos subcapas: `.paper-field__dots` (rejilla de puntos tipo
+  bullet-journal, sin líneas ni cuadrícula) y `.paper-field__grain` (tile estático de
+  grano, con prioridad visual); el listener de scroll usa `requestAnimationFrame` y solo
+  aplica `transform` a `.paper-field__dots`. Se eliminan luces, rastro y onda (DOM, CSS y
   listeners de puntero).
 - **Decoración:** cinta y micro-rotaciones con CSS en `prose.css`/`base.css` y
   componentes de imagen (`figure`, `.prose img`, dibujo de `/sobre-mi/`): pseudo-elementos
@@ -1138,9 +1185,9 @@ html (color de papel de fondo, sin destello)
   `pointer-events: none`. Con `prefers-reduced-motion: reduce` se muestra completo sin
   animación. El color sale de los tokens del tema; si `var(--color-...)` no se resuelve
   en el SVG, se lee el valor computado y se redibuja al cambiar de tema.
-- **Sin JS:** el guardado de tema no existe (sigue el sistema por CSS); el revelado no se
-  activa (todo visible); las anotaciones quedan en su estilo semántico nativo; el fondo
-  de papel, puntos y grano es CSS/HTML estático.
+- **Sin JS:** el tema sigue `prefers-color-scheme` por CSS (no hay script de tema, D2); el
+  revelado no se activa (todo visible); las anotaciones quedan en su estilo semántico
+  nativo; el fondo de papel, puntos y grano es CSS/HTML estático.
 - **Medición:** la evidencia va a `.astro/t15-5/` (ignorado por git) y el resumen al
   Registro; nada de métricas inventadas.
 
@@ -1148,7 +1195,7 @@ html (color de papel de fondo, sin destello)
 
 | Recurso | Límite | Cómo se comprueba |
 |---|---|---|
-| Fuentes | ≤ 115 KiB woff2 en total (iA 37.4 KiB + Shantell 74.8 KiB = 112.2 KiB) | Listado de `dist/client/_astro/*.woff2` |
+| Fuentes | ≤ 115 KiB woff2 en total; una sola familia: Shantell Sans variable `wght` normal latín ≈ 74.8 KiB (iA Writer Quattro eliminada; antes dos familias sumaban ≈ 112.2 KiB). Si F1 mide más archivos o itálica, se recalcula en KiB y se anota | Listado de `dist/client/_astro/*.woff2` (solo Shantell) |
 | JS añadido | ≤ 5 KiB gzip (inicial + diferido; rough-notation 3.83 KiB gzip) | Tamaños de `dist/client/_astro/*.js` y gzip; sin chunk rough si no hay anotaciones |
 | CSS añadido | ≤ 4 KiB gzip | `dist` antes/después |
 | CLS | < 0.1 en móvil | Lighthouse móvil en inicio y artículo |
@@ -1163,55 +1210,76 @@ Los tests se escriben antes que el código (TDD) en F1–F3.
 #### F0 — Investigación y `vet` (sin código de producto)
 
 - **Alcance:** ejecutar las cinco mini-investigaciones con prototipos desechables en
-  `.astro/t15-5/`; pasar `vet` a Rough Notation; cerrar tokens y contrastes; medir grano A
-  vs B; confirmar el soporte de fuente variable en Astro; mover las decisiones D1–D7 a su
-  forma final.
+  `.astro/t15-5/`; pasar `vet` a Rough Notation (`0.5.1`, MIT) y al paquete de fuente
+  Shantell Sans de Fontsource (OFL-1.1, procedencia, mantenimiento y archivos); fijar
+  tokens y contrastes de la paleta D1; medir grano A vs B (con puntos bullet-journal);
+  confirmar el soporte de Shantell variable en Astro; dejar preparada la muestra de
+  artículo largo para F1. Las decisiones D1–D7 ya están tomadas por Luis (2026-12-26);
+  F0 valida `vet` y viabilidad técnica, no reabre lo decidido.
 - **Archivos:** solo `.astro/t15-5/` (ignorado) y, si hace falta anotar resultados,
   `plan.md`/`tasks.md`. `src/` y `package.json` intactos.
 - **Tests:** ninguno de producto; los datos van con URL, comando y captura.
-- **Evidencia:** veredicto `vet` (licencia, mantenimiento, tamaño, API, riesgos), pesos
-  exactos, prueba de contraste, captura comparada de grano y de tipografía, respuesta
-  clara de si Astro admite Shantell variable.
-- **Criterio de salida:** Luis aprueba D1–D7 y el paso a F1 (o pide alternativa de la
-  tabla correspondiente).
+- **Evidencia:** veredicto `vet` de Rough Notation y de la fuente Shantell (licencia,
+  mantenimiento, tamaño, API, riesgos), pesos exactos, prueba de contraste, captura
+  comparada de grano con puntos y de tipografía, respuesta clara de si Astro admite
+  Shantell variable, y decisión sobre itálica (normal con oblicua sintetizada o propuesta
+  a Luis de ampliar presupuesto).
+- **Criterio de salida:** el `vet` pasa en Rough Notation (si no, la réplica propia
+  mínima entra como plan B de D4) y en la fuente Shantell, y Luis da el sí al paso a F1.
 
 #### F1 — Tokens, tema y tipografía (sin animación)
 
-- **Alcance:** paleta y tokens de ambos temas; tema automático (+ selector si se aprueba
-  D2-B); papeles tipográficos con Shantell en display e iA en cuerpo; auditoría de color
-  de todos los componentes, foco, selección, código y formularios; metas `theme-color`;
-  prueba de legibilidad de Shantell en artículo real a 375 px.
+- **Alcance:** paleta D1 y tokens de ambos temas; tema **solo automático** por
+  `prefers-color-scheme` (sin selector, sin `localStorage`, sin script de tema);
+  **Shantell Sans única** (se retira el provider de iA Writer Quattro de
+  `astro.config.mjs` y se carga Shantell variable `wght` 300–800, normal, latín, vía
+  Fontsource con `cssVariable: '--font-reading'` y respaldo solo `sans-serif`); estándar
+  tipográfico por jerarquía (tamaños, pesos variables, interlineado generoso, márgenes
+  anchos); auditoría de color de todos los componentes, foco, selección, código y
+  formularios; metas `theme-color` con `media` para claro y oscuro; **muestra real de
+  artículo largo en escritorio y 375 px** para la puerta de legibilidad.
 - **Archivos:** `src/styles/tokens.css`, `base.css`, `prose.css`, `comments.css`;
-  `astro.config.mjs`; `BaseHead.astro`; estilos de componentes `.astro` que usen colores;
-  `public/scripts/theme-init.js` y botón de tema solo si D2-B; `/privacidad/` y
-  `tests/launch-quality.test.mjs` solo si D2-B; nuevo `tests/theme.test.mjs`.
+  `astro.config.mjs` (fuera iA Writer Quattro, dentro Shantell Sans variable);
+  `BaseHead.astro` (`<Font cssVariable="--font-reading">` y `theme-color` claro/oscuro);
+  estilos de componentes `.astro` que usen colores o fuentes; nuevo
+  `tests/theme.test.mjs`. Sin `theme-init.js`, sin botón de tema, sin cambios en
+  `/privacidad/` ni en `tests/launch-quality.test.mjs` por tema (D2).
 - **Tests (TDD):** `tests/theme.test.mjs` lee `tokens.css` y exige los ratios de
   contraste por tema (texto, muted, accent-text, resaltado, control; y que
-  `--color-accent` no sea el color de enlaces/foco en claro); guarda de que `.prose`,
-  `body` y controles usan `--font-reading` y solo selectores de display usan
-  `--font-hand`; si D2-B, lista blanca de dos scripts externos en `<head>` y ausencia de
-  scripts inline con cuerpo; si D2-B, `/privacidad/` menciona `onebemore:theme:v1`.
+  `--color-accent` no sea el color de enlaces/foco/controles en claro); guarda de
+  tipografía única: `astro.config.mjs` sin iA Writer Quattro y con Shantell Sans,
+  `--font-reading` resuelve a Shantell Sans + `sans-serif` del sistema, `body`, `.prose`
+  y controles la usan, sin `--font-hand` ni una segunda familia; guarda estática de tema
+  automático (sin `theme-init.js`, sin `localStorage` de tema ni atributo de tema en el
+  HTML).
 - **Evidencia:** `npm run test`, `npm run lint` y `npm run build` en verde; capturas en
   navegador real de inicio, archivo, artículo y `/privacidad/` en claro y oscuro,
-  escritorio y 375 px; consola limpia y sin scroll horizontal; tamaños de fuente en
-  `dist`; si D2-B, comprobación de que no hay destello de tema al recargar con
-  almacenamiento lento; `npm run preview` sin violaciones CSP.
-- **Criterio de salida:** Luis aprueba la apariencia y la legibilidad de F1. Si Shantell
-  no pasa legibilidad o peso, se aplica RF-50 y se anota.
+  escritorio y 375 px; consola limpia y sin scroll horizontal; listado de
+  `dist/client/_astro/*.woff2` solo con Shantell (≈ 74.8 KiB, sin archivos de iA);
+  **muestra de artículo largo** (claro y oscuro, escritorio y 375 px) leída por Luis;
+  `npm run preview` sin violaciones CSP.
+- **Criterio de salida:** Luis aprueba explícitamente (1) la paleta tras verla en
+  navegador real —D1 es «probar y luego ajustar»: si pide cambios, se aplican y se
+  re-miden contrastes antes de cerrar F1— y (2) la legibilidad de Shantell en la muestra
+  larga. Si la muestra no convence, F1 no se cierra, no se pasa a F2 y se vuelve a
+  decidir con Luis (RF-50: ajustes o alternativa); no se reintroduce iA en silencio.
 
 #### F2 — Papel, grano, puntos, bordes, rotaciones y cinta
 
-- **Alcance:** sustituir DotField por PaperField (retirar luces, rastro y onda; puntos con
-  paralaje sobrio y grano elegido en F0); bordes asimétricos y `--radius-hair`;
-  micro-rotaciones decorativas; cinta adhesiva en imágenes; `hr`/separadores irregulares;
-  todo solo en piezas decorativas e imágenes.
+- **Alcance:** sustituir DotField por PaperField con **patrón de puntos tipo
+  bullet-journal** (rejilla de puntos tenue, sin líneas ni cuadrícula) y **grano de papel
+  estático con prioridad** (estrategia A/B/C elegida con números en F0); retirar luces,
+  rastro y onda; paralaje sobrio solo en la subcapa de puntos; bordes asimétricos y
+  `--radius-hair`; micro-rotaciones decorativas; cinta adhesiva en imágenes;
+  `hr`/separadores irregulares; todo solo en piezas decorativas e imágenes.
 - **Archivos:** `src/components/PaperField.astro` (nuevo), `src/lib/paper-field.ts`
   (nuevo), retirada de `DotField.astro` y `src/lib/dot-field.ts`; `src/layouts/Page.astro`;
   `base.css`, `prose.css`, `Post.astro`, `index.astro`, `sobre-mi.astro`, `PostRow.astro`
   y piezas con imágenes; `tests/paper-field.test.mjs` (sustituye a
   `tests/dot-field.test.mjs`); guardas estáticas de rotación/cinta/filtro.
 - **Tests (TDD):** `paper-field` (offset por módulo, nunca mayor que un periodo, scroll
-  negativo, reducción a cero con movimiento reducido); guarda de que no hay filtros SVG
+  negativo, reducción a cero con movimiento reducido); guarda de patrón de puntos (rejilla
+  de puntos, sin líneas ni cuadrícula) y grano estático; guarda de que no hay filtros SVG
   vivos a pantalla completa ni rotación aplicada a selectores de texto/controles; cinta
   solo como pseudo-elemento decorativo.
 - **Evidencia:** suite, lint y build en verde; capturas en navegador real en ambos temas,
@@ -1223,12 +1291,14 @@ Los tests se escriben antes que el código (TDD) en F1–F3.
 
 #### F3 — Anotaciones rough, revelado con IO y efecto stepped
 
-- **Alcance:** si D4 se aprueba y `vet` pasó, instalar `rough-notation@0.5.1` exacta;
-  implementar revelado escalonado con `IntersectionObserver` y `.is-visible`; anotaciones
-  perezosas solo donde existan `[data-annotate]` (máximo 8 por página); estilos
-  semánticos de `<mark>` y `<del>` (tachones visibles sin JS); *stepped* en hover/press;
-  respeto estricto de `prefers-reduced-motion`.
-- **Archivos:** `package.json` y `package-lock.json` solo si D4 (una dependencia);
+- **Alcance:** si el `vet` de F0 pasó (D4 aprobada en principio), instalar
+  `rough-notation@0.5.1` exacta; si no, réplica propia mínima; excepción D5 aprobada
+  (`stroke-dashoffset` solo en anotaciones, tope de 8 por página); implementar revelado
+  escalonado con `IntersectionObserver` y `.is-visible`; anotaciones perezosas solo donde
+  existan `[data-annotate]`; estilos semánticos de `<mark>` y `<del>` (tachones visibles
+  sin JS); *stepped* en hover/press; respeto estricto de `prefers-reduced-motion`.
+- **Archivos:** `package.json` y `package-lock.json` solo si D4 y el `vet` de F0 pasan
+  (una dependencia);
   `src/lib/annotations.ts`, `src/scripts/annotations.ts`, `src/lib/reveal.ts`,
   `src/scripts/reveal.ts`; `base.css`, `prose.css`, componentes con `[data-reveal]`;
   `tests/annotations.test.mjs`, `tests/reveal.test.mjs`; ajustes en
@@ -1251,8 +1321,9 @@ Los tests se escriben antes que el código (TDD) en F1–F3.
 - **Alcance:** pasar `web-quality-gate`; medir Lighthouse móvil y `slow-network-check`
   contra la base de T15; revisar accesibilidad, contraste, movimiento reducido, sin JS,
   375 px y ambos temas; `npm run preview` con CSP; `wrangler deploy --dry-run`; actualizar
-  `spec.md` (tabla Identidad y RF aprobados), `plan.md`, `CLAUDE.md` (reglas del
-  proyecto) y `tasks.md`/Registro **después** de las aprobaciones; revisión independiente
+  `spec.md` (tabla Identidad con paleta revisada, Shantell Sans única, tema automático y
+  puntos + grano; RF aprobados), `plan.md`, `CLAUDE.md` (reglas del proyecto) y
+  `tasks.md`/Registro **después** de las aprobaciones; revisión independiente
   de otra familia (`blind-review`); aprobación final de Luis; push/PR/merge según lo que
   autorice Luis (el despliegue de `main` es automático si se fusiona).
 - **Archivos:** documentación de planificación y `CLAUDE.md` solo con lo aprobado;
@@ -1267,10 +1338,10 @@ Los tests se escriben antes que el código (TDD) en F1–F3.
 
 | Qué podría fallar | Señal temprana | Mitigación / decisión |
 |---|---|---|
-| Shantell Sans ilegible en párrafos o etiquetas pequeñas | Quejas al leer un artículo a 375 px; fatiga visual; CLS por el swap | Nunca en cuerpo (RF-49); mínimo 0.875 rem y cadenas cortas; prueba de legibilidad en F1; fallback RF-50 a iA |
-| Peso de fuentes y texturas hunde el móvil | LCP > +10 %; transferencia > presupuesto | Shantell variable solo `wght` (74.8 KiB), normal, latín; grano en tile (no filtro vivo); medir en F1/F2/F4; cargar anotaciones solo si existen |
-| Grano repinta al hacer scroll en móvil | Paint flashing en la capa de grano; tirones | Tile estático en capa fija; solo `transform` en puntos; elegir A/B/C con medición; nunca filtro `<filter>` a pantalla completa |
-| FOUC del tema con selector manual | Destello claro/oscuro al recargar; guarda de inline scripts rota | Script clásico externo síncrono en `<head>` (`theme-init.js`), `color-scheme` en CSS, prueba con CPU lenta; opción A (solo sistema) si Luis prefiere cero JS; actualizar guarda de `launch-quality` con lista blanca |
+| **Legibilidad de Shantell Sans en texto largo (riesgo nº 1, D3)** | Quejas al leer un artículo a 375 px; fatiga visual; CLS por el swap; itálica sintética poco legible | Compensación: cuerpo ≥ 1 rem (objetivo 1.0625–1.125 rem), interlineado ≈ 1.65–1.75, `--measure` 42 rem y márgenes anchos; pesos variables 300–800; **muestra real de artículo largo (escritorio y 375 px, claro y oscuro) aprobada por Luis en la puerta de F1 antes de F2**; si no convence, parar y decidir con Luis (RF-50), nunca reintroducir iA en silencio; F0/F1 deciden itálica con muestra (normal con oblicua sintetizada o proponer ampliar presupuesto) |
+| Peso de fuentes y texturas hunde el móvil | LCP > +10 %; transferencia > presupuesto | Una sola familia: Shantell variable solo `wght` normal latín (≈ 74.8 KiB; margen amplio bajo 115 KiB; sin iA); grano en tile (no filtro vivo); medir en F1/F2/F4; cargar anotaciones solo si existen; re-calcular KiB si F1 añade itálica u otro archivo |
+| Grano repinta al hacer scroll en móvil o los puntos no se leen como papel | Paint flashing en la capa de grano; tirones; fondo liso digital o textura que ensucia/baja contraste | Patrón de puntos bullet-journal (sin líneas ni cuadrícula) + grano estático con prioridad; tile en capa fija; solo `transform` en puntos; elegir A/B/C con medición en F0; opacidad limitada para no bajar de 4.5:1; nunca filtro `<filter>` a pantalla completa |
+| Tema automático sin soporte o con contraste roto en un esquema | Un par de tokens baja de 4.5:1 en claro u oscuro; `light-dark()` no soportado en un navegador de prueba | Tema solo por `prefers-color-scheme` (D2: sin selector ni script, sin FOUC); tokens con `light-dark()` y respaldo con `@media (prefers-color-scheme: dark)`; test de ratios de ambos temas; verificación en navegador con ambos esquemas |
 | Rosado `#f472b6` no contrasta sobre hueso | 2.35:1 comprobado | `--color-accent-text` `#b0306f` (5.33:1) para texto, foco y controles; `#f472b6` solo resaltado/decoración; test de tokens |
 | Tachones y anotaciones confunden a lector de pantalla | Texto duplicado o desaparecido; SVG leído | `<del>`/`<mark>` semánticos, SVG `aria-hidden`, sin duplicar texto, sin `display:none`; comprobar árbol de accesibilidad en F3 |
 | Sin JS se pierde contenido o estilos | Secciones ocultas por `opacity:0`; `<del>` invisible | Ocultar solo con clase puesta por JS + temporizador de seguridad; sin JS todo visible; estilos nativos de `<del>`/`<mark>` con tokens |
