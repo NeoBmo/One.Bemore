@@ -952,10 +952,32 @@ Reglas de contención para que el 20 % no invada el 80 %:
 | D1 | Paleta papel: tema claro hueso `#f6f1e7` con grafito `#2b2a28`, muted `#5f5a52` y rosado de texto `#b0306f`; tema oscuro tinta cálida `#171512` con `#ece6da`, `#a39c8f` y `#f472b6`; `#f472b6` queda solo como acento decorativo/resaltado en claro | **Aprobada para probar** (Luis, 2026-12-26: «la paleta me parece perfecta, pero probemos y luego vemos si la ajustamos»). Revisión obligatoria tras ver F1 en navegador real; no se da por cerrada para siempre | Deroga «Negro `#000`… rosado `#f472b6`» de la fila Color; cualquier ajuste tras F1 se re-mide con el test de contraste |
 | D2 | Tema claro/oscuro: solo automático por `prefers-color-scheme`; sin selector manual, sin `localStorage` y sin script de tema | **Aprobada: solo automático** (Luis, 2026-12-26: «para no agregar más complejidad»). La vía B (selector manual persistido) queda **descartada por coste** | Deja el tema en CSS puro; sin tocar `/privacidad/` ni la guarda de scripts inline; sin riesgo de FOUC |
 | D3 | Shantell Sans como única familia del sitio (variable `wght` 300–800, normal, latín) en titulares, subtítulos, etiquetas, cifras, párrafos, listas, comentarios, formularios y controles; respaldo solo `sans-serif` del sistema; monoespaciada del sistema solo en código | **Aprobada: Shantell Sans única; se elimina iA Writer Quattro** (Luis, 2026-12-26). Riesgo nº 1: legibilidad en texto largo; se vigila con muestra real en la puerta de F1 | Deroga «iA Writer Quattro en todo el sitio» y sustituye los dos papeles propuestos; el presupuesto de fuentes pasa de dos familias (≈ 112.2 KiB) a una (≈ 74.8 KiB). Si F1 no convence, se para y se decide con Luis (RF-50), sin reintroducir iA en silencio |
-| D4 | Rough Notation como dependencia npm `rough-notation@0.5.1` (MIT) empaquetada por Vite en el build, jamás CDN, tras `vet` aprobado | **Aprobada en principio, condicionada a que pase el `vet` de F0** (licencia MIT, ~3.83 KiB gzip, empaquetada por Vite, sin CDN). Si `vet` no pasa, réplica propia mínima | Deroga «sin dependencias nuevas»; ~3.83 KiB gzip en chunk diferido; última publicación 2020 |
+| D4 | Rough Notation como dependencia npm `rough-notation@0.5.1` (MIT) empaquetada por Vite en el build, jamás CDN, tras `vet` aprobado | **Cerrada: réplica propia mínima** (Luis, 2026-12-26); Rough Notation descartada | Deroga «sin dependencias nuevas»; ~3.83 KiB gzip en chunk diferido; última publicación 2020 |
 | D5 | Excepción acotada a «solo `transform` y `opacity`»: permitir `stroke-dashoffset`/`stroke-dasharray` solo al dibujar anotaciones rough decorativas, con tope de 8 anotaciones por página | **Aprobada** (sin objeción de Luis, 2026-12-26) | Deroga RF-21 (y la restricción global) solo para anotaciones; pinta en el hilo principal |
 | D6 | Sustituir DotField por PaperField: patrón de **puntos tipo bullet-journal** (rejilla de puntos tenue, sin líneas ni cuadrícula) + **grano de papel con prioridad** (`feTurbulence` u otra estrategia medida en F0) + paralaje sobrio (≤ 0.12); retirar luces, rastro y onda del cursor | **Aprobada** con la precisión de patrón de Luis (2026-12-26): entre líneas, doble línea, cuadrícula, hoja lisa y puntos, prefiere **puntos** para apuntes porque deja libertad para rayar y dibujar sin márgenes; la intención «papel» es evitar el fondo liso digital buscando grano/textura | Deroga RF-19 y RF-19b y la fila Fondo; `tests/dot-field.test.mjs` se reemplaza por `tests/paper-field.test.mjs` |
 | D7 | Bordes asimétricos y redondeos minúsculos (≤ 2 px) solo en tarjetas y piezas decorativas; controles y foco siguen rectos y uniformes | **Aprobada** (sin objeción de Luis, 2026-12-26) | Deroga «Sin esquinas redondeadas» de Color/Estilos |
+
+### Resultado de F0 (2026-12-26)
+
+Donde choque con el resto de esta sección, manda esto:
+
+- **D4 cerrada: réplica propia.** Luis descarta Rough Notation y prefiere trazos propios,
+  ligeros y con la personalidad del blog. No hay `vet` ni dependencia nueva; F3 parte de
+  `src/lib/annotations.ts`.
+- **Fuente: archivo local, no `fontProviders.fontsource()`.** Con ejes propios (`BNCE`,
+  `INFM`, `SPAC`), el proveedor elige la variante `full`: 174 456 B medidos en `dist`, por
+  encima del tope de 115 KiB. Se autoaloja `@fontsource-variable/shantell-sans` 6.0.0,
+  latín, `wght` 300–800, normal: 76 596 B, con su licencia OFL-1.1 en
+  `src/assets/fonts/OFL.txt`. Es un archivo de fuente sin código ejecutable ni llamadas
+  externas. La cursiva es oblicua sintetizada.
+- **Peso anterior corregido:** los cuatro archivos de iA Writer Quattro sumaban 172 436 B
+  en `dist`, no 38 296 B. Shantell baja el total un 56 %.
+- **Tema:** bloques `:root` y `@media (prefers-color-scheme: dark)` en vez de
+  `light-dark()`: una propiedad personalizada no admite declaración de respaldo.
+- **Grano: estrategia A** (tile SVG `feTurbulence`). Tile de 200 px: 421 B y 1.1 ms de
+  rasterizado, frente a 39 118 B en WebP. Medido en escritorio; falta móvil y «Paint
+  flashing», que se comprueban en F2 sobre la capa real.
+- **Puntos:** en claro bajan a `#e8e1d3` para que el rosado de texto conserve 4.5:1 encima.
 
 ### Mini-investigaciones a ejecutar en F0 (antes de implementar)
 

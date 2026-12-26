@@ -1,7 +1,6 @@
 /* Estilos del texto que llega desde Markdown. */
 .prose {
   font-family: var(--font-reading);
-  font-size: 1.0625em;
 }
 
 /* El código conserva la monoespaciada: alinear columnas es su trabajo. */
@@ -29,7 +28,7 @@
 }
 
 .prose a {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   text-decoration-thickness: 1px;
 }
 
@@ -40,6 +39,11 @@
 }
 
 .prose strong {
+  color: var(--color-ink);
+}
+
+.prose mark {
+  background: var(--color-highlight);
   color: var(--color-ink);
 }
 
@@ -77,17 +81,17 @@
 
 /* Resaltado de código: tinta, gris para comentarios y rosado solo en palabras clave. */
 .prose {
-  --astro-code-background: var(--color-paper);
+  --astro-code-background: var(--color-paper-well);
   --astro-code-foreground: var(--color-ink);
-  --astro-code-token-keyword: var(--color-accent);
-  --astro-code-token-constant: var(--color-accent);
+  --astro-code-token-keyword: var(--color-accent-text);
+  --astro-code-token-constant: var(--color-accent-text);
   --astro-code-token-string: var(--color-ink);
   --astro-code-token-string-expression: var(--color-ink);
   --astro-code-token-comment: var(--color-muted);
   --astro-code-token-function: var(--color-ink);
   --astro-code-token-parameter: var(--color-ink);
   --astro-code-token-punctuation: var(--color-ink);
-  --astro-code-token-link: var(--color-accent);
+  --astro-code-token-link: var(--color-accent-text);
 }
 
 .prose pre {

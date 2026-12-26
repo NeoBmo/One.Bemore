@@ -11,16 +11,24 @@ export default defineConfig({
   // El tema por variables deja los colores del código en manos de prose.css.
   markdown: { shikiConfig: { theme: 'css-variables' } },
   compressHTML: true,
-  // Una sola fuente para todo el sitio: homogénea y fácil de leer.
+  // Una sola fuente variable para todo el sitio: el peso marca la jerarquía.
+  // El archivo es local (@fontsource-variable/shantell-sans 6.0.0) porque el proveedor de
+  // Fontsource elige la variante con todos los ejes, que pesa más del doble.
   fonts: [
     {
-      provider: fontProviders.fontsource(),
-      name: 'iA Writer Quattro',
+      provider: fontProviders.local(),
+      name: 'Shantell Sans',
       cssVariable: '--font-reading',
-      weights: [400, 700],
-      styles: ['normal', 'italic'],
-      subsets: ['latin'],
       fallbacks: ['sans-serif'],
+      options: {
+        variants: [
+          {
+            src: ['./src/assets/fonts/shantell-sans-latin-wght-normal.woff2'],
+            weight: '300 800',
+            style: 'normal',
+          },
+        ],
+      },
     },
   ],
   // Las páginas siguen siendo estáticas; solo las acciones de comentarios corren en el Worker.

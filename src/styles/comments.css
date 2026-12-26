@@ -82,7 +82,7 @@
 .comments__retry:focus-visible,
 .comment__confirm-yes:hover,
 .comment__confirm-yes:focus-visible {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 /* Lista */
@@ -97,7 +97,7 @@
 }
 
 .thread__list:focus-visible {
-  outline: 2px dashed var(--color-accent);
+  outline: 2px dashed var(--color-accent-text);
   outline-offset: 4px;
 }
 
@@ -113,7 +113,7 @@
 }
 
 .comment:focus-visible {
-  outline: 2px dashed var(--color-accent);
+  outline: 2px dashed var(--color-accent-text);
   outline-offset: 4px;
 }
 
@@ -203,7 +203,7 @@
   .comment__vote:hover,
   .comment__action:hover,
   .comments__submit:hover {
-    color: var(--color-accent);
+    color: var(--color-accent-text);
   }
 }
 
@@ -212,12 +212,12 @@
 .comments__retry:focus-visible,
 .comments__submit:focus-visible,
 .comments__input:focus-visible {
-  outline: 2px dashed var(--color-accent);
+  outline: 2px dashed var(--color-accent-text);
   outline-offset: 3px;
 }
 
 .comment__vote[aria-pressed='true'] {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .comment__vote[aria-disabled='true'],
@@ -302,7 +302,7 @@
 }
 
 .comments__input[aria-invalid='true'] {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-text);
 }
 
 .comments__counter {
@@ -358,7 +358,7 @@
 
 .comments__submit:hover,
 .comments__submit:focus-visible {
-  border-bottom-color: var(--color-accent);
+  border-bottom-color: var(--color-accent-text);
 }
 
 /* Panel de voto y confirmación de borrado */
@@ -392,6 +392,6 @@
 }
 
 .comment__confirm-yes:focus-visible {
-  outline: 2px dashed var(--color-accent);
+  outline: 2px dashed var(--color-accent-text);
   outline-offset: 3px;
 }

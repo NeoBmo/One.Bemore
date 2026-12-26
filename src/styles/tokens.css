@@ -1,26 +1,34 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  /* Paleta mínima. El texto es blanco roto: el blanco puro «vibra» sobre negro y cansa
-     de noche. El gris marca lo secundario. El rosado aparece solo en lo que se toca. */
-  --color-paper: #000;
-  --color-ink: #ececec; /* 17.1:1 sobre negro */
-  --color-muted: #9a9a9a; /* 7.4:1: fechas, subtítulos y ayudas */
-  --color-accent: #f472b6; /* 7.9:1: enlaces, foco y estados activos */
-  --color-rule: #262626; /* bordes decorativos de tarjetas y separadores */
-  --color-control: #6b6b6b; /* 3.9:1: bordes de controles, por encima del 3:1 de WCAG */
-  --color-dot: #1c1c1c;
+  /* Papel hueso y grafito. El tema oscuro, al final del archivo, cambia solo estos valores.
+     tests/theme.test.mjs comprueba el contraste de los dos temas. */
+  --color-paper: #f6f1e7;
+  --color-paper-raised: #fbf8f1; /* tarjetas */
+  --color-paper-well: #efe9dc; /* bloques de código */
+  --color-ink: #2b2a28;
+  --color-muted: #5f5a52; /* fechas, subtítulos y ayudas */
+  --color-accent: #f472b6; /* rosado de marca: solo rellenos, no contrasta sobre hueso */
+  --color-accent-text: #b0306f; /* rosado para enlaces, foco y estados activos */
+  --color-on-accent: #2b2a28; /* texto encima del rosado de marca */
+  --color-highlight: #f8c9dc;
+  --color-rule: #d9d0bf; /* bordes decorativos de tarjetas y separadores */
+  --color-control: #7d766b; /* bordes de controles */
+  --color-dot: #e8e1d3;
 
-  /* Solo para la luz del fondo: el rosado se apaga hacia tonos oscuros, como una lámpara. */
+  /* Luz del fondo: se funde con el papel. Desaparece con DotField. */
   --light-core: #f472b6;
-  --light-mid: #c13d80;
-  --light-edge: #682146;
+  --light-mid: #f7a8cf;
+  --light-edge: #f3d3dc;
+
+  /* Un data URI no puede leer variables: la flecha del selector lleva su color escrito. */
+  --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b0306f' stroke-width='1.6'/%3E%3C/svg%3E");
 
   --dot-period: 28px;
   --dot-size: 2px;
 
   --text-sm: 0.875rem;
-  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --text-base: clamp(1.0625rem, 1.02rem + 0.2vw, 1.125rem);
   --text-lg: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
   --text-xl: clamp(1.75rem, 1.5rem + 1.25vw, 2.5rem);
   --text-title: clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem);
@@ -37,4 +45,27 @@
 
   /* Solo para bloques de código: la monoespaciada del sistema, sin descargar otra fuente. */
   --font-mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+}
+
+/* Tinta cálida: el tema lo elige el sistema, sin selector ni script. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #171512;
+    --color-paper-raised: #1f1c18;
+    --color-paper-well: #211d19;
+    --color-ink: #ece6da;
+    --color-muted: #a39c8f;
+    --color-accent-text: #f472b6;
+    --color-on-accent: #171512;
+    --color-highlight: #8f2f67;
+    --color-rule: #3a352d;
+    --color-control: #7b7265;
+    --color-dot: #2c2822;
+
+    --light-core: #f472b6;
+    --light-mid: #c13d80;
+    --light-edge: #682146;
+
+    --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f472b6' stroke-width='1.6'/%3E%3C/svg%3E");
+  }
 }

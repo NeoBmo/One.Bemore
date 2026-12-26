@@ -75,7 +75,7 @@ export const renderTurnstile = (container: HTMLElement, options: TurnstileWidget
   let token: string | null = null;
   let widgetId: string | null = turnstile.render(container, {
     sitekey: options.sitekey,
-    theme: 'dark',
+    theme: 'auto',
     language: 'es',
     size: turnstileSize(container.clientWidth),
     'response-field': false,
