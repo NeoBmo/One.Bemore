@@ -12,6 +12,8 @@ interface Props {
 const { title, description, type = 'website' } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const pageTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
+const image = new URL('/og-image.png', Astro.site);
+const imageAlt = `${SITE.name}: un cuaderno abierto.`;
 ---
 
 <meta charset="utf-8" />
@@ -30,25 +32,22 @@ const pageTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:alt" content={imageAlt} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={imageAlt} />
 
 <Font cssVariable="--font-reading" preload />
 
 <!--
-  Dirección del viaje entre páginas. Al volver en el historial (o al ir a una página de
-  menor profundidad, como del artículo al archivo) se marca «back» y la hoja entra por la izquierda.
+  Dirección del viaje entre páginas. Script clásico del propio origen para que la CSP
+  no dependa de scripts inline: registra «pagereveal» antes de la primera revelación.
 -->
-<script is:inline>
-  window.addEventListener('pagereveal', (event) => {
-    const transition = event.viewTransition;
-    // La API de navegación es reciente: sin ella, o sin tipos de transición
-    // (Chrome 123-124), la hoja entra siempre por la derecha y no hay error.
-    const navigation = /** @type {any} */ (window).navigation;
-    const activation = navigation && navigation.activation;
-    if (!transition || !transition.types || !activation || !activation.from) return;
-    const depth = (url) => new URL(url).pathname.split('/').filter(Boolean).length;
-    const traversedBack =
-      activation.navigationType === 'traverse' && activation.entry.index < activation.from.index;
-    const wentUp = depth(activation.entry.url) < depth(activation.from.url);
-    if (traversedBack || wentUp) transition.types.add('back');
-  });
-</script>
+<script is:inline src="/scripts/navigation-direction.js"></script>

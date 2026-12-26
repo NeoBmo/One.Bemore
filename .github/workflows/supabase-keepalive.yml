@@ -1,0 +1,29 @@
+name: Supabase keepalive
+
+on:
+  schedule:
+    # Diario, fuera de la hora en punto (GitHub retrasa o descarta cargas al inicio de hora).
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar el hilo del artículo publicado
+        env:
+          KEEPALIVE_URL: https://one-bemore.neobmo.workers.dev/_actions/comments.list/
+          KEEPALIVE_SLUG: lo-que-provocan-tus-ojos
+        run: |
+          set -euo pipefail
+          body="$(curl -fsS --max-time 30 -X POST "$KEEPALIVE_URL" \
+            -H 'content-type: application/json' \
+            -H 'accept: application/json' \
+            --data "{\"postSlug\":\"$KEEPALIVE_SLUG\"}")"
+          case "$body" in
+            *'"comments"'*) echo "Keepalive OK: Supabase respondió al listar el hilo." ;;
+            *) echo "Keepalive falló: respuesta inesperada." >&2; exit 1 ;;
+          esac

@@ -14,6 +14,7 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | 3 | `feat/site-pages` | Esquema, inicio, archivo, artículo |
 | 4 | `feat/comments-ui` | Interfaz de comentarios (T14; T11 a T13 ya en `main`) |
 | 5 | `chore/launch` | Calidad, renombre y despliegue |
+| 6 | `feat/paper-redesign` | Rediseño visual papel (T15.5, propuesta tras el merge de `chore/launch`) |
 
 ## Tareas
 
@@ -35,8 +36,9 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | T14a | Módulos puros de UI y sitekey con tests | `feat/comments-ui` | RF-24, RF-29, RF-32, RF-34 | validada |
 | T14b | Concha, estilos, hilo y formulario principal | `feat/comments-ui` | RF-24, RF-27, RF-32, RF-34, RF-36 | validada |
 | T14c | Respuestas, votos, borrado y ramas retiradas | `feat/comments-ui` | RF-28 a RF-32, RF-37, RF-38 | implementada |
-| T15 | Puerta de calidad y revisión independiente | `chore/launch` | Aceptación | pendiente |
-| T16 | Renombrar repositorio y desplegar | `chore/launch` | Aceptación | pendiente |
+| T15 | Puerta de calidad y revisión independiente | `chore/launch` | Aceptación, RF-40 a RF-46 | validada |
+| T15.5 | Rediseño visual papel | `feat/paper-redesign` | RF-47 a RF-61 | pendiente |
+| T16 | Desplegar y validar integración | `chore/launch` | Aceptación | en_progreso |
 
 ### Criterios de T14 (hecho cuando)
 
@@ -63,24 +65,171 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
   revisados con consola limpia, reiniciando `astro dev` entre escenarios por el límite de
   5 comentarios/10 min; `npm run test`, `npm run lint` y `npm run build` pasan.
 
+### Criterios de T15 (hecho cuando)
+
+- **Cabeceras y worker:** `wrangler.jsonc` usa `main: "./src/worker.ts"` y
+  `assets.run_worker_first: true`; `src/lib/security.ts` es puro (sin Astro ni
+  Cloudflare) y `tests/security.test.mjs` pasa con TDD cubriendo la CSP exacta
+  (Turnstile en `script-src`, `frame-src` y `connect-src`; `'unsafe-inline'` solo en
+  `style-src`; `frame-ancestors 'none'`; `object-src 'none'`; `base-uri` y
+  `form-action` en `'self'`; sin `unsafe-eval` ni `unsafe-inline` en scripts), el resto
+  de cabeceras, la redirección 308 (http público con ruta y consulta; https y loopback
+  sin redirigir; puerto 80 fuera) y la aplicación a respuestas 200, 204/304, HEAD, 404 y
+  con varias `Set-Cookie` conservando estado, cabeceras y cuerpo. `npm run build`
+  compila `src/worker.ts` como worker y deja `dist/server/wrangler.json` con
+  `run_worker_first: true` y el `main` apuntando al artefacto compilado; `npx wrangler
+  deploy --dry-run` (sin desplegar) termina bien.
+- **Dev, preview y rutas:** `npm run dev` sigue sirviendo páginas, assets, fuentes y
+  comentarios con la barra de desarrollo usable (CSP omitida solo en `astro dev`);
+  `npm run preview` responde con todas las cabeceras en `/`, `/blog/`, `/sobre-mi/`,
+  `/privacidad/`, un artículo, `/rss.xml`, `/sitemap-index.xml`, `/robots.txt`,
+  `/favicon.svg`, `/og-image.png`, `/_astro/*`, una página 404 y `/_actions/comments.list/`,
+  y `/about` redirige con cabeceras; `/.dev.vars`, `/.env`, `/.git/config`, `/server/` y
+  `/dist/` siguen en 404 con cabeceras. En `astro dev` con `run_worker_first: true`,
+  `src/worker.ts` sirve primero los assets por `ASSETS` solo bajo `import.meta.env.DEV`
+  (el handler 14.4.9 devuelve la ruta 404 vía `devMatch` y los dejaba en 404); en
+  producción esa rama no se ejecuta.
+- **CSP en navegador real:** en `astro preview` la consola no tiene violaciones de CSP en
+  home, archivo, sobre mí, artículo y privacidad; las transiciones de página (adelante,
+  atrás y subir) siguen funcionando con `/scripts/navigation-direction.js` (script
+  clásico del propio origen que sustituye el cuerpo inline de `BaseHead.astro`);
+  `view-transition-name` y la fuente iA Writer Quattro se aplican; el widget de Turnstile carga
+  bajo la CSP con una sitekey ficticia de formato real (`0x4…`) en el build (la
+  validación con claves reales queda en T16); sin scroll horizontal a 375 px.
+- **Privacidad y pie:** `/privacidad/` existe, está en español, se lee sin JS y dice la
+  verdad del código: responsable Luis Rodríguez, contacto `https://github.com/NeoBmo`,
+  Colombia; datos (alias o `Lector-XXXXXX`, texto, padre, fecha, estado, hash SHA-256 de
+  IP con sal, hash del token, votos y eventos por IP que se purgan al votar);
+  `localStorage` `onebemore:token:v1` y `onebemore:votes:v1`; sin cookies propias;
+  Turnstile solo al interactuar con comentarios; proveedores Cloudflare y Supabase
+  (`sa-east-1`); conservación; derechos y contacto (Ley 1581 de 2012, Decreto 1377 de
+  2013, SIC). El enlace «Privacidad» es visible y navegable desde home, `/blog/`,
+  `/sobre-mi/`, artículos, 404 y la propia política según la opción aprobada por Luis
+  (A: pie en todas las páginas; B: pie solo en inicio y enlace en cabeceras y
+  comentarios). `tests/launch-quality.test.mjs` guarda el enlace, la ruta, los textos
+  esenciales y la ausencia de scripts inline con cuerpo (solo `<script is:inline src>`).
+- **`og:image`:** `public/og-image.png` es PNG 1200×630 (comprobado por firma y cabecera
+  IHDR en test), generado con `scripts/generate-og-image.mjs` (Sharp ya presente, sin
+  dependencia nueva) y servido en `/og-image.png`; `BaseHead.astro` emite `og:image`
+  absoluta con `Astro.site`, `og:image:width/height/type/alt`, `twitter:card`
+  `summary_large_image`, `twitter:title/description/image/image:alt`; `og:type` sigue
+  siendo `article` en artículos; la imagen por artículo sigue en «Después».
+- **Dependencias:** `npm audit --omit=dev` da 13 vulnerabilidades (no 0): son
+  dependencias de build empaquetadas por Astro (`@astrojs/cloudflare`/`@astrojs/mdx` vía
+  `astro→svgo`) y `wrangler`, sin exposición aparente en el runtime de producción (el
+  Worker compilado no las incluye); aceptados por Luis (2026-12-26) para este merge.
+  `npm audit` completo se documenta (hoy 13: 7 moderate, 6 high, solo
+  tooling/build: wrangler, @cloudflare/vite-plugin, miniflare, ws, css-select, domutils
+  vía astro→svgo); no se ejecuta `npm audit fix` ni `--force`; `package.json` y
+  `package-lock.json` quedan intactos; la sugerencia «Revisar dependencias de build
+  tras el lanzamiento» queda en `spec.md`.
+- **Calidad y cierre:** `npm run test`, `npm run lint` y `npm run build` pasan sin
+  variables de entorno; verificación visual en escritorio, 375 px y
+  `prefers-reduced-motion` con consola limpia; `web-quality-gate` pasado y medición de
+  rendimiento móvil (Lighthouse o `slow-network-check`) con evidencia, sin inventar
+  métricas; revisión independiente de otra familia (`blind-review`) con veredicto
+  `APROBADO` y aprobación de Luis (T15 **validada el 2026-12-26**: texto de
+  `/privacidad/` y 13 avisos de auditoría aprobados, revisión APROBADA y recomprobación
+  PASS del 25/12); push, PR y merge de `chore/launch` a `main` (autorizados; el merge
+  lo ejecuta el coordinador tras el commit documental); tras el merge, verificación
+  en producción de cabeceras, 308 http→https,
+  404 internos, metadatos, `/privacidad/` y Turnstile; Workers Builds despliega `main`
+  automáticamente (confirmado con Luis el 2026-12-26); si el despliegue no ocurre, se
+  ejecuta con `npx wrangler deploy` tras el build o desde Cloudflare y se repite la
+  verificación; resultados y fecha en Registro.
+
+### Criterios de T15.5 (hecho cuando)
+
+Cada fase (F0 a F4) se cierra con evidencia propia y un sí explícito de Luis antes de
+empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
+
+- **F0 — Investigación y `vet`:** veredicto `vet` de Rough Notation con fuentes citadas
+  (MIT, `0.5.1`, 3.83 KiB gzip, sin dependencias de ejecución, sin
+  `IntersectionObserver` ni `prefers-reduced-motion`, `<style>` inyectado permitido por
+  `style-src 'unsafe-inline'`, mantenimiento) y veredicto `vet` del paquete de fuente
+  Shantell Sans de Fontsource (OFL-1.1, procedencia, mantenimiento, archivos); Shantell
+  Sans confirmada en `fontProviders.fontsource()` con variable `wght` 300–800 normal
+  latín (76 596 B) o, si no, alternativa propuesta a Luis; decisión documentada sobre
+  itálica (normal con oblicua sintetizada o propuesta de ampliar presupuesto); grano A
+  (tile SVG `feTurbulence`) frente a B (PNG/WebP) medido en móvil (bytes y «Paint
+  flashing») con patrón de puntos bullet-journal (sin líneas ni cuadrícula); contrastes
+  de tokens comprobados (tabla de `plan.md`); D1–D7 ya respondidas por Luis el
+  2026-12-26 (D1 a probar, D2 solo automático, D3 Shantell única, D4 condicionada al
+  `vet`, D5/D6/D7 aprobadas); `src/` y `package.json` intactos.
+- **F1 — Tokens, tema y tipografía:** `tests/theme.test.mjs` pasa: ratios WCAG por tema
+  (texto normal ≥ 4.5:1, texto grande/controles/foco ≥ 3:1) y `--color-accent`
+  (`#f472b6` en claro, 2.35:1) no se usa en texto, foco ni controles; **Shantell Sans
+  única**: `astro.config.mjs` sin iA Writer Quattro y con Shantell Sans variable `wght`
+  300–800 normal latín (`fontProviders.fontsource()`, `cssVariable: --font-reading`,
+  respaldo solo `sans-serif`), `body`, `.prose` y controles usan `--font-reading`, sin
+  `--font-hand` ni segunda familia; guarda de tema solo automático (sin `theme-init.js`,
+  sin `localStorage` de tema ni atributo de tema). `dist` solo con Shantell (≈ 74.8 KiB
+  woff2; ≤ 115 KiB; sin archivos de iA). Capturas en navegador real (escritorio, 375 px,
+  claro y oscuro, consola limpia, sin scroll horizontal, foco visible) **y muestra real
+  de artículo largo (escritorio y 375 px, ambos temas) con legibilidad de Shantell
+  aprobada por Luis antes de F2**; si no convence, F1 no se cierra y se vuelve a decidir
+  con Luis (RF-50, sin reintroducir iA en silencio). Paleta D1 revisada por Luis tras ver
+  F1 (ajustes aplicados y contrastes re-medidos). `npm run test`, `npm run lint`,
+  `npm run build` y `npm run preview` sin violaciones de CSP.
+- **F2 — Papel, grano, puntos, bordes, rotaciones y cinta:** `tests/paper-field.test.mjs`
+  sustituye a `tests/dot-field.test.mjs` (offset por módulo ≤ periodo, scroll negativo,
+  cero con `prefers-reduced-motion: reduce`). Guardas estáticas: patrón de puntos tipo
+  bullet-journal (rejilla de puntos, sin líneas ni cuadrícula) y grano estático con
+  prioridad (estrategia A/B/C elegida en F0); sin luces, rastro ni onda de cursor; sin
+  `<filter>` SVG vivo a pantalla completa; sin rotación ni cinta en texto, controles o
+  foco; cinta solo como pseudo-elemento decorativo. Navegador real: 375 px sin scroll
+  horizontal, «Paint flashing» sin repintar el grano al hacer scroll, consola limpia,
+  ambos temas y `prefers-reduced-motion`. `npm run test`, `npm run lint`, `npm run build`
+  y `npm run preview` en verde. Luis aprueba la sensación del fondo y del movimiento
+  (absorbe la fila T5 de «Necesita a Luis»).
+- **F3 — Anotaciones rough, revelado con IO y stepped:** si el `vet` de F0 pasó (D4
+  aprobada en principio), `rough-notation@0.5.1` exacta; si no, réplica propia mínima.
+  El chunk de anotaciones solo se carga si existe `[data-annotate]` (tope 8 por página,
+  excepción D5 aprobada; sin marcas no hay chunk). `tests/annotations.test.mjs` y `tests/reveal.test.mjs`
+  pasan (configuración pura, retardos con tope, `animate: false` con movimiento
+  reducido). Guardas: SVG de anotación `aria-hidden="true"`, `focusable="false"` y
+  `pointer-events: none`; sin `innerHTML` en scripts nuevos, sin CDN y sin orígenes
+  nuevos en CSP. Sin JS se ven `<del>` y `<mark>` y todo el contenido; con JS las
+  anotaciones no ocultan texto y el árbol de accesibilidad lo anuncia una sola vez.
+  `prefers-reduced-motion`: anotación completa de inmediato, sin stepped ni revelado.
+  Navegador real en escritorio y 375 px, ambos temas, consola limpia y sin tareas largas
+  notables; CSP OK en preview; JS añadido ≤ 5 KiB gzip.
+- **F4 — Puerta de calidad y cierre:** `web-quality-gate` pasado y adjunto; Lighthouse
+  móvil y `slow-network-check` contra la base de T15 (LCP ≤ +10 %, CLS < 0.1, fuentes
+  ≤ 115 KiB, JS añadido ≤ 5 KiB gzip, CSS añadido ≤ 4 KiB gzip) con números reales en
+  `.astro/t15-5/`; `npm run test`, `npm run lint`, `npm run build`, `npx wrangler deploy
+  --dry-run` en verde; revisión independiente de otra familia (`blind-review`)
+  `APROBADO`; `spec.md` (tabla Identidad con paleta revisada, Shantell Sans única, tema
+  automático y puntos + grano; RF), `plan.md`, `CLAUDE.md` y Registro actualizados solo
+  con lo aprobado; sí final de Luis; push, PR y merge solo si Luis lo
+  autoriza; T15.5 `validada` con fecha y verificación en producción anotada si se
+  despliega.
+
 ## Necesita a Luis
 
 | Cuándo | Qué |
 |---|---|
-| T5 | Revisar en navegador la sensación del fondo y el movimiento |
-| T12 | Aprobar el proyecto nuevo de Supabase |
-| T14 | Aprobar el plan de la interfaz antes de implementar (riesgo alto) y revisar el hilo en navegador |
-| T16 | Sitekey y secreta reales, hostnames permitidos del widget (`workers.dev` actual, dominio final y `www` si aplica), prueba en cada hostname y puerta de integración con dominio final y Worker compilado + Supabase real + Turnstile real (list, post visible, voto desde otra red, borrado y cuarentena, con limpieza) |
-| T16 | Decidir la mitigación de la pausa de Supabase a los 7 días sin actividad (keepalive/cron o plan) y documentar que rotar `COMMENT_TOKEN_SECRET` rompe `mine` y el borrado de comentarios existentes |
-| T16 | Aprobar push, PR, renombre y despliegue |
+| T15.5 · F0 | Resultado de `vet`: Rough Notation (`0.5.1`, MIT) y paquete de fuente Shantell Sans de Fontsource (OFL-1.1); sí para pasar a F1 — pendiente; si `vet` no pasa, D4 pasa a réplica propia mínima |
+| T15.5 · F1 | Muestras visuales en navegador real: revisión de la paleta D1 (aprobada para probar; se ajusta si hace falta) y legibilidad de Shantell Sans en muestra de artículo largo (escritorio y 375 px, claro y oscuro) — pendiente; sin ese sí no se pasa a F2 |
+| T15.5 · F2–F4 | Puertas por fase (`plan.md`): F2 fondo y movimiento, F3 anotaciones/revelado/stepped, F4 calidad y cierre — pendientes; nada avanza sin sí explícito |
+| T16 | Sitekey y secreta reales, hostnames permitidos del widget, voto con éxito desde otra IP (valida T14c), borrado, cuarentena, limpieza de filas y puerta de integración — pendiente en producción |
+| T16 | Verificación en producción tras el merge de `chore/launch` (cabeceras, 308 http→https, 404 internos, metadatos, `/privacidad/` y Turnstile real) — pendiente |
 | Cuando exista | Enviar el dibujo de su hija para el logo |
 
 ## Retoma
 
-1. Lee esta tabla y busca la primera tarea sin `validada`.
-2. Cambia a su rama, o créala desde la rama anterior.
+1. Lee esta tabla y busca la primera tarea sin `validada`: hoy están T14c
+   (`implementada`; su voto con éxito se valida en T16), T15.5 (`pendiente`; decisiones
+   D1–D7 tomadas el 2026-12-26, espera el `vet` de F0) y T16 (`en_progreso`;
+   verificación en producción tras el merge de `chore/launch`).
+2. Cambia a su rama, o créala desde la rama anterior. T15.5 usará
+   `feat/paper-redesign`, creada tras el merge de `chore/launch` en `main`.
 3. Lee los requisitos citados en `spec.md`.
 4. Ejecuta `npm run test`, `npm run lint` y `npm run build` antes de seguir.
+
+T15 se validó con la aprobación de Luis del 2026-12-26 y su merge lo ejecuta el
+coordinador tras el commit documental. T15.5 no toca código ni `package.json` hasta
+que se cierre F0 (`vet` de Rough Notation y de la fuente Shantell) y Luis dé el sí a F1.
 
 ## Registro
 
@@ -104,3 +253,10 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | 2026-12-15 | T14 revisada por dos revisores ciegos: sin inferencia de voto por puntuación, sitekey verificable, secuencia de `post` y ciclo de Turnstile definidos, árbol DOM y foco normativos, verificación de voto real (o no validada) y puerta de integración en T16 |
 | 2026-12-16 | T14b/T14c implementadas en `feat/comments-ui`: concha Astro, estilos globales, controlador (list/post/voto/borrado/respuestas), Turnstile explícito perezoso y respaldo en memoria. `npm run test` (110), `npm run lint` y `npm run build` pasan sin variables de entorno; falta verificación en navegador real (coordinator). |
 | 2026-12-21 | T14a y T14b validadas con aprobación de Luis: revisión cruzada APROBADA, 115 tests, verificación visual en navegador (.astro/t14-visual y .astro/t14-visual-2) y REST real de Supabase confirmada (lectura y 3 RPC, 0 filas de prueba). T14c sigue implementada hasta el voto con dos IPs reales en la puerta T16. |
+| 2026-12-23 | T16: keepalive diario de Supabase con GitHub Actions en `.github/workflows/supabase-keepalive.yml` (llama a `comments.list`, sin secretos en GitHub) y test `tests/keepalive.test.mjs`; la rotación de `COMMENT_TOKEN_SECRET` ya está documentada en plan.md «Token y almacenamiento»; pendientes de T15/T16: voto con éxito desde otra IP (valida T14c), borrado, cuarentena, limpieza de filas, hostnames del widget y prueba en cada hostname, renombre del repositorio y aprobación de push/PR/deploy, y los arreglos de T15 (cabeceras de seguridad y HTTPS, política de privacidad/enlaces legales, `og:image`, pie en `/blog/` y `/sobre-mi/`, rendimiento de campo). |
+| 2026-12-23 | T15 planificada: RF-40 a RF-46 en `spec.md` y sección «Puerta de calidad (T15)» en `plan.md`. Decisiones: cabeceras de seguridad y CSP desde Worker (`src/worker.ts` + `src/lib/security.ts`) con `assets.run_worker_first: true`; `style-src 'self' 'unsafe-inline'` (el `<style>` inline de `<Font>` de Astro y Shiki/`view-transition-name` lo exigen; scripts siguen estrictos) y `script-src` solo `'self'` + Turnstile, con `pagereveal` movido a `public/scripts/navigation-direction.js` para conservar el registro temprano; HSTS sin subdominios/preload; 308 http→https fuera de loopback; sin CSP en `astro dev`; `/privacidad/` con enlace en todas las páginas (opción A recomendada, B alternativa); `og:image` PNG 1200×630 generada con Sharp ya presente; `npm audit` sin `audit fix` (avisos solo en tooling/build). Renombre ya hecho (`NeoBmo/One.Bemore`); push, PR y merge de `chore/launch` a `main` autorizados al cerrar T15. Pendiente con Luis: pie A/B, texto de privacidad/diseño de `og:image` y si el despliegue es automático o manual; T16 conserva hostnames, claves reales y puerta de integración. |
+| 2026-12-24 | T15 implementada: todas las cabeceras de seguridad (CSP, HSTS, X-Frame-Options, etc.) emitidas desde Worker con `run_worker_first: true`; pie opción A con enlace «Privacidad» en todas las páginas (`SiteFooter` + `Page.astro footer = true`); `og:image` PNG 1200×630 generada y servida; `BaseHead.astro` con metadatos `og:image` y `twitter:card`; `src/worker.ts` con httpsRedirect y `applySecurityHeaders`; `src/lib/security.ts` puro sin Astro/Cloudflare; `astro.config.mjs` con `vite.build.assetsInlineLimit: 0` (ningún `<script>` inline con cuerpo en `dist/client/**/*.html`, todos los scripts externos con `src`); guardia anti-inline en `tests/launch-quality.test.mjs`; redirección `/about` conserva la consulta; fecha de `/privacidad/` al 24 de diciembre (actualizada al 25 en la revisión de textos; ver entrada del 25) y conservación de filas `comment_votes`; `tests/security.test.mjs` y `tests/launch-quality.test.mjs` con 139 tests passing; `npm run build` y `npm run lint` sin variables de entorno; `npm audit --omit=dev` documenta 13 avisos solo en tooling/build; sin `npm audit fix` ni `--force`; `package.json`/`package-lock.json` intactos. Pendientes reales: verificación en producción tras merge (T16: worker compilado + Supabase real + Turnstile real), validación de hostnames del widget y puerta de integración completa. |
+| 2026-12-25 | T15 revisión 2/2 (implementada, no validada): texto de `/privacidad/` actualizado con Ley 1581 de 2012 y Decreto 1377 de 2013 (SIC), fecha visible 25 de diciembre, hash SHA-256 del token, `comment_votes` (`voter_hash`, `ip_hash`), `remoteip`, token solo al cargar/recargar/reintentar el hilo y al comentar, votar o borrar, `onebemore:votes:v1` local; workaround en `src/worker.ts` solo-dev (`devAsset` con `import.meta.env.DEV` consulta `ASSETS` en GET/HEAD salvo segmentos con punto) porque el handler 14.4.9 con `run_worker_first: true` deja en 404 los assets de Vite y `public/`; `tests/security.test.mjs` comprueba idempotencia comparando cabeceras sin cookie; `tests/launch-quality.test.mjs` actualizado (fecha 25, textos, guarda anti-inline con fallo sintético comprobado); evidencia fresca en `.astro/t15-impl/`: test 139/139, lint 0 errores/0 warnings, build exit 0, `wrangler deploy --dry-run` exit 0, audit 13 (7 moderate, 6 high, solo tooling/build), preview ALL_OK con cabeceras en 200/404/301 y sin violaciones CSP en 5 páginas, dev con assets y toolbar OK, Turnstile con sitekey ficticia `0x4…` carga bajo CSP (solo aviso 400020 esperado), Lighthouse móvil Accesibilidad/SEO/Best Practices 100 en /, artículo y /privacidad/, slow-network home slow-4g FCP/LCP 1.5 s y fast-3g 2.1 s, artículo 1.3 s/2.2 s (412×915, cpu 1, 1 pasada); `web-quality-gate-2026-12-25.txt` PASA CON PENDIENTES (texto legal borrador, 13 avisos de auditoría, INP/datos de campo y producción en T16); sin push ni PR. |
+| 2026-12-26 | T15 validada: revisión independiente APROBADA (`nemotron-3.5-super-vl-free#xhigh`) y recomprobación PASS del 25/12 (139/139 tests, lint 0 errores/0 warnings, build limpio, `wrangler deploy --dry-run` OK, 0 scripts inline, evidencia en `.astro/t15-impl/`); Luis aprobó el texto de `/privacidad/` para v1, los 13 avisos de `npm audit --omit=dev` para este merge y fusionar T15 ahora. Workers Builds despliega `main` (confirmado con Luis). El merge de `chore/launch` a `main` lo ejecuta el coordinador tras el commit documental; la verificación en producción queda en T16. |
+| 2026-12-26 | T15.5 planificada (sin tocar código ni dependencias): RF-47 a RF-61 y criterios en `spec.md`; sección «Rediseño visual papel (T15.5)» en `plan.md` con intención 80/20, arquitectura de dos capas (papel + contenido), presupuesto de rendimiento, fases F0–F4 con puerta de Luis y pre-mortem. Mini-investigaciones con fuentes del 26/12: Rough Notation `0.5.1` MIT (~3.83 KiB gzip, sin dependencias de ejecución, sin `IntersectionObserver` ni `prefers-reduced-motion`, anima con `stroke-dashoffset` e inyecta `<style>` admitido por CSP); Shantell Sans en Fontsource (OFL-1.1, variable `wght` normal latín 76 596 B; iA actual 38 296 B; total ≈ 112.2 KiB ≤ 115); contrastes WCAG calculados (`#f472b6` sobre hueso 2.35:1 → solo decoración; texto `#b0306f` 5.33:1; grafito 12.74:1; tinta oscura 14.66:1). Decisiones D1–D7 pendientes del sí de Luis; sin commit de código. |
+| 2026-12-26 | T15.5: decisiones de Luis (sustituyen la recomendación del planner donde difieran). **D1** paleta aprobada para probar («me parece perfecta, pero probemos y luego vemos si la ajustamos»), con revisión obligatoria tras ver F1 en navegador real. **D2** tema solo automático por `prefers-color-scheme`: sin selector manual, sin `localStorage`, sin script de tema; vía B descartada por coste. **D3** Shantell Sans única y se elimina iA Writer Quattro (sustituye los dos papeles y el fallback a iA de RF-50; riesgo nº 1: legibilidad en texto largo, vigilado con muestra real de artículo largo en escritorio y 375 px que Luis aprueba en la puerta de F1 antes de F2; si no convence, se para y decide con Luis, sin reintroducir iA en silencio). Fondo: patrón de **puntos tipo bullet-journal** (rejilla de puntos, sin líneas ni cuadrícula) con **grano de papel prioritario** (`feTurbulence` u otra estrategia medida en F0), `PaperField` con paralaje sobrio sin luces ni rastro. **D4** Rough Notation aprobada en principio, condicionada al `vet` de F0 (MIT, ~3.83 KiB gzip, Vite, sin CDN; si no pasa, réplica propia mínima). **D5** (excepción `stroke-dashoffset`, tope 8 por página) y **D7** (bordes asimétricos, redondeo ≤ 2 px decorativo) sin objeción; D6 mantenida con la precisión de puntos + grano. Actualizados `spec.md` (RF-47 a RF-61 y criterios), `plan.md` (D1–D7 con estado, F1 reescrita, presupuesto de una sola familia ≈ 74.8 KiB, riesgos), `tasks.md` y «Necesita a Luis» (solo lo vivo: `vet` de F0 —Rough Notation y fuente Shantell—, muestras de F1 y puertas F2–F4). Solo documentación: sin código ni cambios en `package.json`, `.dev.vars`, `README.md` ni `MEMORY.md`. |

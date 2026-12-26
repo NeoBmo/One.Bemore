@@ -27,6 +27,11 @@ export default defineConfig({
   // Las imágenes se procesan en el build, y no hay sesiones: así el Worker no pide
   // servicios extra de Cloudflare (Images y KV) que el blog no usa.
   adapter: cloudflare({ imageService: 'compile' }),
+  // CSP estricta: ningún asset se incrusta en el HTML (scripts, estilos, imágenes).
+  // Los scripts se emiten como archivos externos con src, nunca con cuerpo inline.
+  vite: {
+    build: { assetsInlineLimit: 0 },
+  },
   session: false,
   // Variables del servidor. «secret» significa que se leen al atender cada petición,
   // nunca se copian al build. Opcionales: sin ellas los comentarios quedan «no disponibles».
