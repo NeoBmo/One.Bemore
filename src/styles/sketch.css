@@ -204,6 +204,11 @@
   color: var(--color-ink);
 }
 
+/* El rosado sobre el resaltado no llega a 4.5:1. */
+.prose mark a {
+  color: inherit;
+}
+
 .prose del {
   --ink-line: var(--line-ink);
   --ink-at: 0 58%;
@@ -295,5 +300,34 @@
     66% {
       transform: scale(-1, -1);
     }
+  }
+}
+
+/* Contraste forzado: el sistema cambia los fondos y borraría los iconos y los trazos. */
+@media (forced-colors: active) {
+  .icon {
+    forced-color-adjust: none;
+    background: LinkText;
+  }
+}
+
+/* Al imprimir no salen los fondos: el tachado y el subrayado vuelven a ser texto normal. */
+@media print, (forced-colors: active) {
+  .prose del {
+    text-decoration: line-through;
+  }
+
+  .prose a,
+  .prose [data-annotate='underline'] {
+    text-decoration: underline;
+  }
+}
+
+@media print {
+  .paper-field,
+  .site-header,
+  .site-footer,
+  #comentarios {
+    display: none;
   }
 }

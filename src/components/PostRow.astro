@@ -50,6 +50,7 @@ const minutes = readingMinutes(post.body ?? '');
   }
 
   .card__title {
+    transform: none; /* un giro aquí encerraría el ::after del enlace y solo el título sería pulsable */
     margin-top: 0.35rem;
     font-size: var(--text-lg);
   }

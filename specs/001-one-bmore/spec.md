@@ -6,7 +6,7 @@ escritos por anónimos. La spec va en español porque Luis la revisa y decide so
 ## Objetivo
 
 Blog personal a la antigua con interfaz moderna: se escribe solo con Markdown y se
-lee en un cuaderno negro de puntos. Debe ser sencillo de mantener y presumible.
+lee en un cuaderno de papel punteado. Debe ser sencillo de mantener y presumible.
 
 **Fuera de alcance:** escribir artículos (los escribe Luis), panel de administración,
 cuentas de usuario y funciones de IA dentro del blog.
@@ -16,14 +16,14 @@ cuentas de usuario y funciones de IA dentro del blog.
 | Tema | Decisión |
 |---|---|
 | Nombre | One.Bemore; el sitio no explica su significado |
-| Color | Negro `#000`, texto blanco roto `#ececec`, gris `#9a9a9a` para lo secundario y rosado `#f472b6` solo en lo que se toca. Sin esquinas redondeadas |
-| Fuente | iA Writer Quattro en todo el sitio; monoespaciada del sistema solo en bloques de código |
+| Color | Papel `#f6f1e7` y tinta `#2b2a28` en claro; `#171512` y `#ece6da` en oscuro; gris para lo secundario y rosado para lo que se toca y las marcas del texto. Tema automático según el sistema |
+| Fuente | Shantell Sans en todo el sitio, con titulares finos y altos de letra irregular; monoespaciada del sistema solo en bloques de código |
 | Principio | Menos es más: no explicar de más al lector |
-| Logo | La cara del dibujo de su hija como icono; el dibujo completo en `/sobre-mi/` |
-| Fondo | Cuaderno negro de puntos muy tenues, parallax lento y rastro de luz con ratón o dedo |
-| Estilos | CSS propio con tokens, sin Tailwind |
+| Logo | La cara del dibujo de su hija; el nombre la acompaña solo en la portada. El dibujo completo, en `/sobre-mi/` |
+| Fondo | Hoja de puntos con grano de papel; los puntos se mueven más lento que el texto |
+| Estilos | CSS propio con tokens, sin Tailwind; marcos, líneas e iconos dibujados a mano |
 
-> **Decidido para T15.5 (2026-12-26), pendiente de cierre:** el rediseño «papel» sustituye varias filas de esta tabla (Color, Fuente, Fondo y «sin esquinas redondeadas»). Decisiones de Luis: D1 paleta aprobada para probar (se revisa tras F1); D2 tema solo automático por `prefers-color-scheme`; D3 Shantell Sans única, se elimina iA Writer Quattro; D6 patrón de puntos tipo apunte (bullet-journal) con grano de papel prioritario; D4 Rough Notation condicionada al `vet` de F0; D5 y D7 aprobadas. Los requisitos están en RF-47 a RF-61 y el detalle en `plan.md`; esta tabla se actualiza al cerrar T15.5 (F4).
+> Tabla actualizada al cerrar T15.5 (2026-12-26). Las decisiones D1 a D7 y sus ajustes están en `plan.md`, «Rediseño visual papel (T15.5)».
 
 ## Requisitos
 
@@ -53,8 +53,8 @@ cuentas de usuario y funciones de IA dentro del blog.
 ### Apariencia y movimiento
 
 - RF-18: MIENTRAS se haga scroll, EL SISTEMA moverá los puntos a 0.12 de la velocidad del contenido.
-- RF-19: CUANDO el ratón o el dedo se muevan, EL SISTEMA iluminará los puntos cercanos y dejará un rastro que se desvanece.
-- RF-19b: CUANDO se haga clic o se toque la pantalla, EL SISTEMA abrirá una onda de luz desde ese punto que se apaga en menos de un segundo.
+- RF-19: retirado por RF-51 (T15.5): ya no hay luz ni rastro.
+- RF-19b: retirado por RF-51 (T15.5): ya no hay onda de luz.
 - RF-20: MIENTRAS `prefers-reduced-motion: reduce` esté activo, EL SISTEMA dejará el fondo quieto y sin transiciones de movimiento.
 - RF-21: EL SISTEMA animará solo `transform` y `opacity`, y cada animación comunicará un estado.
 - RF-22: CUANDO se navegue entre páginas, EL SISTEMA dejará quietos el fondo y la cabecera y moverá la hoja: hacia adelante entra por la derecha y al volver por la izquierda, con el título viajando desde la tarjeta.
@@ -103,26 +103,26 @@ Requisitos actualizados con las decisiones de Luis del 2026-12-26 (D1–D7 en `p
 - RF-50: SI Shantell Sans no supera en F1 la prueba de legibilidad sobre una muestra real de artículo largo (escritorio y 375 px) o el presupuesto de peso, ENTONCES EL SISTEMA detendrá la fase y no introducirá otra fuente en silencio: se vuelve a decidir con Luis (ajustes tipográficos o alternativa) y se deja constancia de la decisión.
 - RF-51: EL SISTEMA sustituirá el fondo de puntos con luces actual por dos capas vivas: un fondo de papel (color hueso o tinta cálida, patrón de puntos tenue tipo bullet-journal —rejilla de puntos, sin líneas ni cuadrícula— y grano de papel prioritario para dar textura y evitar el fondo liso digital) y el contenido encima; sin luces, rastro ni onda de cursor. El grano se resuelve con `feTurbulence` u otra estrategia medida en F0 y no repinta al hacer scroll.
 - RF-52: MIENTRAS se haga scroll y `prefers-reduced-motion: no-preference` esté activo, EL SISTEMA desplazará la capa de puntos a 0.12 de la velocidad del contenido o menos mediante `transform`; con `prefers-reduced-motion: reduce` las capas quedarán quietas.
-- RF-53: CUANDO una página muestre imágenes de contenido, EL SISTEMA las presentará con cinta adhesiva semitransparente de bordes irregulares, en diagonal y con ángulo variado pero coherente, y con micro-rotaciones decorativas de hasta ±1.5°; nunca rotará texto corrido, controles ni elementos enfocados, ni provocará scroll horizontal a 375 px.
+- RF-53: CUANDO una página muestre imágenes de contenido, EL SISTEMA las presentará con cinta adhesiva semitransparente de bordes irregulares, en diagonal y con ángulo variado pero coherente, y con micro-rotaciones decorativas de hasta ±1.5°; también podrá inclinar titulares (hasta 0.7°) y las notas de la portada (hasta 1.2°), por ajuste de Luis; nunca rotará texto corrido ni controles, ni provocará scroll horizontal a 375 px.
 - RF-54: EL SISTEMA aplicará bordes asimétricos y redondeos minúsculos de hasta 2 px solo a piezas decorativas y tarjetas, y dibujará con trazo irregular los bordes de tarjetas, controles y separadores y el subrayado de los enlaces, manteniendo regular el foco visible (ajuste de Luis del 2026-12-26).
 - RF-55: CUANDO una sección o anotación entre en el viewport, EL SISTEMA la revelará una sola vez con `IntersectionObserver`, de forma escalonada y usando `transform` y `opacity`; sin JavaScript el contenido será visible en su estado final y con `prefers-reduced-motion: reduce` aparecerá sin movimiento.
-- RF-56: EL SISTEMA aplicará anotaciones rough (subrayar, resaltar, cerrar, tachar) solo sobre elementos semánticos existentes (`<mark>`, `<del>`, `<em>`, `strong`), con el SVG decorativo `aria-hidden="true"` y `pointer-events: none`, manteniendo el texto legible y anunciado una sola vez por lector de pantalla; sin JavaScript se verá el estilo nativo o estático y nunca texto oculto.
-- RF-57: CUANDO una anotación rough entre en viewport, EL SISTEMA la dibujará una sola vez con `stroke-dashoffset` limitado a anotaciones decorativas (excepción D5 aprobada, con tope de 8 anotaciones por página) y con `prefers-reduced-motion: reduce` la mostrará completa de inmediato.
+- RF-56: EL SISTEMA aplicará anotaciones rough (subrayar, resaltar, cerrar, tachar) solo sobre elementos semánticos existentes (`<mark>`, `<del>`, `<em>`, `strong`), con fondos y pseudo-elementos CSS que no añaden contenido, manteniendo el texto legible y anunciado una sola vez por lector de pantalla; sin JavaScript se verá el estilo nativo o estático y nunca texto oculto.
+- RF-57: CUANDO una anotación rough entre en viewport, EL SISTEMA la dibujará una sola vez con `background-size` limitado a anotaciones decorativas (excepción D5 aprobada, con tope de 8 anotaciones por página) y con `prefers-reduced-motion: reduce` la mostrará completa de inmediato.
 - RF-58: EL SISTEMA aplicará un efecto *stepped* (transición por pasos) al hover y la pulsación de elementos interactivos, usando solo `transform` y `opacity`, y lo desactivará con `prefers-reduced-motion: reduce`.
-- RF-59: EL SISTEMA respetará el presupuesto de rendimiento: fuentes totales ≤ 115 KiB woff2 (con Shantell Sans variable `wght` normal latín ≈ 74.8 KiB como única familia; sin iA Writer Quattro), JavaScript añadido ≤ 5 KiB gzip, CLS < 0.1, LCP móvil sin regresión superior al 10 % sobre la línea base de T15 y grano de papel sin repintado al hacer scroll.
+- RF-59: EL SISTEMA respetará el presupuesto de rendimiento: fuentes totales ≤ 115 KiB woff2 (con Shantell Sans variable `BNCE` y `wght`, latín, 103 KiB, como única familia; sin iA Writer Quattro), JavaScript añadido ≤ 5 KiB gzip, CLS < 0.1, LCP móvil sin regresión superior al 10 % sobre la línea base de T15 y grano de papel sin repintado al hacer scroll.
 - RF-60: EL SISTEMA conservará las garantías vigentes: CSP sin scripts inline ni orígenes nuevos de script, sin cookies propias ni rastreadores, sin scroll horizontal a 375 px, consola limpia, buscador, comentarios y enlaces legales intactos, y `prefers-reduced-motion` respetado en toda animación nueva.
 - RF-61: EL SISTEMA no modificará los artículos ni añadirá anotaciones o tachones al contenido existente sin aprobación de Luis; las capacidades de anotación quedarán disponibles para el Markdown que él marque (`<mark>`, `<del>` y atributos de anotación).
 
 **Criterios de aceptación de T15.5 (verificables):**
 
 1. `npm run test`, `npm run lint` y `npm run build` pasan sin variables de entorno; `npm run preview` no muestra violaciones de CSP con los scripts nuevos del propio origen.
-2. Tests nuevos en la suite (`node --test`): contraste calculado desde los tokens de ambos temas (texto ≥ 4.5:1, texto grande y controles/foco ≥ 3:1, rosado de texto claro ≥ 4.5:1); tipografía (Shantell Sans única en `astro.config.mjs`, tokens y `body`/`.prose`/controles, sin iA Writer Quattro y con respaldo solo `sans-serif` del sistema); tema solo automático (sin script de tema ni `localStorage` de tema); `paper-field` (desplazamiento y apagado con movimiento reducido, patrón de puntos sin líneas ni cuadrícula); revelado y anotaciones (configuración pura, estado final con movimiento reducido, SVG decorativo `aria-hidden` y `pointer-events: none`, sin texto duplicado); guardas estáticas (sin scripts inline con cuerpo, sin orígenes nuevos en CSP, sin `innerHTML` en scripts nuevos, reglas de rotación solo sobre imágenes/decorativos).
+2. Tests nuevos en la suite (`node --test`): contraste calculado desde los tokens de ambos temas (texto ≥ 4.5:1, texto grande y controles/foco ≥ 3:1, rosado de texto claro ≥ 4.5:1); tipografía (Shantell Sans única en `astro.config.mjs`, tokens y `body`/`.prose`/controles, sin iA Writer Quattro y con respaldo solo `sans-serif` del sistema); tema solo automático (sin script de tema ni `localStorage` de tema); `paper-field` (desplazamiento y apagado con movimiento reducido, patrón de puntos sin líneas ni cuadrícula); revelado y anotaciones (configuración pura, estado final con movimiento reducido, sin texto duplicado); guardas estáticas (sin scripts inline con cuerpo, sin orígenes nuevos en CSP, sin `innerHTML` en scripts nuevos, tarjetas pulsables en toda su superficie).
 3. Navegador real en escritorio y 375 px, tema claro y oscuro (automático por `prefers-color-scheme`): sin scroll horizontal, consola limpia, foco visible en ambos temas y contraste comprobado.
 4. Con JavaScript desactivado: páginas completas, tachones (`<del>`) y resaltados (`<mark>`) visibles, sin secciones ocultas por animaciones.
 5. Con `prefers-reduced-motion: reduce`: sin paralaje, sin revelado animado, sin efecto stepped y anotaciones completas desde el primer pintado.
 6. Rendimiento medido contra la línea base de T15 (Lighthouse o `slow-network-check` móvil, capturas de repintado al hacer scroll): fuentes ≤ 115 KiB woff2, JS añadido ≤ 5 KiB gzip, CLS < 0.1, LCP ≤ +10 % sobre la base y sin repintado del grano.
 7. Accesibilidad: lector de pantalla o árbol de accesibilidad anuncia una sola vez el texto tachado/resaltado; anotaciones y cinta son decorativas; foco y controles cumplen contraste en ambos temas.
-8. `vet` de Rough Notation (D4) y del paquete de fuente Shantell Sans en Fontsource con veredicto positivo en F0; cada fase (F0 a F4) cerrada con aprobación explícita de Luis; en la puerta de F1, Luis aprueba en navegador real la paleta (revisión tras F1) y la legibilidad de Shantell Sans en una muestra real de artículo largo (escritorio y 375 px, claro y oscuro); si la muestra no convence, la fase se detiene y se vuelve a decidir con Luis (RF-50); `web-quality-gate` pasado; revisión independiente de otra familia (`blind-review`) `APROBADO`; aprobación final de Luis antes de merge o despliegue.
+8. `vet` de la fuente Shantell Sans con veredicto positivo en F0 y trazos propios en lugar de Rough Notation (D4); cada fase (F0 a F4) cerrada con aprobación explícita de Luis; en la puerta de F1, Luis aprueba en navegador real la paleta (revisión tras F1) y la legibilidad de Shantell Sans en una muestra real de artículo largo (escritorio y 375 px, claro y oscuro); si la muestra no convence, la fase se detiene y se vuelve a decidir con Luis (RF-50); `web-quality-gate` pasado; revisión independiente de otra familia (`blind-review`) `APROBADO`; aprobación final de Luis antes de merge o despliegue.
 
 ## Criterios de aceptación
 
