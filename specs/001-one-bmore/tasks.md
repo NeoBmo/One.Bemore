@@ -37,9 +37,10 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | T14b | Concha, estilos, hilo y formulario principal | `feat/comments-ui` | RF-24, RF-27, RF-32, RF-34, RF-36 | validada |
 | T14c | Respuestas, votos, borrado y ramas retiradas | `feat/comments-ui` | RF-28 a RF-32, RF-37, RF-38 | implementada |
 | T15 | Puerta de calidad y revisión independiente | `chore/launch` | Aceptación, RF-40 a RF-46 | validada |
-| T15.5 | Rediseño visual papel | `feat/paper-redesign` | RF-47 a RF-61 | implementada |
+| T15.5 | Rediseño visual papel | `feat/paper-redesign` | RF-47 a RF-61 | validada |
 | T16 | Desplegar y validar integración | `chore/launch` | Aceptación | en_progreso |
-| T17 | Ajuste fino en todos los aspectos | por crear | Por definir con Luis | pendiente |
+| T17 | Ajuste fino: comentarios, imagen, búsqueda y filtro de publicación | `feat/fine-tuning` | Criterios de T17 | pendiente |
+| T18 | Ajuste final: comprobar que el proyecto está terminado | por crear | Criterios de T18 | pendiente |
 
 ### Criterios de T14 (hecho cuando)
 
@@ -206,26 +207,42 @@ empezar la siguiente. Detalle en `plan.md`, «Rediseño visual papel (T15.5)».
   autoriza; T15.5 `validada` con fecha y verificación en producción anotada si se
   despliega.
 
-### T17: ajuste fino (borrador, lo decide Luis)
+### Criterios de T17 (hecho cuando)
 
-Pedida por Luis el 2026-12-26: buscar mejoras en todos los aspectos hasta dejar el concepto
-cerrado. Candidatos vistos durante T15.5; Luis elige cuáles entran y en qué orden:
+Alcance elegido por Luis el 2026-12-26, en este orden:
 
-- **Comentarios:** rehacer la interfaz; Luis la ve «ortopédica, nada intuitiva».
-- **Imagen al compartir y favicon:** `og-image.png` sigue con el fondo negro anterior.
-- **Enlaces sueltos:** «Ver todo el archivo» no parece un enlace hasta pasar el cursor.
-- **Búsqueda:** solo mira títulos; podría mirar también descripciones.
-- **Textos:** tildes y erratas en artículos publicados (títulos incluidos); los corrige Luis.
-- **Trazos en artículos reales:** ningún artículo usa aún resaltado, tachado ni círculo.
-- **Notas de portada:** la fecha se parte en dos líneas en escritorio.
-- **Prueba en móvil real y con lector de pantalla.**
+1. **Comentarios:** interfaz rehecha para que sea intuitiva y encaje con el papel. Antes de
+   programar, propuesta visual que Luis elige. No cambia el contrato del servidor.
+2. **Favicon e imagen al compartir:** el favicon es solo el trazo de su hija, sin fondo, y se ve
+   en pestañas claras y oscuras; `og-image.png` se parece a la portada.
+3. **«Ver todo el archivo»** se reconoce como enlace sin pasar el cursor.
+4. **Búsqueda:** mira título y descripción, sin distinguir tildes ni mayúsculas.
+5. **Notas de portada:** la fecha no se parte en dos líneas en escritorio ni a 375 px.
+6. **Filtro antes de publicar:** ningún artículo se publica sin pasar por la skill `mi-voz`:
+   ortografía, gramática, voz, estructura y dónde van tachones y marcas. El filtro propone y
+   Luis aprueba cada cambio. Primero pasan los 4 artículos actuales («Habitos» → «Hábitos»).
+
+### Criterios de T18 (hecho cuando)
+
+Ajuste final. Definición de «proyecto terminado» de Luis (2026-12-26), cada punto con evidencia:
+
+1. **Estándar web:** visual, accesibilidad, SEO, seguridad y legal pasan `web-quality-gate` sin
+   ningún `FALLA`, en producción y en dispositivos reales.
+2. **Funciones y base de datos:** cada función se prueba de principio a fin en producción, y las
+   consultas, permisos y límites están revisados.
+3. **Rendimiento:** se aprovecha lo que dan los planes gratuitos en uso (Cloudflare, Supabase y
+   GitHub), con sus límites anotados.
+4. **Solo lo necesario:** no queda código, dependencia, archivo ni estilo sin uso; lo que se
+   envía al navegador es lo mínimo que hace falta.
+5. **Repositorio limpio:** no se suben la memoria ni los archivos de trabajo de los agentes que
+   no aportan al proyecto.
 
 ## Necesita a Luis
 
 | Cuándo | Qué |
 |---|---|
-| T15.5 · Cierre | Sí final con la puerta de calidad pasada; decidir push y PR — pendiente |
-| T17 | Elegir qué mejoras del borrador entran y en qué orden — pendiente |
+| T17 | Elegir la propuesta de comentarios y aprobar las correcciones de sus artículos — pendiente |
+| Repositorio | Decidir si `CLAUDE.md`, `.claude/` y `specs/` siguen siendo públicos — pendiente |
 | T16 | Sitekey y secreta reales, hostnames permitidos del widget, voto con éxito desde otra IP (valida T14c), borrado, cuarentena, limpieza de filas y puerta de integración — pendiente en producción |
 | T16 | Verificación en producción tras el merge de `chore/launch` (cabeceras, 308 http→https, 404 internos, metadatos, `/privacidad/` y Turnstile real) — pendiente |
 | Cuando exista | Enviar el dibujo de su hija para el logo |
@@ -233,17 +250,13 @@ cerrado. Candidatos vistos durante T15.5; Luis elige cuáles entran y en qué or
 ## Retoma
 
 1. Lee esta tabla y busca la primera tarea sin `validada`: hoy están T14c
-   (`implementada`; su voto con éxito se valida en T16), T15.5 (`implementada`; F4
-   pasada el 2026-12-26, espera el sí final de Luis) y T16 (`en_progreso`;
-   verificación en producción tras el merge de `chore/launch`).
-2. Cambia a su rama, o créala desde la rama anterior. T15.5 usará
-   `feat/paper-redesign`, creada tras el merge de `chore/launch` en `main`.
+   (`implementada`; su voto con éxito se valida en T16) y T16 (`en_progreso`; pruebas
+   reales de comentarios y dispositivos). Después van T17 y T18.
+2. Cambia a su rama, o créala desde `origin/main`.
 3. Lee los requisitos citados en `spec.md`.
 4. Ejecuta `npm run test`, `npm run lint` y `npm run build` antes de seguir.
 
-T15 se validó con la aprobación de Luis del 2026-12-26 y su merge lo ejecuta el
-coordinador tras el commit documental. T16 queda en pausa: Luis pide
-cerrar T15.5 y pasar a T17, cuyo alcance elige él. Las decisiones de F0 están en `plan.md`, «Resultado de F0».
+Las decisiones del rediseño están en `plan.md`, «Rediseño visual papel (T15.5)».
 
 ## Registro
 
@@ -280,3 +293,4 @@ cerrar T15.5 y pasar a T17, cuyo alcance elige él. Las decisiones de F0 están 
 | 2026-12-26 | T15.5 F2 aprobada por Luis con ajustes: tarjetas sin relleno, nombre del logo solo en portada e iconos a mano. F3 implementada: `src/lib/reveal.ts`, `src/scripts/reveal.ts` (526 B gzip), anotaciones en `sketch.css` y hover por pasos. Evidencia: 152 tests, `astro check` 0/0, build; con un artículo temporal (borrado), 8 de 12 anotaciones se dibujan y las otras 4 salen completas; con movimiento reducido no se prepara ninguna; CLS 0; 375 px sin scroll horizontal. Sin comprobar: móvil real, lector de pantalla, hover en directo y tareas largas. F3 espera el sí de Luis |
 | 2026-12-26 | T15.5 F3 aprobada por Luis, que elige la portada «cuaderno» (3 últimos artículos) y guiar a la búsqueda. Implementada: `NoteCard.astro` y buscador en `index.astro`; sustituye «Lo último» plegado (RF-11). Evidencia: 152 tests, `astro check` 0/0, build; buscar «habitos» desde la portada abre el archivo con 1 resultado; 375, 660 y 1280 px sin scroll horizontal; consola limpia. Espera el sí de Luis |
 | 2026-12-26 | T15.5 F4: `web-quality-gate` PASA CON PENDIENTES. Lighthouse móvil: accesibilidad 100 en claro en las 6 páginas probadas y también en oscuro en portada, archivo, artículo y guía; rendimiento 96–97, SEO y buenas prácticas 100 en portada, archivo y artículo. `slow-network-check` (slow-4g, CPU ×4, mediana de 3, ambas versiones en la misma máquina): LCP de portada 1.6 → 1.1 s y de artículo 1.8 → 1.2 s; CLS 0; fuente 103 KiB; CSS +2.2 KiB gzip y JS −0.1 KiB. Sin JS, 320 px, teclado en portada y `wrangler deploy --dry-run` correctos. Corregido: fondo al imprimir (PDF de 16 a 0.7 MB) e iconos con contraste forzado. Revisión ciega: 1.ª `CAMBIOS_NECESARIOS` (tarjetas pulsables solo en el título, por el giro de los `h2`), 2.ª `APROBADO`; la hizo Claude porque OpenCode agotó su cuota, así que no es de otra familia. 154 tests. Legal: `NO VERIFICADO` en esta fase. Sin verificar: móvil real, lector de pantalla, Turnstile con el tema nuevo, «Ver más» y datos de campo |
+| 2026-12-26 | T15.5 validada por Luis, que autoriza push, PR, fusión y despliegue para probar en dispositivos reales y retoma T16. Define T17 (ajuste fino) y T18 (ajuste final, con su definición de «proyecto terminado»). `MEMORY.md` pasa a `.gitignore`; nunca se había subido |
