@@ -1,6 +1,6 @@
 import { reviewAlias, reviewBody } from './moderation.ts';
 import { aliasFromHash, hashToken, isHash, issueToken, verifyToken } from './token.ts';
-import type { CommentStatus, CommentStore, InsertError, VoteOutcome } from './types.ts';
+import type { CommentStatus, CommentStore, InsertError, VoteError, VoteValue } from './types.ts';
 import { validateDraft, type CommentDraft, type DraftError } from './validate.ts';
 
 // Secretos que solo conoce el servidor. Llegan desde las variables de entorno.
@@ -42,20 +42,23 @@ export const postComment = async (store: CommentStore, draft: CommentDraft, ctx:
   const hasToken = await verifyToken(draft.token, ctx.tokenSecret);
   const newToken = hasToken ? undefined : await issueToken(ctx.tokenSecret);
 
-  // El alias también se modera: es texto público y no admite enlaces ni palabras de la lista.
-  const flagged = reviewBody(body).length > 0 || (alias !== '' && reviewAlias(alias).length > 0);
+  const tokenHash = await hashToken(newToken ?? (draft.token as string));
+  // El nombre se elige una vez: quien ya firmó conserva el suyo, mande lo que mande el navegador.
+  const signature = hasToken ? await store.aliasOf(tokenHash) : null;
+
+  // El alias nuevo también se modera: es texto público y no admite enlaces ni palabras de la lista.
+  const flagged =
+    reviewBody(body).length > 0 || (signature === null && alias !== '' && reviewAlias(alias).length > 0);
   const status = flagged ? 'quarantined' : 'visible';
 
   // Un bot rellenó el campo trampa. Se comprueba después de validar y moderar, para que
   // su respuesta (estado incluido) sea igual a la de un envío real; nunca llega a la base.
   if (checked.value.honeypot.trim()) return { ok: true, id: ctx.newId(), status, token: newToken };
 
-  const tokenHash = await hashToken(newToken ?? (draft.token as string));
-
   const saved = await store.postComment({
     postSlug,
     parentId,
-    alias: alias || (await aliasFromHash(tokenHash, ctx.tokenSecret)),
+    alias: signature ?? (alias || (await aliasFromHash(tokenHash, ctx.tokenSecret))),
     body,
     status,
     authorTokenHash: tokenHash,
@@ -66,26 +69,26 @@ export const postComment = async (store: CommentStore, draft: CommentDraft, ctx:
   return { ok: true, id: saved.id, status, token: newToken };
 };
 
-export type VoteError = 'no-token' | Exclude<VoteOutcome, 'ok'>;
+const isVoteValue = (value: unknown): value is VoteValue => value === 1 || value === -1 || value === 0;
 
 // Votar exige un token firmado por el servidor: no se puede fabricar uno por voto.
-// Un voto por lector y comentario; repetir el mismo valor lo retira.
+// Un voto por lector y comentario; 0 lo retira. «Lector» es el token, no la red: en una
+// misma casa o con datos móviles, muchas personas comparten IP.
 export const voteComment = async (
   store: CommentStore,
   input: { commentId: unknown; value: unknown; token?: string; ipHash: string } & Secrets,
-): Promise<{ ok: true; error?: undefined } | { ok: false; error: VoteError }> => {
+): Promise<{ ok: true; score: number; error?: undefined } | { ok: false; error: VoteError | 'no-token' }> => {
   assertIpHash(input.ipHash);
   if (!(await verifyToken(input.token, input.tokenSecret))) return { ok: false, error: 'no-token' };
-  if (input.value !== 1 && input.value !== -1) return { ok: false, error: 'invalid-vote' };
+  if (!isVoteValue(input.value)) return { ok: false, error: 'invalid-vote' };
   if (typeof input.commentId !== 'string') return { ok: false, error: 'not-found' };
 
-  const outcome = await store.toggleVote({
+  return store.setVote({
     commentId: input.commentId,
     voterHash: await hashToken(input.token as string),
     ipHash: input.ipHash,
     value: input.value,
   });
-  return outcome === 'ok' ? { ok: true } : { ok: false, error: outcome };
 };
 
 // Solo quien tiene el token del autor puede borrar. No toca el estado que decidió Luis:

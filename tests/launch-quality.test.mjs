@@ -133,7 +133,7 @@ test('/privacidad/ existe en espaÃ±ol, usa Page y prose, y dice la verdad del cÃ
   assert.match(page, /<Page\b[^>]*title="Privacidad"/);
   assert.match(page, /import '\.\.\/styles\/prose\.css'/);
   assert.match(page, /class="prose"/);
-  assert.match(page, /<time datetime="2026-12-25">/);
+  assert.match(page, /<time datetime="2026-12-26">/);
   assert.match(page, /<html lang="es">|<Page/);
 
   const required = [
@@ -145,7 +145,6 @@ test('/privacidad/ existe en espaÃ±ol, usa Page y prose, y dice la verdad del cÃ
     'SHA-256',
     'localStorage',
     'onebemore:token:v1',
-    'onebemore:votes:v1',
     'author_deleted',
     'Turnstile',
     'challenges.cloudflare.com',
@@ -165,7 +164,8 @@ test('/privacidad/ existe en espaÃ±ol, usa Page y prose, y dice la verdad del cÃ
     'voter_hash',
     'ip_hash',
     'remoteip',
-    'nunca sale de tu navegador',
+    'No se guarda nada mÃ¡s en tu navegador',
+    'Se elige una vez',
     'reintentar el hilo',
   ];
   for (const text of required) {

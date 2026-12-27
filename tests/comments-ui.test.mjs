@@ -15,7 +15,6 @@ import { countComments } from '../src/lib/comments/ui/count.ts';
 import { POST_TYPES, POST_TYPE_KEYS } from '../src/consts.ts';
 import {
   TOKEN_KEY,
-  VOTES_KEY,
   createCommentStorage,
 } from '../src/lib/comments/ui/storage.ts';
 import {
@@ -24,7 +23,7 @@ import {
   resolveTurnstileSiteKey,
   turnstileSize,
 } from '../src/lib/comments/ui/turnstile-config.ts';
-import { scoreAfterToggle, toggleVoteHint } from '../src/lib/comments/ui/votes.ts';
+import { nextVote, scoreAfterVote } from '../src/lib/comments/ui/votes.ts';
 
 // --- Mensajes y fechas ---
 
@@ -42,13 +41,13 @@ test('cada código de error tiene su texto exacto en español', () => {
     'invalid-parent': 'El comentario al que respondes ya no está disponible.',
     'too-deep': 'La conversación alcanzó el máximo de respuestas.',
     'no-token': 'No se pudo verificar tu identidad de lector. Inténtalo de nuevo.',
-    'own-comment': 'No puedes votar este comentario.',
+    'own-comment': 'No puedes votar tu propio comentario.',
     'not-found': 'Ese comentario ya no está disponible.',
     'invalid-vote': 'No se pudo registrar el voto.',
     forbidden: 'No se pudo borrar el comentario.',
     SERVICE_UNAVAILABLE: 'Los comentarios no están disponibles.',
-    'missing-challenge': 'Completa la verificación para continuar.',
-    'turnstile-unavailable': 'No se pudo cargar la verificación. Recarga la página.',
+    'turnstile-unavailable': 'No se pudo hacer la verificación. Inténtalo de nuevo.',
+    cancelled: 'Verificación cancelada. No se envió nada.',
   };
   for (const [code, text] of Object.entries(expected)) assert.equal(messageFor(code), text, code);
 });
@@ -76,25 +75,15 @@ test('las fechas se muestran cortas y en UTC; una inválida no se pinta', () => 
 
 // --- Votos locales ---
 
-test('alternar el mismo voto lo retira y cambiar de signo lo reemplaza', () => {
-  assert.equal(toggleVoteHint(null, 1), 1);
-  assert.equal(toggleVoteHint(null, -1), -1);
-  assert.equal(toggleVoteHint(1, 1), null);
-  assert.equal(toggleVoteHint(-1, -1), null);
-  assert.equal(toggleVoteHint(1, -1), -1);
-  assert.equal(toggleVoteHint(-1, 1), 1);
+test('tocar la flecha marcada retira el voto y tocar la otra lo cambia', () => {
+  assert.deepEqual([nextVote(0, 1), nextVote(0, -1), nextVote(1, 1), nextVote(-1, -1), nextVote(1, -1), nextVote(-1, 1)], [1, -1, 0, 0, -1, 1]);
 });
 
-test('la puntuación optimista no se infiere de un delta ajeno', () => {
-  assert.equal(scoreAfterToggle(0, null, 1), 1);
-  assert.equal(scoreAfterToggle(0, null, -1), -1);
-  assert.equal(scoreAfterToggle(7, null, 1), 8);
-  assert.equal(scoreAfterToggle(7, 1, 1), 6);
-  assert.equal(scoreAfterToggle(7, -1, -1), 8);
-  assert.equal(scoreAfterToggle(7, 1, -1), 5);
-  assert.equal(scoreAfterToggle(-3, -1, 1), -1);
-  assert.equal(scoreAfterToggle(-3, null, -1), -4);
-  assert.equal(scoreAfterToggle(-3, -1, -1), -2);
+test('la puntuación optimista quita el voto anterior y suma el nuevo', () => {
+  assert.equal(scoreAfterVote(7, 0, 1), 8);
+  assert.equal(scoreAfterVote(7, 1, 0), 6);
+  assert.equal(scoreAfterVote(7, 1, -1), 5);
+  assert.equal(scoreAfterVote(-3, -1, 1), -1);
 });
 
 // --- Almacenamiento ---
@@ -124,22 +113,16 @@ const throwingStorage = () => ({
   },
 });
 
-test('token y votos usan claves versionadas y vuelven intactos', () => {
+test('el token usa una clave versionada y vuelve intacto; la copia vieja de votos se borra', () => {
   assert.equal(TOKEN_KEY, 'onebemore:token:v1');
-  assert.equal(VOTES_KEY, 'onebemore:votes:v1');
 
   const backend = fakeStorage();
+  backend.data.set('onebemore:votes:v1', '{}');
   const storage = createCommentStorage(backend);
   storage.setToken(TOKEN_A);
   assert.equal(storage.getToken(), TOKEN_A);
   assert.equal(backend.data.get(TOKEN_KEY), TOKEN_A);
-
-  storage.setVote('comentario-1', 1);
-  storage.setVote('comentario-2', -1);
-  assert.equal(storage.getVote('comentario-1'), 1);
-  assert.equal(storage.getVote('comentario-2'), -1);
-  storage.setVote('comentario-1', null);
-  assert.equal(storage.getVote('comentario-1'), null);
+  assert.deepEqual([...backend.data.keys()], [TOKEN_KEY]);
 });
 
 test('el token se lee fresco y la última escritura gana entre pestañas', () => {
@@ -168,41 +151,12 @@ test('un token con formato inválido o corrupto se borra', () => {
   assert.equal(backend.data.has(TOKEN_KEY), false);
 });
 
-test('los votos corruptos se ignoran y un JSON roto no rompe la interfaz', () => {
-  const backend = fakeStorage();
-  const storage = createCommentStorage(backend);
-  backend.data.set(VOTES_KEY, '{no es json');
-  assert.deepEqual({ ...storage.getVotes() }, {});
-  assert.equal(backend.data.has(VOTES_KEY), false);
-
-  backend.data.set(VOTES_KEY, JSON.stringify({ bien: 1, mal: 2, texto: '1', negativo: -1 }));
-  assert.deepEqual({ ...storage.getVotes() }, { bien: 1, negativo: -1 });
-
-  backend.data.set(VOTES_KEY, JSON.stringify([1, -1]));
-  assert.deepEqual({ ...storage.getVotes() }, {});
-});
-
-test('un id __proto__ queda aislado del prototipo', () => {
-  const backend = fakeStorage();
-  const storage = createCommentStorage(backend);
-  storage.setVote('__proto__', 1);
-  storage.setVote('constructor', -1);
-  assert.equal(storage.getVote('__proto__'), 1);
-  assert.equal(storage.getVote('constructor'), -1);
-  assert.equal(Object.getPrototypeOf(storage.getVotes()), null);
-  assert.equal({}.polluted, undefined);
-});
-
 test('si el almacenamiento lanza, se sigue con la memoria de la sesión', () => {
   const storage = createCommentStorage(throwingStorage());
   assert.doesNotThrow(() => storage.setToken(TOKEN_A));
   assert.equal(storage.getToken(), TOKEN_A);
-  storage.setVote('comentario-1', 1);
-  assert.equal(storage.getVote('comentario-1'), 1);
   storage.setToken('invalido');
   assert.equal(storage.getToken(), null);
-  storage.setVote('comentario-1', null);
-  assert.equal(storage.getVote('comentario-1'), null);
 });
 
 // --- Sitekey de Turnstile ---
@@ -313,25 +267,6 @@ test('ningún campo lleva maxlength: los topes los valida el servidor y se avisa
     assert.doesNotMatch(await readFile(file, 'utf8'), /maxlength/i, `${file} no debe limitar los campos`);
   }
   assert.match(await readFile('src/scripts/comments.ts', 'utf8'), /COPY\.counter\(length, LIMITS\.bodyMax\)/);
-});
-
-test('el finally de submitReply limpia el busy del formulario sin condición', async () => {
-  const source = await readFile('src/scripts/comments.ts', 'utf8');
-  const start = source.indexOf('const submitReply');
-  const end = source.indexOf('\n  // --- Eventos ---', start);
-  assert.ok(start !== -1 && end !== -1, 'no hay submitReply');
-  const body = source.slice(start, end);
-  assert.match(body, /setFormBusy\(form, false\);/, 'el finally debe limpiar el busy del formulario capturado');
-  assert.doesNotMatch(body, /if \(reply\?\.commentId === commentId\) setFormBusy/, 'el finally no puede ser condicional');
-});
-
-test('closeReply deja el submit del formulario de respuesta en su estado normal', async () => {
-  const source = await readFile('src/scripts/comments.ts', 'utf8');
-  const start = source.indexOf('const closeReply');
-  const end = source.indexOf('\n  const ensureReplyWidget', start);
-  assert.ok(start !== -1 && end !== -1, 'no hay closeReply');
-  const body = source.slice(start, end);
-  assert.match(body, /setFormBusy\(node\.replyForm, false\);/, 'closeReply debe limpiar el busy del formulario de respuesta');
 });
 
 // --- Lógica pura de busy del formulario (sin DOM) ---

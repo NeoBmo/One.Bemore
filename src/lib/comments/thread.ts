@@ -1,4 +1,4 @@
-import { LIMITS, isShown, type PublicComment, type StoredComment } from './types.ts';
+import { LIMITS, isShown, type PublicComment, type StoredComment, type VoteValue } from './types.ts';
 
 const byScoreThenAge = (a: PublicComment, b: PublicComment) =>
   b.score - a.score || a.createdAt.localeCompare(b.createdAt);
@@ -10,6 +10,7 @@ export const buildThread = (
   comments: readonly StoredComment[],
   scores: Readonly<Record<string, number>>,
   viewerTokenHash?: string,
+  ownVotes: Readonly<Record<string, VoteValue>> = {},
 ): PublicComment[] => {
   const children = new Map<string | null, StoredComment[]>();
   for (const comment of comments) {
@@ -36,6 +37,7 @@ export const buildThread = (
           locked,
           canReply: !locked && depth < LIMITS.maxDepth,
           score: Object.hasOwn(scores, comment.id) ? scores[comment.id] : 0,
+          myVote: Object.hasOwn(ownVotes, comment.id) ? ownVotes[comment.id] : 0,
           createdAt: comment.createdAt,
           mine: !removed && Boolean(viewerTokenHash) && comment.authorTokenHash === viewerTokenHash,
           depth,

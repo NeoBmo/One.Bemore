@@ -61,7 +61,8 @@ const { prompt, hint } = POST_TYPES[type];
 
         {/* Aparece al empezar a escribir: antes solo hay una pregunta y un hueco. */}
         <div class="comments__more" data-form-more hidden>
-          <p class="comments__field">
+          <div class="comments__alias" data-alias-field>
+            <p class="comments__field">
             <label class="comments__label" for="comment-alias">{COPY.alias}</label>
             <input
               id="comment-alias"
@@ -70,10 +71,12 @@ const { prompt, hint } = POST_TYPES[type];
               type="text"
               autocomplete="nickname"
               data-alias
-              aria-describedby="comment-status"
+              aria-describedby="comment-status comment-alias-help"
             />
-          </p>
-          <div class="comments__turnstile" data-turnstile tabindex="-1"></div>
+            </p>
+            <p class="comments__help" id="comment-alias-help">{COPY.aliasHelp}</p>
+          </div>
+          <p class="comments__help comments__signature" data-signature hidden></p>
           <p class="comments__form-status" id="comment-status" data-status role="status" aria-live="polite" tabindex="-1"></p>
           <div class="comments__buttons">
             <button class="comments__submit sketch press" type="submit" data-submit>{COPY.submit}</button>
@@ -92,6 +95,14 @@ const { prompt, hint } = POST_TYPES[type];
       <noscript><p class="comments__noscript">{COPY.noscript}</p></noscript>
     </div>
   </details>
+
+  {/* Una nota que baja desde arriba solo si la verificación necesita un gesto. */}
+  <div class="verify sketch" data-verify role="dialog" aria-labelledby="verify-title" tabindex="-1" inert>
+    <p id="verify-title" class="verify__title">{COPY.verifyTitle}</p>
+    <p>{COPY.verifyText}</p>
+    <div class="verify__slot" data-verify-slot></div>
+    <button class="comment__action ink-button press" type="button" data-verify-cancel>{COPY.cancel}</button>
+  </div>
 </section>
 
 <script>

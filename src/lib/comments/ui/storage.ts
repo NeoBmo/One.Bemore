@@ -1,11 +1,11 @@
-import type { VoteHint, VoteValue } from './votes.ts';
-
-// Todo lo que se recuerda entre visitas vive aquí. Si `localStorage` no está
+// Lo único que se recuerda entre visitas es el token: con él, el servidor sabe qué alias,
+// qué comentarios y qué votos son de este lector. Si `localStorage` no está
 // disponible o lanza (modo privado, bloqueo del sitio), se usa memoria de sesión.
 // La lectura es siempre fresca: otra pestaña puede haber escrito su token.
 
 export const TOKEN_KEY = 'onebemore:token:v1';
-export const VOTES_KEY = 'onebemore:votes:v1';
+// Copia local de los votos de la primera versión. Ya no se usa: se borra al pasar.
+const OLD_VOTES_KEY = 'onebemore:votes:v1';
 
 // El mismo formato que `src/lib/comments/token.ts`, y por debajo del tope de 200 de la acción.
 const PART = '[A-Za-z0-9_-]{43}';
@@ -22,9 +22,6 @@ export interface CommentStorage {
   getToken(): string | null;
   setToken(token: string): void;
   clearToken(): void;
-  getVotes(): Record<string, VoteValue>;
-  getVote(commentId: string): VoteHint;
-  setVote(commentId: string, value: VoteHint): void;
 }
 
 export const isStoredToken = (value: unknown): value is string =>
@@ -38,8 +35,6 @@ export const browserStorage = (): StorageLike | null => {
     return null;
   }
 };
-
-const emptyVotes = (): Record<string, VoteValue> => Object.create(null) as Record<string, VoteValue>;
 
 export const createCommentStorage = (storage: StorageLike | null = browserStorage()): CommentStorage => {
   const memory = new Map<string, string>();
@@ -80,28 +75,7 @@ export const createCommentStorage = (storage: StorageLike | null = browserStorag
     }
   };
 
-  const readVotes = (): Record<string, VoteValue> => {
-    const raw = readRaw(VOTES_KEY);
-    if (raw === null) return emptyVotes();
-
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      removeRaw(VOTES_KEY);
-      return emptyVotes();
-    }
-    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      removeRaw(VOTES_KEY);
-      return emptyVotes();
-    }
-
-    const votes = emptyVotes();
-    for (const [commentId, value] of Object.entries(parsed)) {
-      if (value === 1 || value === -1) votes[commentId] = value;
-    }
-    return votes;
-  };
+  removeRaw(OLD_VOTES_KEY);
 
   return {
     getToken: () => {
@@ -121,16 +95,5 @@ export const createCommentStorage = (storage: StorageLike | null = browserStorag
       writeRaw(TOKEN_KEY, token);
     },
     clearToken: () => removeRaw(TOKEN_KEY),
-    getVotes: () => readVotes(),
-    getVote: (commentId) => {
-      const votes = readVotes();
-      return Object.hasOwn(votes, commentId) ? votes[commentId] : null;
-    },
-    setVote: (commentId, value) => {
-      const votes = readVotes();
-      if (value === 1 || value === -1) votes[commentId] = value;
-      else delete votes[commentId];
-      writeRaw(VOTES_KEY, JSON.stringify(votes));
-    },
   };
 };

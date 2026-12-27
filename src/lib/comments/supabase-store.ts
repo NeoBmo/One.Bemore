@@ -6,8 +6,11 @@ import {
   type InsertResult,
   type NewComment,
   type StoredComment,
-  type VoteOutcome,
+  type ThreadData,
+  type VoteError,
   type VoteRequest,
+  type VoteResult,
+  type VoteValue,
 } from './types.ts';
 
 // Habla con la API REST de Supabase (PostgREST) usando fetch, sin cliente extra.
@@ -22,7 +25,7 @@ const SCORE_BATCH = 100;
 const MAX_COMMENTS = 1000;
 
 const INSERT_ERRORS: readonly InsertError[] = ['rate-limited', 'invalid-parent', 'too-deep', 'invalid-input'];
-const VOTE_OUTCOMES: readonly VoteOutcome[] = ['ok', 'rate-limited', 'not-found', 'own-comment', 'invalid-vote'];
+const VOTE_ERRORS: readonly VoteError[] = ['rate-limited', 'not-found', 'own-comment', 'invalid-vote'];
 
 interface CommentRow {
   id: string;
@@ -108,30 +111,53 @@ export class SupabaseCommentStore implements CommentStore {
     return this.request(`/rpc/${name}`, { method: 'POST', body: args });
   }
 
-  async listByPost(postSlug: string) {
-    const query = new URLSearchParams({
+  // Filas de una tabla o vista. Lo que no sea una lista es una respuesta rota.
+  private async rows<T>(table: string, query: Record<string, string>): Promise<T[]> {
+    const rows = await this.request(`/${table}?${new URLSearchParams(query)}`);
+    if (!Array.isArray(rows)) throw new CommentsUnavailableError(`respuesta inesperada de ${table}`);
+    return rows as T[];
+  }
+
+  async listByPost(postSlug: string, viewerHash?: string): Promise<ThreadData> {
+    const rows = await this.rows<CommentRow>('comments', {
       select: COMMENT_COLUMNS,
       post_slug: `eq.${postSlug}`,
       order: 'created_at.asc',
       limit: String(MAX_COMMENTS),
     });
-    const rows = await this.request(`/comments?${query}`);
-    if (!Array.isArray(rows)) throw new CommentsUnavailableError('lista de comentarios inesperada');
-    const comments = (rows as CommentRow[]).map(toStored);
+    const comments = rows.map(toStored);
     // Pasado el tope, lo más nuevo no se mostraría: queda registrado para subirlo a tiempo.
     if (comments.length >= MAX_COMMENTS) console.warn(`[comments] ${postSlug} llegó al tope de ${MAX_COMMENTS} comentarios`);
 
     const scores: Record<string, number> = Object.create(null);
+    const ownVotes: Record<string, VoteValue> = Object.create(null);
     for (let i = 0; i < comments.length; i += SCORE_BATCH) {
-      const ids = comments.slice(i, i + SCORE_BATCH).map((comment) => comment.id);
-      const scoreQuery = new URLSearchParams({ select: 'comment_id,score', comment_id: `in.(${ids.join(',')})` });
-      const scoreRows = await this.request(`/comment_scores?${scoreQuery}`);
-      if (!Array.isArray(scoreRows)) throw new CommentsUnavailableError('puntuaciones inesperadas');
-      for (const row of scoreRows as { comment_id: string; score: number }[]) {
-        if (typeof row.score === 'number') scores[row.comment_id] = row.score;
-      }
+      const ids = `in.(${comments.slice(i, i + SCORE_BATCH).map((comment) => comment.id).join(',')})`;
+      const [scoreRows, voteRows] = await Promise.all([
+        this.rows<{ comment_id: string; score: number }>('comment_scores', { select: 'comment_id,score', comment_id: ids }),
+        viewerHash
+          ? this.rows<{ comment_id: string; value: number }>('comment_votes', {
+              select: 'comment_id,value',
+              voter_hash: `eq.${viewerHash}`,
+              comment_id: ids,
+            })
+          : [],
+      ]);
+      for (const row of scoreRows) if (typeof row.score === 'number') scores[row.comment_id] = row.score;
+      for (const row of voteRows) if (row.value === 1 || row.value === -1) ownVotes[row.comment_id] = row.value;
     }
-    return { comments, scores };
+    return { comments, scores, ownVotes };
+  }
+
+  async aliasOf(authorTokenHash: string) {
+    const [row] = await this.rows<{ alias: string }>('comments', {
+      select: 'alias',
+      author_token_hash: `eq.${authorTokenHash}`,
+      status: 'eq.visible',
+      order: 'created_at.desc',
+      limit: '1',
+    });
+    return row?.alias ?? null;
   }
 
   async postComment(comment: NewComment): Promise<InsertResult> {
@@ -156,16 +182,20 @@ export class SupabaseCommentStore implements CommentStore {
     throw new CommentsUnavailableError('post_comment devolvió algo inesperado');
   }
 
-  async toggleVote(vote: VoteRequest): Promise<VoteOutcome> {
-    if (!UUID.test(vote.commentId)) return 'not-found';
-    const result = await this.rpc('toggle_vote', {
+  async setVote(vote: VoteRequest): Promise<VoteResult> {
+    if (!UUID.test(vote.commentId)) return { ok: false, error: 'not-found' };
+    const result = await this.rpc('set_vote', {
       p_comment_id: vote.commentId,
       p_voter_hash: vote.voterHash,
       p_ip_hash: vote.ipHash,
       p_value: vote.value,
     });
-    if (VOTE_OUTCOMES.includes(result as VoteOutcome)) return result as VoteOutcome;
-    throw new CommentsUnavailableError('toggle_vote devolvió algo inesperado');
+    const value = result as { ok?: unknown; score?: unknown; error?: unknown } | null;
+    if (value?.ok === true && typeof value.score === 'number') return { ok: true, score: value.score };
+    if (value?.ok === false && VOTE_ERRORS.includes(value.error as VoteError)) {
+      return { ok: false, error: value.error as VoteError };
+    }
+    throw new CommentsUnavailableError('set_vote devolvió algo inesperado');
   }
 
   async markAuthorDeleted(id: string, authorTokenHash: string) {

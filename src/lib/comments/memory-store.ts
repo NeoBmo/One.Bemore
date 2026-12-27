@@ -8,11 +8,12 @@ import {
   type NewComment,
   type StoredComment,
   type Vote,
-  type VoteOutcome,
   type VoteRequest,
+  type VoteResult,
+  type VoteValue,
 } from './types.ts';
 
-// Deben coincidir con las constantes de toggle_vote en la migración de Supabase.
+// Deben coincidir con las constantes de set_vote en la migración de Supabase.
 const VOTE_RATE_MAX = 60;
 const VOTE_RATE_WINDOW_MS = 10 * 60_000;
 // El mismo tope que comment_open_depth: nunca recorre sin fin.
@@ -30,15 +31,23 @@ export class InMemoryCommentStore implements CommentStore {
   now: () => Date = () => new Date();
   private sequence = 0;
 
-  async listByPost(postSlug: string) {
+  async listByPost(postSlug: string, viewerHash?: string) {
     const comments = this.comments.filter((comment) => comment.postSlug === postSlug);
     const ids = new Set(comments.map((comment) => comment.id));
     // Sin prototipo: un id como «constructor» no puede leer una función heredada.
     const scores: Record<string, number> = Object.create(null);
+    const ownVotes: Record<string, VoteValue> = Object.create(null);
     for (const vote of this.votes) {
-      if (ids.has(vote.commentId)) scores[vote.commentId] = (scores[vote.commentId] ?? 0) + vote.value;
+      if (!ids.has(vote.commentId)) continue;
+      scores[vote.commentId] = (scores[vote.commentId] ?? 0) + vote.value;
+      if (vote.voterHash === viewerHash) ownVotes[vote.commentId] = vote.value;
     }
-    return { comments: [...comments], scores };
+    return { comments: [...comments], scores, ownVotes };
+  }
+
+  async aliasOf(authorTokenHash: string) {
+    const visible = this.comments.filter((item) => item.authorTokenHash === authorTokenHash && item.status === 'visible');
+    return visible.at(-1)?.alias ?? null;
   }
 
   async postComment(comment: NewComment): Promise<InsertResult> {
@@ -64,23 +73,25 @@ export class InMemoryCommentStore implements CommentStore {
     return { ok: true, id };
   }
 
-  async toggleVote({ commentId, voterHash, ipHash, value }: VoteRequest): Promise<VoteOutcome> {
-    if ((value !== 1 && value !== -1) || !isHash(ipHash) || !isHash(voterHash)) return 'invalid-vote';
+  async setVote({ commentId, voterHash, ipHash, value }: VoteRequest): Promise<VoteResult> {
+    if (![1, -1, 0].includes(value) || !isHash(ipHash) || !isHash(voterHash)) return { ok: false, error: 'invalid-vote' };
 
     // Cada intento cuenta, salga como salga: el límite va antes de leer el comentario.
     const now = this.now().getTime();
     this.voteEvents = this.voteEvents.filter((event) => event.at > now - VOTE_RATE_WINDOW_MS);
-    if (this.voteEvents.filter((event) => event.ipHash === ipHash).length >= VOTE_RATE_MAX) return 'rate-limited';
+    if (this.voteEvents.filter((event) => event.ipHash === ipHash).length >= VOTE_RATE_MAX) {
+      return { ok: false, error: 'rate-limited' };
+    }
     this.voteEvents.push({ ipHash, at: now });
 
     const comment = this.find(commentId);
-    if (!comment || this.openDepth(commentId) === undefined) return 'not-found';
-    if (comment.authorTokenHash === voterHash || comment.ipHash === ipHash) return 'own-comment';
+    if (!comment || this.openDepth(commentId) === undefined) return { ok: false, error: 'not-found' };
+    if (comment.authorTokenHash === voterHash) return { ok: false, error: 'own-comment' };
 
-    const current = this.votes.find((vote) => vote.commentId === commentId && vote.voterHash === voterHash);
-    this.votes = this.votes.filter((vote) => vote !== current);
-    if (current?.value !== value) this.votes.push({ commentId, voterHash, value });
-    return 'ok';
+    this.votes = this.votes.filter((vote) => vote.commentId !== commentId || vote.voterHash !== voterHash);
+    if (value !== 0) this.votes.push({ commentId, voterHash, value });
+    const score = this.votes.filter((vote) => vote.commentId === commentId).reduce((sum, vote) => sum + vote.value, 0);
+    return { ok: true, score };
   }
 
   async markAuthorDeleted(id: string, authorTokenHash: string) {
