@@ -1,29 +1,57 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  /* Paleta mínima. El texto es blanco roto: el blanco puro «vibra» sobre negro y cansa
-     de noche. El gris marca lo secundario. El rosado aparece solo en lo que se toca. */
-  --color-paper: #000;
-  --color-ink: #ececec; /* 17.1:1 sobre negro */
-  --color-muted: #9a9a9a; /* 7.4:1: fechas, subtítulos y ayudas */
-  --color-accent: #f472b6; /* 7.9:1: enlaces, foco y estados activos */
-  --color-rule: #262626; /* bordes decorativos de tarjetas y separadores */
-  --color-control: #6b6b6b; /* 3.9:1: bordes de controles, por encima del 3:1 de WCAG */
-  --color-dot: #1c1c1c;
+  /* Papel hueso y grafito. El tema oscuro, al final del archivo, cambia solo estos valores.
+     tests/theme.test.mjs comprueba el contraste de los dos temas. */
+  --color-paper: #f6f1e7;
+  --color-paper-raised: #fbf8f1; /* tarjetas */
+  --color-paper-well: #efe9dc; /* bloques de código */
+  --color-ink: #2b2a28;
+  --color-muted: #5f5a52; /* fechas, subtítulos y ayudas */
+  --color-accent: #f472b6; /* rosado de marca: solo rellenos, no contrasta sobre hueso */
+  --color-accent-text: #b0306f; /* rosado para enlaces, foco y estados activos */
+  --color-on-accent: #2b2a28; /* texto encima del rosado de marca */
+  --color-highlight: #f8c9dc;
+  --color-tape: #f8c9dccc; /* cinta translúcida */
+  --color-rule: #d9d0bf; /* bordes decorativos de tarjetas y separadores */
+  --color-control: #7d766b; /* bordes de controles */
+  --color-dot: #e8e1d3;
 
-  /* Solo para la luz del fondo: el rosado se apaga hacia tonos oscuros, como una lámpara. */
-  --light-core: #f472b6;
-  --light-mid: #c13d80;
-  --light-edge: #682146;
+  /* Un data URI no puede leer variables: la flecha del selector y el
+     subrayado de los enlaces llevan su color escrito. */
+  --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.6c1.5 1.7 3.2 3 5 4.7 1.5-2 3.3-3.3 5-5' fill='none' stroke='%23b0306f' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --line-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 8'%3E%3Cpath d='M0 5c12-2.6 22 1.6 38 .3S66 2.6 90 5' fill='none' stroke='%23b0306f' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --line-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6c50-3.4 96 1.8 152-.4s98-2.6 150 .3 62 .6 94-1.6' fill='none' stroke='%23b0306f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --marker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'%3E%3Cpath d='M3 4.5 120 2l150 1.6L398 1l-3 7 4 6-5 8-134-.8L130 23 2 21l4-7-5-5z' fill='%23f8c9dc'/%3E%3C/svg%3E");
+
+  /* Trazos a mano. Son máscaras: el color lo pone quien las usa (sketch.css). */
+  --stroke-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4.6c44-2.4 82 1.4 132 .1s92-2.2 148-.5 78 1.5 118-1.2' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --stroke-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M3 3.4c58 2.4 108 .1 170 1.1s124-2.4 225 .6' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --stroke-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 400' preserveAspectRatio='none'%3E%3Cpath d='M4.4 2c-1.8 60 1.2 96 .2 158s-1.9 130 .4 237' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --stroke-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 400' preserveAspectRatio='none'%3E%3Cpath d='M3.6 1c2.1 70-1.3 118 .3 190s1.5 128-.8 207' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --stroke-under: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5c18-4 30 3 48 0s34-3 68 0' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  --stroke-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cpath d='M118 5C62 1 8 14 5 41c-3 26 52 36 104 34 50-2 88-16 86-39C193 14 142 3 92 8c-18 2-32 5-44 10' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+
+  /* Iconos a mano: líneas que no cierran del todo ni salen rectas. */
+  --icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.2 3.4c-4.1.1-7 3-6.9 6.9.1 4.2 3.2 6.7 6.8 6.6 4.2-.1 7.1-3.2 6.9-7-.2-3.9-3.4-6.8-7.6-6.3-1 .1-1.7.4-2.3.8M15.3 15.2c1.7 1.9 3.3 3.5 5.6 5.4' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.2 12.6c5.6-.9 11-.4 17.2-.8M14.3 5.6c1.8 2.5 3.7 4.3 6.3 6.1-2.6 1.6-4.5 3.7-5.9 6.5' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12.4 20.6c-.7-5.4-.2-10.6-.5-16.6M5.3 10.4c2.6-1.8 4.7-3.8 6.5-6.7 1.5 2.7 3.5 4.9 6.6 6.4' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.7 3.4c.8 5.5.1 10.7.5 16.7M5.6 13.4c2.6 1.9 4.6 4 6.4 6.9 1.6-2.7 3.7-4.7 6.5-6.5' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.2 4.8c4.6 5 9.8 9.4 15.4 14.8M19.4 3.9C14.8 9.6 9.4 13.8 4.4 20.2' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* Grano de papel: un mosaico que se dibuja una vez y se repite. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 1.6 1.6 0 0 -1.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-opacity: 0.11;
 
   --dot-period: 28px;
-  --dot-size: 2px;
+  --dot-size: 1.1px;
 
   --text-sm: 0.875rem;
-  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
-  --text-lg: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
-  --text-xl: clamp(1.75rem, 1.5rem + 1.25vw, 2.5rem);
-  --text-title: clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem);
+  --text-base: clamp(1.0625rem, 1.02rem + 0.2vw, 1.125rem);
+  --text-lg: clamp(1.4rem, 1.25rem + 0.6vw, 1.7rem);
+  --text-xl: clamp(2.1rem, 1.75rem + 1.6vw, 3rem);
+  --text-title: clamp(2.9rem, 2.1rem + 3.7vw, 4.75rem);
 
   --space-gutter: clamp(1.25rem, 0.8rem + 2.2vw, 2.5rem);
   --space-section: clamp(3rem, 2.25rem + 4vw, 5.5rem);
@@ -37,4 +65,28 @@
 
   /* Solo para bloques de código: la monoespaciada del sistema, sin descargar otra fuente. */
   --font-mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+}
+
+/* Tinta cálida: el tema lo elige el sistema, sin selector ni script. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #171512;
+    --color-paper-raised: #1f1c18;
+    --color-paper-well: #211d19;
+    --color-ink: #ece6da;
+    --color-muted: #a39c8f;
+    --color-accent-text: #f472b6;
+    --color-on-accent: #171512;
+    --color-highlight: #8f2f67;
+    --color-tape: #8f2f67cc;
+    --color-rule: #3a352d;
+    --color-control: #7b7265;
+    --color-dot: #2c2822;
+
+    --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.6c1.5 1.7 3.2 3 5 4.7 1.5-2 3.3-3.3 5-5' fill='none' stroke='%23f472b6' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    --line-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 8'%3E%3Cpath d='M0 5c12-2.6 22 1.6 38 .3S66 2.6 90 5' fill='none' stroke='%23f472b6' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    --line-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6c50-3.4 96 1.8 152-.4s98-2.6 150 .3 62 .6 94-1.6' fill='none' stroke='%23f472b6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --marker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'%3E%3Cpath d='M3 4.5 120 2l150 1.6L398 1l-3 7 4 6-5 8-134-.8L130 23 2 21l4-7-5-5z' fill='%238f2f67'/%3E%3C/svg%3E");
+    --grain-opacity: 0.1;
+  }
 }

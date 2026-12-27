@@ -642,6 +642,27 @@ antes de servir el asset, así que ninguna respuesta queda sin cabeceras.
 - **Sin cookies, sin consentimiento.** No hay cookies propias ni analítica, de modo que
   no hace falta banner; la política de privacidad lo explica.
 
+### Excepción Turnstile (aceptada 2026-12-26)
+
+En producción (verificación del 26/12, PR #9 `b709d50`) el widget se pinta y funciona,
+pero Chrome registró una violación `eval` (`kEvalViolation`, `script-src`) desde el script
+del documento `rch/` de `challenges.cloudflare.com`.
+
+La investigación (`.astro/t15-prod/turnstile-eval-investigation.md`) establece que el
+`eval` lo construye la VM ofuscada del iframe `rch/` de Cloudflare, que sirve su propia
+CSP con `'unsafe-eval'`; según CSP §7.8 la política del padre no gobierna un iframe
+HTTPS cross-origin. La guía oficial
+(https://developers.cloudflare.com/turnstile/reference/content-security-policy/) no
+exige `'unsafe-eval'` en el padre, y los modos `managed`/`non-interactive`/`invisible`
+ejecutan la misma Challenge Platform (ninguno lo evita; el modo es de la sitekey en el
+panel, no un parámetro JS).
+
+**Decisión de Luis (26/12): se acepta la excepción y no se añade `'unsafe-eval'` a
+`script-src`**, porque no es acotable por host y no afecta al iframe: solo rebajaría la
+protección del padre. Reabrir solo si la prueba humana de completar la verificación falla
+en algún navegador (pendiente en T16). Los avisos `pat/ 401` y `brunhild` son no
+bloqueantes según la guía oficial de troubleshooting.
+
 ### Entrypoint y módulo de seguridad
 
 `wrangler.jsonc`:
@@ -931,10 +952,70 @@ Reglas de contención para que el 20 % no invada el 80 %:
 | D1 | Paleta papel: tema claro hueso `#f6f1e7` con grafito `#2b2a28`, muted `#5f5a52` y rosado de texto `#b0306f`; tema oscuro tinta cálida `#171512` con `#ece6da`, `#a39c8f` y `#f472b6`; `#f472b6` queda solo como acento decorativo/resaltado en claro | **Aprobada para probar** (Luis, 2026-12-26: «la paleta me parece perfecta, pero probemos y luego vemos si la ajustamos»). Revisión obligatoria tras ver F1 en navegador real; no se da por cerrada para siempre | Deroga «Negro `#000`… rosado `#f472b6`» de la fila Color; cualquier ajuste tras F1 se re-mide con el test de contraste |
 | D2 | Tema claro/oscuro: solo automático por `prefers-color-scheme`; sin selector manual, sin `localStorage` y sin script de tema | **Aprobada: solo automático** (Luis, 2026-12-26: «para no agregar más complejidad»). La vía B (selector manual persistido) queda **descartada por coste** | Deja el tema en CSS puro; sin tocar `/privacidad/` ni la guarda de scripts inline; sin riesgo de FOUC |
 | D3 | Shantell Sans como única familia del sitio (variable `wght` 300–800, normal, latín) en titulares, subtítulos, etiquetas, cifras, párrafos, listas, comentarios, formularios y controles; respaldo solo `sans-serif` del sistema; monoespaciada del sistema solo en código | **Aprobada: Shantell Sans única; se elimina iA Writer Quattro** (Luis, 2026-12-26). Riesgo nº 1: legibilidad en texto largo; se vigila con muestra real en la puerta de F1 | Deroga «iA Writer Quattro en todo el sitio» y sustituye los dos papeles propuestos; el presupuesto de fuentes pasa de dos familias (≈ 112.2 KiB) a una (≈ 74.8 KiB). Si F1 no convence, se para y se decide con Luis (RF-50), sin reintroducir iA en silencio |
-| D4 | Rough Notation como dependencia npm `rough-notation@0.5.1` (MIT) empaquetada por Vite en el build, jamás CDN, tras `vet` aprobado | **Aprobada en principio, condicionada a que pase el `vet` de F0** (licencia MIT, ~3.83 KiB gzip, empaquetada por Vite, sin CDN). Si `vet` no pasa, réplica propia mínima | Deroga «sin dependencias nuevas»; ~3.83 KiB gzip en chunk diferido; última publicación 2020 |
+| D4 | Rough Notation como dependencia npm `rough-notation@0.5.1` (MIT) empaquetada por Vite en el build, jamás CDN, tras `vet` aprobado | **Cerrada: réplica propia mínima** (Luis, 2026-12-26); Rough Notation descartada | Deroga «sin dependencias nuevas»; ~3.83 KiB gzip en chunk diferido; última publicación 2020 |
 | D5 | Excepción acotada a «solo `transform` y `opacity`»: permitir `stroke-dashoffset`/`stroke-dasharray` solo al dibujar anotaciones rough decorativas, con tope de 8 anotaciones por página | **Aprobada** (sin objeción de Luis, 2026-12-26) | Deroga RF-21 (y la restricción global) solo para anotaciones; pinta en el hilo principal |
 | D6 | Sustituir DotField por PaperField: patrón de **puntos tipo bullet-journal** (rejilla de puntos tenue, sin líneas ni cuadrícula) + **grano de papel con prioridad** (`feTurbulence` u otra estrategia medida en F0) + paralaje sobrio (≤ 0.12); retirar luces, rastro y onda del cursor | **Aprobada** con la precisión de patrón de Luis (2026-12-26): entre líneas, doble línea, cuadrícula, hoja lisa y puntos, prefiere **puntos** para apuntes porque deja libertad para rayar y dibujar sin márgenes; la intención «papel» es evitar el fondo liso digital buscando grano/textura | Deroga RF-19 y RF-19b y la fila Fondo; `tests/dot-field.test.mjs` se reemplaza por `tests/paper-field.test.mjs` |
 | D7 | Bordes asimétricos y redondeos minúsculos (≤ 2 px) solo en tarjetas y piezas decorativas; controles y foco siguen rectos y uniformes | **Aprobada** (sin objeción de Luis, 2026-12-26) | Deroga «Sin esquinas redondeadas» de Color/Estilos |
+
+### Resultado de F0 (2026-12-26)
+
+Donde choque con el resto de esta sección, manda esto:
+
+- **D4 cerrada: réplica propia.** Luis descarta Rough Notation y prefiere trazos propios,
+  ligeros y con la personalidad del blog. No hay `vet` ni dependencia nueva; F3 parte de
+  `src/lib/annotations.ts`.
+- **Fuente: archivo local, no `fontProviders.fontsource()`.** Con ejes propios (`BNCE`,
+  `INFM`, `SPAC`), el proveedor elige la variante `full`: 174 456 B medidos en `dist`, por
+  encima del tope de 115 KiB. Se autoaloja `@fontsource-variable/shantell-sans` 6.0.0,
+  latín, `wght` 300–800, normal: 76 596 B, con su licencia OFL-1.1 en
+  `src/assets/fonts/OFL.txt`. Es un archivo de fuente sin código ejecutable ni llamadas
+  externas. La cursiva es oblicua sintetizada.
+- **Peso anterior corregido:** los cuatro archivos de iA Writer Quattro sumaban 172 436 B
+  en `dist`, no 38 296 B. Shantell baja el total un 56 %.
+- **Tema:** bloques `:root` y `@media (prefers-color-scheme: dark)` en vez de
+  `light-dark()`: una propiedad personalizada no admite declaración de respaldo.
+- **Grano: estrategia A** (tile SVG `feTurbulence`). Tile de 200 px: 421 B y 1.1 ms de
+  rasterizado, frente a 39 118 B en WebP. Medido en escritorio; falta móvil y «Paint
+  flashing», que se comprueban en F2 sobre la capa real.
+- **Puntos:** en claro bajan a `#e8e1d3` para que el rosado de texto conserve 4.5:1 encima.
+
+### Ajustes de Luis tras F1 (2026-12-26)
+
+Luis aprueba paleta y fuente. Donde choque con el resto de esta sección, manda esto:
+
+- **Titulares finos y altos:** peso 300 (h3, 400) y más tamaño, para que parezcan escritos
+  con el mismo bolígrafo que el texto. Sustituye los pesos 600–700 de la jerarquía.
+- **Defectos a propósito:** el eje `BNCE` hace bailar las letras de titulares y logo, con un
+  giro de hasta 0.7°. La fuente pasa a un archivo de Google Fonts, latín, con `BNCE` 0–50 y
+  `wght` 300–800: 105 396 B (103 KiB, tope 115). Sumar `INFM` llevaba el archivo a unos
+  150 KiB aun recortando caracteres, así que queda fuera.
+- **Los controles también se dibujan:** botones, campos, tarjetas, enlaces y separadores usan
+  trazos irregulares (`src/styles/sketch.css`). Deroga la parte de D7 y RF-54 que los
+  mantenía rectos. El contorno de foco sigue regular para que se reconozca siempre.
+- **Contraste con grano:** peor píxel sobre papel ≥ 5.01:1; sobre un punto de 2 px baja a
+  4.39:1 en el caso extremo.
+
+### Ajustes de Luis tras F2 y resultado de F3 (2026-12-26)
+
+Luis aprueba F2 con estos cambios, que mandan sobre el resto de la sección:
+
+- **Tarjetas sin relleno:** solo el marco dibujado, con el papel detrás.
+- **Logo:** el nombre acompaña al dibujo solo en la portada; en el resto, solo la cara.
+- **Iconos a mano:** lupa, flechas y aspa son máscaras SVG propias (`--icon-*`). Los votos
+  usan flechas arriba y abajo en lugar de «+» y «−».
+- **Portada «cuaderno»:** los 3 últimos artículos como notas pegadas con cinta, siempre a la
+  vista, y un buscador (`GET /blog/?q=`) que abre el archivo filtrado. Las notas llevan una
+  inclinación de hasta 1.2°: excepción a «sin rotación ni cinta en texto».
+
+F3 se resolvió con CSS y un script de 526 B gzip, sin SVG insertado ni chunk aparte:
+
+- `<mark>`, `~~tachado~~`, `<em data-annotate="underline">` y
+  `<strong data-annotate="circle">`. Las tres primeras son fondos que siguen el texto de
+  línea en línea; el círculo es para palabras o frases cortas.
+- El trazo crece con `background-size` en vez de `stroke-dashoffset`: misma excepción de D5
+  (solo anotaciones, una vez, tope de 8). Las que pasen del tope salen ya dibujadas.
+- El script solo oculta lo que está bajo la pantalla; sin JavaScript o con movimiento
+  reducido todo se ve completo desde el inicio.
 
 ### Mini-investigaciones a ejecutar en F0 (antes de implementar)
 

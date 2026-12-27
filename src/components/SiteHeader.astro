@@ -29,7 +29,7 @@ const isCurrent = (href: string) => path === href || (href === '/blog/' && path.
     </header>
   ) : (
     <header class:list={['site-header', 'wrap', { 'site-header--home': variant === 'home' }]}>
-      <Logo />
+      <Logo showName={variant === 'home'} />
       <nav aria-label="Principal">
         <ul>
           {links.map((link) => (

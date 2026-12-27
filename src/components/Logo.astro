@@ -4,14 +4,16 @@ import { SITE } from '../consts';
 
 interface Props {
   size?: 'large' | 'small';
+  // El nombre solo acompaña al dibujo en la portada; dentro del blog basta la cara.
+  showName?: boolean;
 }
 
-const { size = 'large' } = Astro.props;
+const { size = 'large', showName = false } = Astro.props;
 ---
 
 <a class:list={['logo', 'press', `logo--${size}`]} href="/" aria-label={`${SITE.name}, inicio`}>
   <Face class="logo__face" aria-hidden="true" />
-  <span class="logo__name">{SITE.name}</span>
+  {showName && <span>{SITE.name}</span>}
 </a>
 
 <style>
@@ -19,7 +21,8 @@ const { size = 'large' } = Astro.props;
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    font-weight: 700;
+    font-weight: 400;
+    font-variation-settings: 'BNCE' 40;
     text-decoration: none;
   }
 
@@ -35,8 +38,8 @@ const { size = 'large' } = Astro.props;
   .logo__face {
     width: 1.9em;
     height: 1.9em;
-    color: var(--color-accent);
-    transition: transform var(--duration-hover) var(--ease-out);
+    color: var(--color-accent-text);
+    transition: transform var(--duration-hover) steps(3);
   }
 
   /* Un leve giro, como quien inclina la cabeza al saludar. */

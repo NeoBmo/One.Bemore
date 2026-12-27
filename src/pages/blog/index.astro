@@ -15,7 +15,7 @@ const posts = await getPosts();
 
   <!-- Sin JavaScript el buscador queda oculto y se ve la lista completa. -->
   <form class="search" data-filters hidden role="search" aria-label="Buscar artículos">
-    <div class="search__bar" data-bar>
+    <div class="search__bar sketch" data-bar>
       <button
         class="search__toggle press"
         type="button"
@@ -24,10 +24,7 @@ const posts = await getPosts();
         aria-controls="search-fields"
         aria-label="Buscar artículos"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M10.5 3.6c3.9-.3 7 2.6 7 6.6 0 3.8-3 6.9-6.9 6.8-3.8 0-6.8-3-6.7-6.9.1-3.6 3-6.3 6.6-6.5Z"></path>
-          <path d="M15.6 15.4l4.9 5"></path>
-        </svg>
+        <span class="icon search__icon" aria-hidden="true"></span>
       </button>
       <div class="search__fields" id="search-fields" data-fields hidden>
         <label class="visually-hidden" for="search">Buscar por nombre</label>
@@ -56,7 +53,7 @@ const posts = await getPosts();
     )
   }
   <p class="archive__empty" data-empty hidden>Nada por aquí con esa búsqueda. Prueba otra palabra.</p>
-  <button class="archive__more press" type="button" data-more hidden>Ver más</button>
+  <button class="archive__more sketch press" type="button" data-more hidden>Ver más</button>
 </Page>
 
 <script>
@@ -95,7 +92,7 @@ const posts = await getPosts();
   }
 
   /* Un solo control: la lupa y, al abrirla, el campo y el selector en la misma fila
-     y con la misma altura. El borde vive en ::before para poder estirarlo con transform. */
+     y con la misma altura. El marco (.sketch) se estira con transform. */
   .search__bar {
     position: relative;
     display: inline-flex;
@@ -109,17 +106,13 @@ const posts = await getPosts();
     justify-self: stretch;
   }
 
-  .search__bar::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: 1px solid var(--color-control);
+  .search .search__bar::before {
+    transform: none; /* sin espejo: se estira desde la izquierda */
     transform-origin: left;
-    pointer-events: none;
   }
 
-  .search__bar[data-open]::before {
-    border-color: var(--color-accent);
+  .search__bar[data-open] {
+    --sketch-color: var(--color-accent-text);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -154,22 +147,19 @@ const posts = await getPosts();
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--color-accent);
+    color: var(--color-accent-text);
     cursor: pointer;
   }
 
-  .search__toggle svg {
-    width: 1.3rem;
-    height: 1.3rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: square;
-    transition: transform var(--duration-hover) var(--ease-out);
+  .search__icon {
+    --icon: var(--icon-search);
+    width: 1.4rem;
+    height: 1.4rem;
+    transition: transform var(--duration-hover) steps(3);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .search__toggle:hover svg {
+    .search__toggle:hover .search__icon {
       transform: rotate(-12deg) scale(1.08);
     }
   }
@@ -207,13 +197,12 @@ const posts = await getPosts();
     padding: 0 2.25rem 0 0.9rem;
     border-left: 1px solid var(--color-rule);
     appearance: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f472b6' stroke-width='1.6'/%3E%3C/svg%3E")
-      no-repeat right 0.9rem center / 0.7rem;
+    background: var(--icon-chevron) no-repeat right 0.9rem center / 0.7rem;
     cursor: pointer;
   }
 
   .search__fields select option {
-    background: var(--color-paper);
+    background: var(--color-paper-raised);
   }
 
   .search__count {
@@ -242,23 +231,14 @@ const posts = await getPosts();
     display: block;
     margin: 1.5rem auto 0;
     padding: 0.6rem 1.5rem;
-    border: 1px solid var(--color-control);
+    border: 0;
     background: transparent;
     cursor: pointer;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .archive__more:hover {
-      border-color: var(--color-accent);
+      --sketch-color: var(--color-accent-text);
     }
-  }
-
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 </style>

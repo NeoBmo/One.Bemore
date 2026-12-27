@@ -5,23 +5,14 @@
   display: none !important;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* El hilo no tiene línea por defecto. Solo se abre cuando hay nota o comentarios. */
 .thread {
   margin-top: 3rem;
 }
 
 .thread[data-open] {
+  position: relative;
   padding-left: 1.5rem;
-  border-left: 1px solid var(--color-rule);
 }
 
 .thread__note {
@@ -41,7 +32,7 @@
 }
 
 .thread__label {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .thread__note > p + p {
@@ -71,8 +62,6 @@
   border: 0;
   background: none;
   color: var(--color-muted);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
   cursor: pointer;
 }
 
@@ -82,7 +71,7 @@
 .comments__retry:focus-visible,
 .comment__confirm-yes:hover,
 .comment__confirm-yes:focus-visible {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 /* Lista */
@@ -97,7 +86,7 @@
 }
 
 .thread__list:focus-visible {
-  outline: 2px dashed var(--color-accent);
+  outline: 2px dashed var(--color-accent-text);
   outline-offset: 4px;
 }
 
@@ -113,7 +102,7 @@
 }
 
 .comment:focus-visible {
-  outline: 2px dashed var(--color-accent);
+  outline: 2px dashed var(--color-accent-text);
   outline-offset: 4px;
 }
 
@@ -131,7 +120,7 @@
 
 .comment__alias {
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink);
   overflow-wrap: anywhere;
 }
@@ -182,7 +171,15 @@
 
 .comment__vote {
   min-width: 2rem;
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.comment__arrow--up {
+  --icon: var(--icon-up);
+}
+
+.comment__arrow--down {
+  --icon: var(--icon-down);
 }
 
 .comment__score {
@@ -194,8 +191,6 @@
 
 .comment__action {
   padding-inline: 0.1rem;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 
 /* Solo lo interactivo usa rosado, y solo al tocarlo o al marcarlo. */
@@ -203,7 +198,7 @@
   .comment__vote:hover,
   .comment__action:hover,
   .comments__submit:hover {
-    color: var(--color-accent);
+    color: var(--color-accent-text);
   }
 }
 
@@ -212,12 +207,12 @@
 .comments__retry:focus-visible,
 .comments__submit:focus-visible,
 .comments__input:focus-visible {
-  outline: 2px dashed var(--color-accent);
+  outline: 2px dashed var(--color-accent-text);
   outline-offset: 3px;
 }
 
 .comment__vote[aria-pressed='true'] {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .comment__vote[aria-disabled='true'],
@@ -241,8 +236,8 @@
 .comment[data-indent='0'] > .comment__replies,
 .comment[data-indent='1'] > .comment__replies,
 .comment[data-indent='2'] > .comment__replies {
+  position: relative;
   padding-left: 1.25rem;
-  border-left: 1px solid var(--color-rule);
 }
 
 @media (min-width: 481px) {
@@ -265,8 +260,8 @@
 
 .comments__form {
   margin-top: 1.75rem;
+  position: relative;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--color-rule);
 }
 
 .comments__field {
@@ -290,7 +285,7 @@
   min-width: 0;
   max-width: 100%;
   padding: 0.7rem 0.8rem;
-  border: 1px solid var(--color-control);
+  border: 0;
   background: transparent;
   color: var(--color-ink);
   line-height: 1.6;
@@ -299,10 +294,6 @@
 .comments__textarea {
   min-height: 7rem;
   resize: vertical;
-}
-
-.comments__input[aria-invalid='true'] {
-  border-color: var(--color-accent);
 }
 
 .comments__counter {
@@ -348,9 +339,8 @@
 
 .comments__submit {
   min-height: 2.25rem;
-  padding: 0.45rem 0;
+  padding: 0.45rem 1.25rem;
   border: 0;
-  border-bottom: 1px solid var(--color-control);
   background: none;
   color: var(--color-ink);
   cursor: pointer;
@@ -358,7 +348,7 @@
 
 .comments__submit:hover,
 .comments__submit:focus-visible {
-  border-bottom-color: var(--color-accent);
+  --sketch-color: var(--color-accent-text);
 }
 
 /* Panel de voto y confirmación de borrado */
@@ -381,8 +371,6 @@
   background: none;
   color: var(--color-muted);
   font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
   cursor: pointer;
 }
 
@@ -392,6 +380,6 @@
 }
 
 .comment__confirm-yes:focus-visible {
-  outline: 2px dashed var(--color-accent);
+  outline: 2px dashed var(--color-accent-text);
   outline-offset: 3px;
 }

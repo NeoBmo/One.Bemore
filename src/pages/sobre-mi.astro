@@ -35,7 +35,9 @@ import '../styles/prose.css';
   </div>
 
   <figure class="about__drawing">
-    <Drawing class="about__art" role="img" aria-label="Dibujo a mano de una cara sonriente con piernas" />
+    <div class="taped about__sheet">
+      <Drawing class="about__art" role="img" aria-label="Dibujo a mano de una cara sonriente con piernas" />
+    </div>
     <figcaption>Dibujo de mi hija. Gracias a ella existe este cuaderno.</figcaption>
   </figure>
 </Page>
@@ -60,8 +62,12 @@ import '../styles/prose.css';
     text-align: center;
   }
 
+  .about__sheet {
+    padding: 1.75rem 2rem 1rem;
+  }
+
   .about__art {
-    width: min(12rem, 55%);
+    width: min(12rem, 45vw);
     height: auto;
     color: var(--color-ink);
   }

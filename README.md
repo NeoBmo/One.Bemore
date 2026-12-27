@@ -33,7 +33,7 @@ draft: false # true lo oculta en producción
 ## Comandos
 
 | Comando | Qué hace |
-|---|---|
+| --- | --- |
 | `npm install` | Instala las dependencias |
 | `npm run dev` | Servidor local en `http://localhost:4321` |
 | `npm run test` | Tests de la lógica (artículos, fondo y comentarios) |
@@ -44,22 +44,21 @@ Requiere Node 24 o superior.
 
 ## Cómo está hecho
 
-- **Astro 7** genera páginas estáticas. La única pieza de servidor será la de comentarios.
+- **Astro 7** genera páginas estáticas. La única pieza de servidor es la de comentarios.
 - **CSS propio**, sin librerías de interfaz, con los tokens en `src/styles/tokens.css`.
-- **Una sola fuente:** iA Writer Quattro, autoalojada por la API de fuentes de Astro.
-- **Paleta mínima:** negro, texto blanco roto, gris para lo secundario y rosado solo en lo
-  que se puede tocar.
-- **El fondo** es una hoja negra perforada sobre luces rosadas. Al hacer scroll solo se
-  mueve un periodo de la cuadrícula, y como se repite, parece infinito. El ratón y el dedo
-  encienden los puntos que tocan, y un clic abre una onda de luz.
+- **Una sola fuente:** Shantell Sans, autoalojada por la API de fuentes de Astro.
+- **Paleta mínima:** papel, tinta, gris para lo secundario y rosado para lo que se toca. El
+  tema claro u oscuro sigue al sistema.
+- **Aspecto de cuaderno:** fondo de papel punteado, y marcos, líneas e iconos dibujados a mano
+  en `src/styles/sketch.css`.
 - **Entre páginas**, el fondo y la cabecera se quedan quietos y la hoja viaja: hacia
   adelante entra por la derecha y al volver por la izquierda. Usa View Transitions nativas.
 - **Movimiento reducido:** si el sistema lo pide, no hay desplazamientos, solo fundidos.
 
-## Comentarios (en construcción)
+## Comentarios
 
-Anónimos, con ramas, votos y moderación. La lógica ya está escrita y probada en
-`src/lib/comments/`; falta conectarla a Supabase y Cloudflare.
+Anónimos, con ramas, votos y moderación. La lógica está en `src/lib/comments/`, los
+datos en Supabase y el servidor en Cloudflare Workers.
 
 - **Token firmado:** cada lector recibe un token firmado por el servidor, y en la base de
   datos solo se guarda su hash.

@@ -1,0 +1,52 @@
+<div class="paper-field" aria-hidden="true">
+  <div class="paper-field__dots" data-paper-dots></div>
+  <div class="paper-field__grain"></div>
+</div>
+
+<style>
+  /* Hoja de puntos con grano. Solo se mueve la capa de puntos, y con transform:
+     el grano queda quieto y el navegador no lo repinta al hacer scroll. */
+  .paper-field {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    contain: strict;
+    pointer-events: none;
+    background: var(--color-paper);
+  }
+
+  .paper-field__dots {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(100% + var(--dot-period));
+    background: radial-gradient(circle, var(--color-dot) var(--dot-size), transparent calc(var(--dot-size) + 0.6px))
+      0 0 / var(--dot-period) var(--dot-period);
+    will-change: transform;
+  }
+
+  .paper-field__grain {
+    position: absolute;
+    inset: 0;
+    background: var(--grain) 0 0 / 240px;
+    opacity: var(--grain-opacity);
+  }
+</style>
+
+<script>
+  import { dotOffset } from '../lib/paper-field';
+
+  const dots = document.querySelector<HTMLElement>('[data-paper-dots]');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0;
+
+  const paint = () => {
+    frame = 0;
+    if (dots) dots.style.transform = `translate3d(0, ${dotOffset(window.scrollY, reducedMotion.matches)}px, 0)`;
+  };
+
+  paint();
+  window.addEventListener('scroll', () => (frame ||= requestAnimationFrame(paint)), { passive: true });
+  window.addEventListener('pageshow', paint);
+  reducedMotion.addEventListener('change', paint);
+</script>

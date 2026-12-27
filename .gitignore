@@ -30,3 +30,6 @@ pnpm-debug.log*
 
 # capturas de verificación
 .playwright-mcp/
+
+# memoria local de los agentes: no aporta al proyecto
+MEMORY.md

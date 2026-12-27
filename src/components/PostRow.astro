@@ -14,7 +14,7 @@ const minutes = readingMinutes(post.body ?? '');
 
 <!-- Tarjeta: toda la superficie lleva al artículo. El enlace está en el título por
      accesibilidad y su ::after cubre la tarjeta entera. -->
-<article class="card press">
+<article class="card sketch press">
   <p class="card__meta">
     <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
     <span aria-hidden="true">·</span>
@@ -26,17 +26,15 @@ const minutes = readingMinutes(post.body ?? '');
     <a href={postUrl(post)}>{title}</a>
   </h2>
   <p class="card__summary">{description}</p>
-  <span class="card__arrow" aria-hidden="true">→</span>
+  <span class="card__arrow icon" aria-hidden="true"></span>
 </article>
 
 <style>
   .card {
-    position: relative;
+    --sketch-color: var(--color-control);
     padding: 1.25rem 3rem 1.25rem 1.25rem;
-    border: 1px solid var(--color-rule);
-    background: var(--color-paper);
     /* Solo se anima el movimiento; el borde cambia de color al instante. */
-    transition: transform var(--duration-hover) var(--ease-out);
+    transition: transform var(--duration-hover) steps(3);
   }
 
   .card + :global(.card) {
@@ -52,6 +50,7 @@ const minutes = readingMinutes(post.body ?? '');
   }
 
   .card__title {
+    transform: none; /* un giro aquí encerraría el ::after del enlace y solo el título sería pulsable */
     margin-top: 0.35rem;
     font-size: var(--text-lg);
   }
@@ -71,21 +70,22 @@ const minutes = readingMinutes(post.body ?? '');
   }
 
   .card__arrow {
+    --icon: var(--icon-right);
     position: absolute;
     top: 50%;
     right: 1.25rem;
-    color: var(--color-accent);
+    color: var(--color-accent-text);
     opacity: 0;
     transform: translate(-6px, -50%);
     transition:
       opacity var(--duration-hover) ease,
-      transform var(--duration-hover) var(--ease-out);
+      transform var(--duration-hover) steps(3);
   }
 
   /* En escritorio la tarjeta responde al pasar: sube, se enciende el borde y aparece la flecha. */
   @media (hover: hover) and (pointer: fine) {
     .card:hover {
-      border-color: var(--color-accent);
+      --sketch-color: var(--color-accent-text);
       transform: translateY(-2px);
     }
 
@@ -96,7 +96,7 @@ const minutes = readingMinutes(post.body ?? '');
   }
 
   .card:has(a:focus-visible) {
-    border-color: var(--color-accent);
+    --sketch-color: var(--color-accent-text);
   }
 
   .card:has(a:focus-visible) .card__arrow {

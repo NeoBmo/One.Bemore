@@ -87,7 +87,10 @@ const field = (labelText: string, control: HTMLElement, id: string) => {
 };
 
 const voteButton = (comment: PublicComment, value: VoteValue, hint: VoteHint) => {
-  const node = button('comment__vote press', value === 1 ? '+' : '−');
+  const node = button('comment__vote press', '');
+  const arrow = el('span', `icon comment__arrow comment__arrow--${value === 1 ? 'up' : 'down'}`);
+  arrow.setAttribute('aria-hidden', 'true');
+  node.append(arrow);
   node.dataset.vote = String(value);
   node.dataset.action = 'vote';
   node.setAttribute('aria-label', COPY.voteLabel(comment.alias, value));
@@ -131,10 +134,10 @@ const createReplyForm = (_comment: PublicComment, sequence: number): ReplyFormVi
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
 
-  const submit = el('button', 'comments__submit press', COPY.reply);
+  const submit = el('button', 'comments__submit sketch press', COPY.reply);
   submit.type = 'submit';
 
-  const cancel = button('comment__action press', COPY.cancel);
+  const cancel = button('comment__action ink-button press', COPY.cancel);
   cancel.dataset.action = 'reply-cancel';
 
   const buttons = el('div', 'comments__buttons');
@@ -158,7 +161,7 @@ const createVotePanel = (): VotePanelView => {
   const label = el('p', 'comment__vote-label', COPY.verifyToVote);
   const turnstile = el('div', 'comment__turnstile');
   turnstile.tabIndex = -1;
-  const cancel = button('comment__action press', COPY.cancel);
+  const cancel = button('comment__action ink-button press', COPY.cancel);
   cancel.dataset.action = 'vote-cancel';
   panel.append(label, turnstile, cancel);
   return { panel, turnstile, cancel };
@@ -169,9 +172,9 @@ const createDeleteConfirm = (sequence: number) => {
   panel.id = `comment-delete-${sequence}`;
   panel.hidden = true;
   const text = el('p', 'comment__confirm-text', COPY.confirmDelete);
-  const confirm = button('comment__confirm-yes press', COPY.confirmDeleteYes);
+  const confirm = button('comment__confirm-yes ink-button press', COPY.confirmDeleteYes);
   confirm.dataset.action = 'delete-confirm';
-  const cancel = button('comment__action press', COPY.cancel);
+  const cancel = button('comment__action ink-button press', COPY.cancel);
   cancel.dataset.action = 'delete-cancel';
   const buttons = el('div', 'comments__buttons');
   buttons.append(confirm, cancel);
@@ -229,7 +232,7 @@ export const renderThread = (
     let replyForm: ReplyFormView | null = null;
     if (comment.canReply) {
       replyForm = createReplyForm(comment, sequence);
-      replyToggle = button('comment__action comment__reply-toggle press', COPY.reply);
+      replyToggle = button('comment__action comment__reply-toggle ink-button press', COPY.reply);
       replyToggle.setAttribute('aria-label', COPY.replyLabel(comment.alias));
       replyToggle.setAttribute('aria-expanded', 'false');
       replyToggle.setAttribute('aria-controls', replyForm.form.id);
@@ -241,7 +244,7 @@ export const renderThread = (
     let deleteConfirm: DeleteConfirmView | null = null;
     if (comment.mine && !comment.removed) {
       deleteConfirm = createDeleteConfirm(sequence);
-      deleteButton = button('comment__action comment__delete press', COPY.delete);
+      deleteButton = button('comment__action comment__delete ink-button press', COPY.delete);
       deleteButton.setAttribute('aria-label', COPY.deleteLabel);
       deleteButton.setAttribute('aria-expanded', 'false');
       deleteButton.setAttribute('aria-controls', deleteConfirm.panel.id);

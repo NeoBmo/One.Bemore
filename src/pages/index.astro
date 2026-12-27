@@ -1,5 +1,5 @@
 ---
-import PostRow from '../components/PostRow.astro';
+import NoteCard from '../components/NoteCard.astro';
 import { SITE } from '../consts';
 import Page from '../layouts/Page.astro';
 import { getPosts } from '../lib/blog';
@@ -13,30 +13,34 @@ const latest = (await getPosts()).slice(0, 3);
     <p class="intro__lead">{SITE.description}</p>
   </section>
 
-  <!-- Los artículos esperan detrás de una flecha: quien llega lee primero qué es esto. -->
-  <details class="latest">
-    <summary class="latest__toggle press">
-      <span>Lo último</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg>
-    </summary>
-    <div class="latest__list">
-      {
-        latest.length > 0 ? (
-          latest.map((post) => <PostRow post={post} />)
-        ) : (
-          <p>Todavía no hay artículos publicados. El primero está en camino.</p>
-        )
-      }
-      <p class="latest__more">
-        <a class="ink-link" href="/blog/">Ver todo el archivo</a>
-      </p>
+  {
+    latest.length > 0 ? (
+      <section class="notes" aria-label="Lo último">
+        {latest.map((post) => (
+          <NoteCard post={post} />
+        ))}
+      </section>
+    ) : (
+      <p>Todavía no hay artículos publicados. El primero está en camino.</p>
+    )
+  }
+
+  <!-- El archivo lee «q» de la URL y abre el buscador con el resultado. -->
+  <form class="find" action="/blog/" role="search">
+    <div class="find__bar sketch">
+      <label class="visually-hidden" for="find">Buscar artículos por nombre</label>
+      <input id="find" type="search" name="q" placeholder="¿Qué buscas?" autocomplete="off" spellcheck="false" />
+      <button class="find__button press" type="submit" aria-label="Buscar">
+        <span class="icon find__icon" aria-hidden="true"></span>
+      </button>
     </div>
-  </details>
+    <a class="ink-link" href="/blog/">Ver todo el archivo</a>
+  </form>
 </Page>
 
 <style>
   .intro {
-    padding-block: clamp(3rem, 8vw, 6rem) 2.5rem;
+    padding-block: clamp(2.5rem, 7vw, 5rem) 3.25rem;
   }
 
   .intro h1 {
@@ -51,59 +55,76 @@ const latest = (await getPosts()).slice(0, 3);
     line-height: 1.5;
   }
 
-  .latest__toggle {
-    display: inline-flex;
+  .notes {
+    display: grid;
+    gap: 2.25rem 1.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    .notes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Ninguna nota queda a la misma altura: se pegaron a mano. */
+    .notes > :global(:nth-child(2)) {
+      margin-top: 1.25rem;
+    }
+
+    .notes > :global(:nth-child(3)) {
+      margin-top: 0.4rem;
+    }
+  }
+
+  .find {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem;
-    padding-block: 0.5rem;
-    font-weight: 700;
-    list-style: none;
+    gap: 1rem 1.75rem;
+    margin-top: 3.5rem;
+  }
+
+  .find__bar {
+    --sketch-color: var(--color-control);
+    display: flex;
+    flex: 1 1 16rem;
+    min-width: 0; /* sin esto el ancho natural del campo desborda en móvil */
+  }
+
+  .find__bar:focus-within {
+    --sketch-color: var(--color-accent-text);
+  }
+
+  .find input {
+    flex: 1;
+    min-width: 0;
+    height: 2.75rem;
+    padding-inline: 1rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  .find input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  .find__button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent-text);
     cursor: pointer;
   }
 
-  .latest__toggle::-webkit-details-marker {
-    display: none;
-  }
-
-  .latest__toggle svg {
-    width: 1.1rem;
-    height: 1.1rem;
-    fill: none;
-    stroke: var(--color-accent);
-    stroke-width: 2;
-    stroke-linecap: square;
-    transition: transform var(--duration-hover) var(--ease-out);
-  }
-
-  /* La flecha gira hacia abajo al abrir: indica que el contenido está debajo. */
-  .latest[open] .latest__toggle svg {
-    transform: rotate(90deg);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .latest:not([open]) .latest__toggle:hover svg {
-      transform: translateX(4px);
-    }
-  }
-
-  .latest__list {
-    margin-top: 1rem;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .latest[open] .latest__list {
-      animation: unfold 280ms var(--ease-out);
-    }
-
-    @keyframes unfold {
-      from {
-        opacity: 0;
-        transform: translateY(-8px);
-      }
-    }
-  }
-
-  .latest__more {
-    margin-top: 1.25rem;
+  .find__icon {
+    --icon: var(--icon-search);
+    width: 1.4rem;
+    height: 1.4rem;
   }
 </style>
