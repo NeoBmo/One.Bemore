@@ -242,7 +242,7 @@ Ajuste final. Definición de «proyecto terminado» de Luis (2026-12-26), cada p
 
 | Cuándo | Qué |
 |---|---|
-| T17 | Elegir la propuesta de comentarios y aprobar las correcciones de sus artículos — pendiente |
+| T17 | Probar los comentarios plegados y aprobar las correcciones de sus artículos — pendiente |
 | Repositorio | Decidir si `CLAUDE.md`, `.claude/` y `specs/` siguen siendo públicos — pendiente |
 | T16 | En producción y en dispositivos reales: publicar, responder y borrar un comentario; votar desde otra red (valida T14c); decidir qué comentarios de prueba se borran — pendiente |
 | Cuando exista | Enviar el dibujo de su hija para el logo |
@@ -296,3 +296,4 @@ Las decisiones del rediseño están en `plan.md`, «Rediseño visual papel (T15.
 | 2026-12-26 | T15.5 validada por Luis, que autoriza push, PR, fusión y despliegue para probar en dispositivos reales y retoma T16. Define T17 (ajuste fino) y T18 (ajuste final, con su definición de «proyecto terminado»). `MEMORY.md` pasa a `.gitignore`; nunca se había subido |
 | 2026-12-26 | T16: PR #10 fusionado (`b586b3b`) y desplegado por Workers Builds. Producción: rutas 200, archivos internos 404, 308 a HTTPS, cabeceras y CSP presentes, consola limpia; Lighthouse móvil 95–96 en rendimiento y 100 en accesibilidad, SEO y buenas prácticas; el hilo carga desde Supabase con 4 comentarios; el cron keepalive pasó lanzado a mano. Sin probar: envío, voto, borrado y cuarentena, porque piden pasar Turnstile y lo hace Luis |
 | 2026-12-26 | T17, puntos 2 a 5 implementados: favicon con solo el trazo, `og-image.png` desde `scripts/og-image.html`, enlace suelto con trazo y flecha, búsqueda en título y descripción, y fecha corta en las notas. Punto 6: ortografía de «hábitos atómicos» corregida, sin el resto del filtro. Punto 1: tres propuestas esperan la elección de Luis. 157 tests, `astro check` 0/0. Sin revisión independiente todavía |
+| 2026-12-26 | T17, punto 1: Luis elige la conversación (A), con pregunta según el tipo de artículo y la sección plegada al final. Sin abrirla no se descarga su código (29 KB) ni se consulta Supabase |

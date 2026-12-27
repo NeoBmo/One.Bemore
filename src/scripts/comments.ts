@@ -3,6 +3,7 @@ import { TURNSTILE_SITE_KEY } from 'astro:env/client';
 import { charLength, cleanText } from '../lib/comments/text.ts';
 import { LIMITS, type PublicComment } from '../lib/comments/types.ts';
 import { validateDraft } from '../lib/comments/validate.ts';
+import { countComments } from '../lib/comments/ui/count.ts';
 import { findCommentById } from '../lib/comments/ui/find-comment.ts';
 import { COPY, messageFor, UNAVAILABLE_TEXT } from '../lib/comments/ui/messages.ts';
 import { createCommentStorage } from '../lib/comments/ui/storage.ts';
@@ -59,6 +60,9 @@ const listFrom = (outcome: Outcome): PublicComment[] | null => {
   return data && data.ok === true && Array.isArray(data.comments) ? (data.comments as PublicComment[]) : null;
 };
 
+// Caracteres que faltan para el tope cuando aparece el contador.
+const COUNTER_MARGIN = 200;
+
 interface ReplyDraft {
   commentId: string;
   body: string;
@@ -106,6 +110,8 @@ export const initComments = () => {
   const formStatus = formEl?.querySelector<HTMLElement>('[data-status]');
   const formTurnstile = formEl?.querySelector<HTMLDivElement>('[data-turnstile]');
   const submit = formEl?.querySelector<HTMLButtonElement>('[data-submit]');
+  const formMore = formEl?.querySelector<HTMLElement>('[data-form-more]');
+  const count = root.querySelector<HTMLElement>('[data-count]');
   if (
     !postSlug ||
     !list ||
@@ -119,7 +125,9 @@ export const initComments = () => {
     !counter ||
     !formStatus ||
     !formTurnstile ||
-    !submit
+    !submit ||
+    !formMore ||
+    !count
   ) {
     return;
   }
@@ -138,7 +146,6 @@ export const initComments = () => {
   const sitekey: string = resolution.sitekey;
 
   const storage = createCommentStorage();
-  const hasNote = root.hasAttribute('data-open');
   const mainForm: FormView = {
     kind: 'comment',
     form: formEl,
@@ -188,7 +195,18 @@ export const initComments = () => {
   };
 
   const updateCounter = (parts: FormView) => {
-    parts.counter.textContent = COPY.counter(charLength(cleanText(parts.body.value)), LIMITS.bodyMax);
+    const length = charLength(cleanText(parts.body.value));
+    parts.counter.textContent = COPY.counter(length, LIMITS.bodyMax);
+    // Solo importa cerca del tope; antes es ruido.
+    parts.counter.hidden = length < LIMITS.bodyMax - COUNTER_MARGIN;
+  };
+
+  // Al corregir un campo, su error deja de ser cierto.
+  const onFormInput = (parts: FormView, field: EventTarget | null) => {
+    updateCounter(parts);
+    if (!(field instanceof HTMLElement) || !field.hasAttribute('aria-invalid')) return;
+    clearInvalid(parts);
+    parts.status.textContent = '';
   };
 
   const showFormError = (parts: FormView, code: string, options: { focus?: boolean } = {}) => {
@@ -524,11 +542,12 @@ export const initComments = () => {
     commentsNow = next;
     root.removeAttribute('aria-busy');
     hideStatus();
-    root.toggleAttribute('data-open', hasNote || next.length > 0);
 
-    const openerId = !hasNote && next.length > 0 ? next[0].id : null;
-    view = renderThread(list, next, { openerId, voteOf: (commentId) => storage.getVote(commentId) });
+    view = renderThread(list, next, { voteOf: (commentId) => storage.getVote(commentId) });
     if (next.length === 0) showStatus(COPY.empty, false);
+    const total = countComments(next);
+    count.textContent = COPY.count(total);
+    count.hidden = total === 0;
     formEl.hidden = false;
 
     if (restore) {
@@ -578,7 +597,13 @@ export const initComments = () => {
     }
   };
 
-  const loadInitial = async () => {
+  const showFormMore = () => {
+    formMore.hidden = false;
+    void ensureMainWidget();
+  };
+
+  // Al reintentar, el botón pulsado desaparece y el foco necesita destino; al abrir, se queda donde está.
+  const loadInitial = async ({ moveFocus = false } = {}) => {
     showStatus(COPY.loading, false);
     formEl.hidden = true;
     root.setAttribute('aria-busy', 'true');
@@ -594,13 +619,14 @@ export const initComments = () => {
       commentsNow = [];
       view = null;
       root.removeAttribute('aria-busy');
-      root.toggleAttribute('data-open', hasNote);
+      count.hidden = true;
       showStatus(UNAVAILABLE_TEXT, domainError(outcome) !== 'invalid-post');
-      if (retry.hidden) state.focus();
-      else retry.focus();
+      if (moveFocus) (retry.hidden ? state : retry).focus();
       return;
     }
     applyThread(next, null);
+    if (body.value) showFormMore();
+    if (moveFocus) body.focus();
   };
 
   const ensureMainWidget = (): Promise<TurnstileHandle | null> => {
@@ -778,14 +804,14 @@ export const initComments = () => {
 
   // --- Eventos ---
 
-  retry.addEventListener('click', () => void loadInitial());
+  retry.addEventListener('click', () => void loadInitial({ moveFocus: true }));
 
   formEl.addEventListener('submit', (event) => {
     event.preventDefault();
     void submitMain();
   });
-  formEl.addEventListener('input', () => {
-    updateCounter(mainForm);
+  formEl.addEventListener('input', (event) => {
+    onFormInput(mainForm, event.target);
     if (submitLocked) {
       submitLocked = false;
       submit.removeAttribute('aria-disabled');
@@ -802,9 +828,9 @@ export const initComments = () => {
     const node = commentId ? view?.nodes.get(commentId) : undefined;
     if (!node?.replyForm) return;
     if (!node.replyForm.form.contains(target)) return;
-    updateCounter(node.replyForm);
+    onFormInput(node.replyForm, target);
   });
-  formEl.addEventListener('focusin', () => void ensureMainWidget(), { once: true });
+  formEl.addEventListener('focusin', showFormMore, { once: true });
 
   list.addEventListener('submit', (event) => {
     const form = event.target;

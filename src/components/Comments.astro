@@ -1,26 +1,19 @@
 ---
 import '../styles/comments.css';
+import { POST_TYPES, type PostType } from '../consts';
 import { COPY } from '../lib/comments/ui/messages';
-import { LIMITS } from '../lib/comments/types';
 
 interface Props {
   postSlug: string;
+  type: PostType;
   note?: string;
 }
 
-const { postSlug, note } = Astro.props;
+const { postSlug, type, note } = Astro.props;
+const { prompt, hint } = POST_TYPES[type];
 ---
 
-<section
-  id="comentarios"
-  class="thread"
-  aria-labelledby="comments-title"
-  data-comments
-  data-post-slug={postSlug}
-  data-open={note ? '' : undefined}
->
-  <h2 id="comments-title" class="visually-hidden">{COPY.title}</h2>
-
+<section id="comentarios" class="thread" aria-labelledby="comments-title" data-comments data-post-slug={postSlug}>
   {
     note && (
       <div class="thread__note">
@@ -31,61 +24,95 @@ const { postSlug, note } = Astro.props;
     )
   }
 
-  <p class="thread__empty" data-state tabindex="-1" hidden></p>
-  <button class="comments__retry ink-button press" type="button" data-retry hidden>{COPY.retry}</button>
-  <p class="comments__notice" data-notice role="status" aria-live="polite" hidden></p>
+  <details class="talk" data-talk>
+    <summary class="talk__toggle">
+      <h2 id="comments-title" class="talk__title">{prompt}</h2>
+      <span class="talk__label">{COPY.title} <span class="icon talk__arrow" aria-hidden="true"></span></span>
+    </summary>
 
-  <ol class="thread__list" data-list tabindex="-1"></ol>
+    <div class="talk__body">
+      <form class="comments__form" data-form novalidate hidden>
+        <p class="comments__field">
+          <label class="visually-hidden" for="comment-body">{COPY.body}</label>
+          <textarea
+            id="comment-body"
+            class="comments__input comments__textarea"
+            name="body"
+            rows="3"
+            autocomplete="off"
+            placeholder={hint}
+            data-body
+            aria-describedby="comment-status comment-counter"
+          ></textarea>
+        </p>
+        <p class="comments__counter" id="comment-counter" data-counter hidden></p>
 
-  <form class="comments__form" data-form novalidate hidden>
-    <p class="comments__field">
-      <label class="comments__label" for="comment-alias">{COPY.alias}</label>
-      <input
-        id="comment-alias"
-        class="comments__input"
-        name="alias"
-        type="text"
-        autocomplete="nickname"
-        data-alias
-        aria-describedby="comment-status"
-      />
-    </p>
+        <p class="comments__trap" aria-hidden="true">
+          <label for="comment-website">Sitio web</label>
+          <input
+            id="comment-website"
+            name="website"
+            type="text"
+            tabindex="-1"
+            autocomplete="off"
+            data-trap
+          />
+        </p>
 
-    <p class="comments__field">
-      <label class="comments__label" for="comment-body">{COPY.body}</label>
-      <textarea
-        id="comment-body"
-        class="comments__input comments__textarea"
-        name="body"
-        rows="4"
-        autocomplete="off"
-        data-body
-        aria-describedby="comment-status comment-counter"
-      ></textarea>
-    </p>
-    <p class="comments__counter" id="comment-counter" data-counter>0 / {LIMITS.bodyMax}</p>
+        {/* Aparece al empezar a escribir: antes solo hay una pregunta y un hueco. */}
+        <div class="comments__more" data-form-more hidden>
+          <p class="comments__field">
+            <label class="comments__label" for="comment-alias">{COPY.alias}</label>
+            <input
+              id="comment-alias"
+              class="comments__input"
+              name="alias"
+              type="text"
+              autocomplete="nickname"
+              data-alias
+              aria-describedby="comment-status"
+            />
+          </p>
+          <div class="comments__turnstile" data-turnstile tabindex="-1"></div>
+          <p class="comments__form-status" id="comment-status" data-status role="status" aria-live="polite" tabindex="-1"></p>
+          <div class="comments__buttons">
+            <button class="comments__submit sketch press" type="submit" data-submit>{COPY.submit}</button>
+            <span class="comments__help">{COPY.noAccount}</span>
+          </div>
+        </div>
+      </form>
 
-    <p class="comments__trap" aria-hidden="true">
-      <label for="comment-website">Sitio web</label>
-      <input
-        id="comment-website"
-        name="website"
-        type="text"
-        tabindex="-1"
-        autocomplete="off"
-        data-trap
-      />
-    </p>
+      <p class="thread__empty" data-state tabindex="-1" hidden></p>
+      <button class="comments__retry ink-button press" type="button" data-retry hidden>{COPY.retry}</button>
+      <p class="comments__notice" data-notice role="status" aria-live="polite" hidden></p>
+      <p class="thread__count" data-count hidden></p>
 
-    <div class="comments__turnstile" data-turnstile tabindex="-1"></div>
-    <p class="comments__form-status" id="comment-status" data-status role="status" aria-live="polite" tabindex="-1"></p>
-    <button class="comments__submit sketch press" type="submit" data-submit>{COPY.submit}</button>
-  </form>
+      <ol class="thread__list" data-list tabindex="-1"></ol>
 
-  <noscript><p class="comments__noscript">{COPY.noscript}</p></noscript>
+      <noscript><p class="comments__noscript">{COPY.noscript}</p></noscript>
+    </div>
+  </details>
 </section>
 
 <script>
-  import { initComments } from '../scripts/comments';
-  initComments();
+  import { COPY } from '../lib/comments/ui/messages';
+  import { openOnDemand } from '../scripts/comments-toggle';
+
+  const details = document.querySelector<HTMLDetailsElement>('[data-talk]');
+  const state = details?.querySelector<HTMLElement>('[data-state]');
+  if (details && state) {
+    const show = (text: string) => {
+      state.textContent = text;
+      state.hidden = false;
+    };
+    openOnDemand(details, {
+      hash: location.hash,
+      load: async () => {
+        show(COPY.loading);
+        const { initComments } = await import('../scripts/comments');
+        initComments();
+      },
+      onError: () => show(COPY.notLoaded),
+    });
+  }
 </script>

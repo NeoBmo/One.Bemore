@@ -62,7 +62,7 @@ cuentas de usuario y funciones de IA dentro del blog.
 
 ### Comentarios
 
-- RF-24: EL SISTEMA mostrará comentarios solo al final del artículo, colgando de la última anotación; sin anotación, el primero abre el hilo.
+- RF-24: EL SISTEMA mostrará los comentarios solo al final del artículo, plegados bajo una pregunta que depende del `type`; CUANDO alguien abra la sección o llegue con `#comentarios`, EL SISTEMA los cargará.
 - RF-25: CUANDO alguien comente o quiera votar por primera vez, EL SISTEMA emitirá un token aleatorio firmado con un secreto del servidor y guardará solo su hash; un token sin firma válida no sirve.
 - RF-26: CUANDO un comentario pase los filtros, EL SISTEMA lo publicará al instante.
 - RF-27: SI un comentario parece spam, ENTONCES EL SISTEMA lo dejará en `quarantined`, invisible para el público.

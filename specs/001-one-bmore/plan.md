@@ -64,7 +64,7 @@ comentarios, `@astrojs/cloudflare` 14 y `wrangler`. Supabase se usa por su API R
 | `src/worker.ts` | Entrypoint propio de Cloudflare: redirección HTTPS y cabeceras de seguridad (T15) |
 | `src/lib/security.ts` | Funciones puras de cabeceras, CSP y redirección (T15) |
 | `src/pages/privacidad.astro` | Política de privacidad (T15) |
-| `public/og-image.png`, `scripts/generate-og-image.mjs` | Imagen social genérica 1200×630 y su generador puntual (T15) |
+| `public/og-image.png`, `scripts/og-image.html` | Imagen social genérica 1200×630 y su generador puntual (T15) |
 | `tests/security.test.mjs` | Tests de cabeceras, CSP y redirección (T15) |
 | `tests/launch-quality.test.mjs` | Guardas de metadatos, privacidad, enlaces y `og:image` (T15) |
 | `supabase/migrations/**` | Esquema y RLS |
@@ -175,6 +175,11 @@ actividad (pasó el 2026-11-18). Mientras esté pausado, los comentarios quedan 
 el artículo sigue legible (RF-32), pero reactivarlo es manual. Pendiente de decidir con Luis.
 
 ## Interfaz de comentarios (T14)
+
+> T17 cambia la presentación, no el contrato: la sección es un `<details>` plegado con la pregunta de
+> `POST_TYPES[type].prompt`; `comments-toggle.ts` descarga `comments.ts` y consulta el hilo al abrirla.
+> El nombre, Turnstile y el botón aparecen al entrar en el cuadro. Lo que sigue sobre `data-open`, el
+> rombo y `comment--opener` quedó retirado.
 
 Rama `feat/comments-ui` desde `origin/main` (T11 a T13 ya están allí). No se toca el contrato de
 las acciones ni el dominio: la interfaz consume `comments.{list,post,vote,remove,readerToken}`
@@ -582,7 +587,7 @@ ejecuta el coordinador y la verificación en producción queda para T16.
 | `src/components/SiteFooter.astro`, `src/layouts/Page.astro` | Opción A: pie en todas las páginas y enlace «Privacidad» |
 | `src/pages/privacidad.astro` | Página `/privacidad/` con `Page` y `prose.css` |
 | `public/og-image.png` | PNG 1200×630, genérico para todo el sitio |
-| `scripts/generate-og-image.mjs` | Generador puntual con `sharp` (ya instalado como dependencia de Astro); no entra en build ni en `package.json` |
+| `scripts/og-image.html` | Plantilla que se captura con Chrome sin interfaz (el comando está en su comentario); no entra en build ni en `package.json` |
 | `tests/security.test.mjs` | Tests puros de cabeceras, CSP, redirección y aplicación a respuestas |
 | `tests/launch-quality.test.mjs` | Guardas estáticas de `og:image`, metadatos, ausencia de scripts inline, enlace legal y contenido esencial de privacidad |
 
@@ -773,11 +778,8 @@ la verdad del código, sin textos de relleno:
   dibujo en rosado `#f472b6` (reutilizando el trazado de `favicon.svg`/`face.svg`),
   «One.Bemore» en `#ececec` y «Un cuaderno abierto.» en `#9a9a9a`; sin esquinas
   redondeadas, sin degradados. Se sirve en `/og-image.png`.
-- **Reproducible:** `scripts/generate-og-image.mjs` compone un SVG con esos elementos y
-  lo rasteriza con `sharp` (`node scripts/generate-og-image.mjs`), ya presente en
-  `node_modules` como dependencia de Astro. Es una ejecución puntual, no forma parte de
-  `npm run build`; el PNG se versiona. Si en el futuro no hubiera Sharp, se regenera a
-  mano con estas medidas y colores.
+- **Reproducible:** desde T17, `scripts/og-image.html` recrea la portada y se captura con Chrome sin
+  interfaz; sustituye al generador con `sharp` y al diseño negro descrito arriba.
 - **Metadatos en `BaseHead.astro`:** `const image = new URL('/og-image.png', Astro.site)`
   y etiquetas `og:image` (absoluta), `og:image:width` `1200`, `og:image:height` `630`,
   `og:image:type` `image/png`, `og:image:alt`; `twitter:card` `summary_large_image`,

@@ -5,30 +5,12 @@
   display: none !important;
 }
 
-/* El hilo no tiene línea por defecto. Solo se abre cuando hay nota o comentarios. */
 .thread {
   margin-top: 3rem;
 }
 
-.thread[data-open] {
-  position: relative;
-  padding-left: 1.5rem;
-}
-
 .thread__note {
-  position: relative;
-}
-
-.thread[data-open] .thread__note::before,
-.comment--opener > .comment__body::before {
-  content: '';
-  position: absolute;
-  top: 0.6em;
-  left: calc(-1.5rem - 4px);
-  width: 7px;
-  height: 7px;
-  background: var(--color-muted);
-  transform: rotate(45deg);
+  margin-bottom: 2.5rem;
 }
 
 .thread__label {
@@ -41,6 +23,70 @@
 
 .thread__signature {
   color: var(--color-muted);
+}
+
+/* Plegado: una pregunta al final de la página. Abrirla es cosa de quien lee. */
+.talk {
+  position: relative;
+  padding-top: 1.5rem;
+}
+
+.talk__toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.talk__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.talk__title {
+  font-size: var(--text-lg);
+}
+
+.talk__label {
+  color: var(--color-accent-text);
+}
+
+.talk__arrow {
+  --icon: var(--icon-down);
+}
+
+.talk[open] .talk__arrow {
+  transform: scaleY(-1);
+}
+
+.talk__body {
+  padding-top: 1.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .talk__arrow {
+    transition: transform var(--duration-hover) steps(3);
+  }
+
+  .talk[open] .talk__body {
+    animation: talk-open 280ms var(--ease-out);
+  }
+
+  @keyframes talk-open {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+}
+
+.thread__count {
+  margin-top: 2rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
 }
 
 /* Estados y avisos */
@@ -193,6 +239,18 @@
   padding-inline: 0.1rem;
 }
 
+/* Con el dedo, los controles necesitan más superficie que con el ratón. */
+@media (pointer: coarse) {
+  .comment__vote,
+  .comment__action,
+  .comment__confirm-yes,
+  .comments__retry,
+  .comments__submit {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
 /* Solo lo interactivo usa rosado, y solo al tocarlo o al marcarlo. */
 @media (hover: hover) and (pointer: fine) {
   .comment__vote:hover,
@@ -259,9 +317,16 @@
 }
 
 .comments__form {
-  margin-top: 1.75rem;
-  position: relative;
-  padding-top: 1.25rem;
+  margin-top: 0;
+}
+
+.comments__more {
+  margin-top: 1.25rem;
+}
+
+.comments__help {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
 }
 
 .comments__field {
@@ -292,7 +357,7 @@
 }
 
 .comments__textarea {
-  min-height: 7rem;
+  min-height: 6rem;
   resize: vertical;
 }
 

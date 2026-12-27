@@ -68,8 +68,8 @@ const minutes = readingMinutes(post.body ?? '');
         )
       }
 
-      {/* Los comentarios cuelgan de esta sección, debajo de la última anotación. */}
-      <Comments postSlug={post.id} note={note} />
+      {/* Los comentarios van plegados, debajo de todo. */}
+      <Comments postSlug={post.id} type={type} note={note} />
     </footer>
   </article>
 </Page>
