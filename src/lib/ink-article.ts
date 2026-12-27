@@ -53,8 +53,11 @@ export const inkArticle = (html: string, seed: string): { html: string; css: str
 
     if (BEHIND_TEXT.includes(kind)) {
       const color = kind === 'highlight' ? HIGHLIGHT : INK;
-      rules.push(rule(`--ink-line:${draw({ color: color.light })}`));
-      darkRules.push(rule(`--ink-line:${draw({ color: color.dark })}`));
+      const image = draw({ color: color.light });
+      rules.push(rule(`--ink-line:${image}`));
+      // El mismo trazo con otra tinta: al comprimir la página, la copia casi no pesa.
+      const night = image.replaceAll(encodeURIComponent(color.light), encodeURIComponent(color.dark));
+      darkRules.push(rule(`--ink-line:${night}`));
     } else {
       const pair = kind === 'bracket' || kind === 'paren' ? `;--ink-close:${draw({ mirror: true })}` : '';
       rules.push(rule(`--ink-line:${draw()}${pair}`));

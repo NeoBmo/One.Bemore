@@ -10,9 +10,9 @@ type Random = () => number;
 const zigzag = (from: number, to: number, step: number, top: number, bottom: number) =>
   Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => `${from + i * step},${i % 2 ? top : bottom}`).join(' ');
 
-const curls = Array.from({ length: 37 }, (_, i) => {
-  const turn = (i / 4) * Math.PI * 2;
-  return `${(4 + i * 5 + Math.cos(turn) * 9).toFixed(0)},${(12 + Math.sin(turn) * 8).toFixed(0)}`;
+const curls = Array.from({ length: 25 }, (_, i) => {
+  const turn = (i / 3) * Math.PI * 2;
+  return `${(8 + i * 7.6 + Math.cos(turn) * 9).toFixed(0)},${(12 + Math.sin(turn) * 8).toFixed(0)}`;
 }).join(' ');
 
 // Marcas del texto. El lienzo se estira hasta el tamaño de la palabra o del párrafo.
@@ -25,7 +25,7 @@ export const MARKS = {
       ['c 2,9 90,12 198,7', 'c 6,16 100,13 193,18'], // doble
       [`l ${zigzag(2, 198, 14, 5, 19)}`], // garabato
       [`c ${curls}`], // rizos
-      ['l 3,7 197,5 6,12 194,13 10,19 180,18'], // repasado sin levantar la mano
+      ['l 3,8 197,6 8,16 186,17'], // repasado sin levantar la mano
       ['c 3,3 90,11 197,22', 'c 5,21 110,13 195,2'], // equis
     ],
   },
@@ -86,7 +86,8 @@ export const MARKS = {
   },
 } satisfies Record<string, { box: [number, number]; drawings: Drawing[] }>;
 
-// Dibujos al margen, en un lienzo de 48 × 48.
+// Dibujos al margen, en un lienzo de 48 × 48. El azar elige la versión: todas deben decir lo mismo
+// (nada de un corazón roto entre los que significan querer).
 export const DOODLES = {
   // Avanzar, señalar.
   arrow: [
@@ -150,14 +151,14 @@ export const DOODLES = {
     ['c 4,27 16,16 32,16 45,27', 'c 4,27 18,38 34,36 45,27', 'c 24,19 18,22 19,30 25,33 31,29 31,22 25,19', 'l 10,16 7,10', 'l 18,12 17,6', 'l 28,12 29,5', 'l 37,15 41,9'], // pestañas
     ['c 4,22 14,33 30,34 45,21', 'l 9,29 5,35', 'l 18,34 16,41', 'l 29,34 31,41', 'l 39,28 43,34'], // cerrado
     ['c 3,26 9,16 20,18 22,27 12,34 3,26', 'c 26,27 30,17 41,17 45,26 36,34 26,27', 'l 12,25 14,26', 'l 35,25 37,26'], // dos
-    ['c 3,27 16,15 32,16 45,26 30,37 16,37 3,27', 'c 24,19 18,22 18,30 24,33 30,30 31,22 25,19', 'c 12,38 9,43 11,46 15,45 15,42 12,38', 'c 5,14 20,4 42,10'], // con lágrima
+    ['c 3,27 16,15 32,16 45,26 30,37 16,37 3,27', 'c 24,19 18,22 18,30 24,33 30,30 31,22 25,19', 'c 5,13 20,5 42,10'], // con ceja
   ],
   // Querer.
   heart: [
     ['c 24,43 6,28 5,14 16,6 24,17', 'c 24,17 32,5 44,13 42,28 23,44'],
     ['c 24,40 9,28 8,16 17,10 24,18 32,9 41,17 38,28 22,42', 'c 24,35 15,26 15,20'],
     ['c 20,42 5,26 6,14 15,9 21,18 28,9 37,14 35,27 20,42', 'c 38,26 46,17 40,13 36,18'], // y otro
-    ['c 24,43 6,28 5,14 16,6 24,17 32,5 44,13 42,28 24,43', 'l 24,17 19,24 28,29 22,36'], // roto
+    ['c 24,41 7,27 6,14 16,7 24,17 32,6 43,14 41,28 24,41', 'c 11,17 12,13 16,12', 'l 24,1 24,4', 'l 3,5 6,8', 'l 45,4 42,8'], // late
     ['c 8,38 24,46 40,24 40,10 28,10 26,20 18,12 8,18 14,32 30,40'], // sin levantar la mano
   ],
   // Escribir.

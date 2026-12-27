@@ -44,6 +44,13 @@ test('una marca que no existe detiene el build y dice cuáles hay', () => {
   assert.throws(() => inkArticle('<em data-annotate="brillo">x</em>', 'uno'), /brillo.*underline/);
 });
 
+test('el tema oscuro usa el mismo trazo con otra tinta', () => {
+  const { css } = inkArticle('<del>b</del>', 'uno');
+  const paths = [...css.matchAll(/ d='([^']+)'/g)].map((match) => match[1]);
+  assert.equal(paths.length, 2);
+  assert.equal(paths[0], paths[1]);
+});
+
 test('sin marcas no añade estilos', () => {
   assert.deepEqual(inkArticle('<p>Hola</p>', 'uno'), { html: '<p>Hola</p>', css: '' });
 });
