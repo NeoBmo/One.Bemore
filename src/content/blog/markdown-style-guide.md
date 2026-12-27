@@ -6,7 +6,7 @@ type: ensenanza
 series: Markdown
 order: 1
 ---
-Markdown es un lenguaje de marcado ligero creado por John Gruber y Aaron Swartz en 2004. La idea detrás de Markdown era simple: diseñar un sistema <mark>fácil de entender y usar</mark> para dar formato al texto sin necesidad de utilizar un lenguaje más complejo como HTML. El objetivo era permitir que cualquier persona, incluso sin conocimientos técnicos, pudiera crear contenido atractivo y bien formateado.
+<i data-doodle="pencil"></i>Markdown es un lenguaje de marcado ligero creado por John Gruber y Aaron Swartz en 2004. La idea detrás de Markdown era simple: diseñar un sistema <mark>fácil de entender y usar</mark> para dar formato al texto sin necesidad de utilizar un lenguaje más complejo como HTML. El objetivo era permitir que cualquier persona, incluso sin conocimientos técnicos, pudiera crear contenido atractivo y bien formateado.
 
 Este documento contiene el conocimiento introductorio, la sintaxis básica de la creación de contenido estructurado y legible utilizando Markdown. Ya sea que estés escribiendo documentos, blogs o mensajes en línea, Markdown ofrece una <em data-annotate="underline">sintaxis sencilla y eficaz</em> para formatear tu texto.
 
