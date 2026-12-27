@@ -91,7 +91,7 @@ Las respuestas a un comentario en cuarentena tampoco se muestran.
 - RF-40: CUANDO una petición llegue por HTTP a un host público, EL SISTEMA responderá con un 308 a la misma URL en HTTPS conservando ruta y consulta.
 - RF-41: EL SISTEMA enviará en toda respuesta las cabeceras de seguridad: Content-Security-Policy restrictiva (scripts propios y de Turnstile, estilos propios con `'unsafe-inline'` solo en CSS, imágenes propias y `data:`, fuentes propias y `frame-ancestors 'none'`), HSTS sin subdominios ni preload, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restrictiva y `X-Frame-Options: DENY`.
 - RF-42: SI se solicita una ruta inexistente o un archivo interno (`.dev.vars`, `.env`, `.git`, `/server/`, `/dist/`), ENTONCES EL SISTEMA responderá 404 con las mismas cabeceras de seguridad.
-- RF-43: EL SISTEMA ofrecerá `/privacidad/` en español y enlazará a ella desde el pie de la portada y junto al formulario de comentarios, que es donde se entregan datos (ajuste de Luis del 2026-12-27: el pie solo va en la portada).
+- RF-43: EL SISTEMA ofrecerá `/privacidad/` en español y enlazará a ella desde el pie de la portada y al pie de los comentarios abiertos, que es donde se entregan datos (ajuste de Luis del 2026-12-27: el pie solo va en la portada).
 - RF-44: EL SISTEMA publicará `/og-image.png` de 1200×630 y declarará `og:image` y las tarjetas de Twitter/X (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`) con URL absoluta.
 - RF-45: EL SISTEMA detallará en `/privacidad/` los datos que trata (alias, texto, hash de IP con sal, hash del token, votos y almacenamiento local), sus fines, el responsable y contacto, proveedores, conservación y derechos conforme a la legislación colombiana.
 - RF-46: EL SISTEMA no usará cookies propias, analítica ni rastreadores de terceros; Turnstile solo se cargará al interactuar con los comentarios.
@@ -134,7 +134,7 @@ Requisitos actualizados con las decisiones de Luis del 2026-12-26 (D1–D7 en `p
 3. Verificado en navegador real: escritorio, 375 px, `prefers-reduced-motion` y consola sin errores.
 4. El sitio pasa `web-quality-gate` antes de publicarse.
 5. Comentarios: revisión independiente con la capacidad más alta y aprobación de Luis.
-6. En producción, todas las rutas y respuestas llevan las cabeceras de seguridad, `http://` redirige con 308 a HTTPS, `/privacidad/` es accesible desde la portada y desde el formulario de comentarios, y `/og-image.png` responde 200.
+6. En producción, todas las rutas y respuestas llevan las cabeceras de seguridad, `http://` redirige con 308 a HTTPS, `/privacidad/` es accesible desde la portada y desde los comentarios abiertos, y `/og-image.png` responde 200.
 7. `npm audit --omit=dev` da 13 avisos (solo tooling/build: wrangler, @cloudflare/vite-plugin, miniflare, ws, css-select, domutils vía astro→svgo); los avisos de `npm audit` (7 moderate, 6 high) se documentan sin cambios major ni `--force` en T15. Son dependencias de build empaquetadas por Astro y wrangler, sin exposición aparente en el runtime de producción; aceptados por Luis (2026-12-26) para este merge.
 
 ## Sugerencias

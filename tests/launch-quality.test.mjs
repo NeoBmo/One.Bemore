@@ -173,15 +173,16 @@ test('/privacidad/ existe en español, usa Page y prose, y dice la verdad del c�
   }
 });
 
-test('Privacidad se enlaza en el pie de la portada y junto al formulario que pide datos', async () => {
+test('Privacidad se enlaza en el pie de la portada y a la vista en los comentarios', async () => {
   const footer = await read('src/components/SiteFooter.astro');
   const page = await read('src/layouts/Page.astro');
   const home = await read('src/pages/index.astro');
-  const form = (await read('src/components/Comments.astro')).match(/<form[\s\S]*?<\/form>/)[0];
+  // Fuera del formulario, que se oculta en parte: votar y responder también entregan datos.
+  const comments = (await read('src/components/Comments.astro')).replace(/<form[\s\S]*?<\/form>/, '');
 
   assert.match(footer, /href="\/privacidad\/"/);
   assert.match(footer, />Privacidad</);
-  assert.match(form, /href="\/privacidad\/"/);
+  assert.match(comments, /href="\/privacidad\/"/);
   assert.match(home, /<Page[^>]*\sfooter>/);
   assert.match(page, /footer = false/);
   assert.match(page, /\{footer && <SiteFooter \/>\}/);

@@ -199,14 +199,13 @@ h3 {
   view-transition-name: masthead;
 }
 
-/* El artículo entra entero, título y texto a la vez. El giro se hace alrededor de lo que se ve,
-   no del centro de una página que puede medir diez pantallas. */
+/* El artículo entra entero, título y texto a la vez. La hoja que llega gira alrededor de
+   su primera pantalla, no del centro de una página que puede medir diez. */
 main {
   padding-bottom: var(--space-section);
   view-transition-name: sheet;
 }
 
-::view-transition-old(sheet),
 ::view-transition-new(sheet) {
   transform-origin: 50% 50vh;
 }

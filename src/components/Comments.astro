@@ -80,9 +80,7 @@ const { prompt, hint } = POST_TYPES[type];
           <p class="comments__form-status" id="comment-status" data-status role="status" aria-live="polite" tabindex="-1"></p>
           <div class="comments__buttons">
             <button class="comments__submit sketch press" type="submit" data-submit>{COPY.submit}</button>
-            <span class="comments__help">
-              {COPY.noAccount} <a class="ink-button" href="/privacidad/">Privacidad</a>
-            </span>
+            <span class="comments__help">{COPY.noAccount}</span>
           </div>
         </div>
       </form>
@@ -93,6 +91,9 @@ const { prompt, hint } = POST_TYPES[type];
       <p class="thread__count" data-count hidden></p>
 
       <ol class="thread__list" data-list tabindex="-1"></ol>
+
+      {/* Siempre a la vista: votar y responder también guardan datos. */}
+      <p class="thread__privacy"><a class="ink-link" href="/privacidad/">Privacidad</a></p>
 
       <noscript><p class="comments__noscript">{COPY.noscript}</p></noscript>
     </div>
