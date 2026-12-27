@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { DOODLES, MARKS } from '../src/lib/ink.ts';
+import { inkArticle } from '../src/lib/ink-article.ts';
+
+const designs = (html) => [...html.matchAll(/data-design="(\d+)"/g)].map((match) => match[1]);
+
+test('cada marca y cada dibujo tienen al menos 5 versiones', () => {
+  for (const [name, { drawings }] of Object.entries(MARKS)) assert.ok(drawings.length >= 5, name);
+  for (const [name, drawings] of Object.entries(DOODLES)) assert.ok(drawings.length >= 5, name);
+});
+
+test('un diseño no se repite hasta gastar los demás', () => {
+  const { html } = inkArticle('<del>no</del> '.repeat(MARKS.strike.drawings.length), 'articulo');
+  assert.equal(new Set(designs(html)).size, MARKS.strike.drawings.length);
+});
+
+test('dos tachones del mismo diseño no salen iguales: cambia el pulso', () => {
+  const total = MARKS.strike.drawings.length + 1;
+  const { html, css } = inkArticle('<del>no</del> '.repeat(total), 'articulo');
+  const list = designs(html);
+  assert.equal(list[0], list.at(-1));
+  const images = [...css.matchAll(/data-ink="\d+"\]\{--ink-line:(url\("[^"]+"\))/g)].map((match) => match[1]);
+  assert.equal(new Set(images.slice(0, total)).size, total);
+});
+
+test('el mismo artículo sale igual en cada build, y otro artículo sale distinto', () => {
+  const html = '<mark>a</mark><del>b</del><em data-annotate="underline">c</em>';
+  assert.deepEqual(inkArticle(html, 'uno'), inkArticle(html, 'uno'));
+  assert.notEqual(inkArticle(html, 'uno').css, inkArticle(html, 'dos').css);
+});
+
+test('no toca el texto ni el código, y lo decorativo no se anuncia', () => {
+  const html = '<p>Hola <del>mundo</del> <i data-doodle="stairs"></i></p><pre><code>&lt;del&gt;x&lt;/del&gt;</code></pre>';
+  const inked = inkArticle(html, 'uno').html;
+  assert.equal(inked.replace(/<[^>]+>/g, ''), html.replace(/<[^>]+>/g, ''));
+  assert.match(inked, /<i data-doodle="stairs"[^>]*aria-hidden="true"/);
+  assert.equal(designs(inked).length, 2);
+});
+
+test('una marca que no existe detiene el build y dice cuáles hay', () => {
+  assert.throws(() => inkArticle('<i data-doodle="unicornio"></i>', 'uno'), /unicornio.*stairs/);
+  assert.throws(() => inkArticle('<em data-annotate="brillo">x</em>', 'uno'), /brillo.*underline/);
+});
+
+test('sin marcas no añade estilos', () => {
+  assert.deepEqual(inkArticle('<p>Hola</p>', 'uno'), { html: '<p>Hola</p>', css: '' });
+});
+
+test('los colores de la tinta son los del tema', async () => {
+  const tokens = await readFile('src/styles/tokens.css', 'utf8');
+  const [light, dark] = tokens.split('prefers-color-scheme: dark');
+  const { css } = inkArticle('<mark>a</mark><del>b</del>', 'uno');
+  for (const [theme, name] of [[light, '--color-accent-text'], [light, '--color-highlight'], [dark, '--color-accent-text'], [dark, '--color-highlight']]) {
+    const color = theme.match(new RegExp(`${name}: (#[0-9a-f]{6})`))[1];
+    assert.ok(css.includes(encodeURIComponent(color)), `${name} ${color}`);
+  }
+});

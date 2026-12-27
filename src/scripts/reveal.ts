@@ -2,7 +2,7 @@ import { ANNOTATION_LIMIT, revealDelay, startsHidden } from '../lib/reveal.ts';
 
 // El texto de un artículo nunca espera: entra entero con la página.
 const PIECES = '.card, .note, .taped, .prose p:has(> img:only-child)';
-const ANNOTATIONS = '.prose :is(mark, del, [data-annotate])';
+const ANNOTATIONS = '.prose :is(mark, del, [data-annotate], [data-doodle])';
 
 export const initReveal = () => {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

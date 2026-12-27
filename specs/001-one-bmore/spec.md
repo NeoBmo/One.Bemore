@@ -114,6 +114,7 @@ Requisitos actualizados con las decisiones de Luis del 2026-12-26 (D1–D7 en `p
 - RF-58: EL SISTEMA aplicará un efecto *stepped* (transición por pasos) al hover y la pulsación de elementos interactivos, usando solo `transform` y `opacity`, y lo desactivará con `prefers-reduced-motion: reduce`.
 - RF-59: EL SISTEMA respetará el presupuesto de rendimiento: fuentes totales ≤ 115 KiB woff2 (con Shantell Sans variable `BNCE` y `wght`, latín, 103 KiB, como única familia; sin iA Writer Quattro), JavaScript añadido ≤ 5 KiB gzip, CLS < 0.1, LCP móvil sin regresión superior al 10 % sobre la línea base de T15 y grano de papel sin repintado al hacer scroll.
 - RF-60: EL SISTEMA conservará las garantías vigentes: CSP sin scripts inline ni orígenes nuevos de script, sin cookies propias ni rastreadores, sin scroll horizontal a 375 px, consola limpia, buscador, comentarios y enlaces legales intactos, y `prefers-reduced-motion` respetado en toda animación nueva.
+- RF-65: CUANDO un artículo use una marca o un dibujo, EL SISTEMA le dará una de sus cinco o más versiones, sin repetir hasta gastarlas y con un trazo ligeramente distinto cada vez; el reparto se hace en el build, es estable entre builds y la página solo lleva los trazos que usa (`docs/marcas.md`).
 - RF-61: EL SISTEMA no modificará los artículos ni añadirá anotaciones o tachones al contenido existente sin aprobación de Luis; las capacidades de anotación quedarán disponibles para el Markdown que él marque (`<mark>`, `<del>` y atributos de anotación).
 
 **Criterios de aceptación de T15.5 (verificables):**

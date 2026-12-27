@@ -43,6 +43,20 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | T17b | Papel vivo: votos por lector, alias fijo, hoja única, navegación ligera y artículos marcados | `feat/living-paper` | RF-18, RF-38, RF-62 a RF-64 y criterios de T17b | en_progreso |
 | T18 | Ajuste final: comprobar que el proyecto está terminado | por crear | Criterios de T18 | pendiente |
 
+### Criterios de T18 (hecho cuando)
+
+Pedidos por Luis el 2026-12-27, en este orden:
+
+1. Los cuatro artículos se revisan con Luis, uno por uno, con `docs/marcas.md`.
+2. Se publica la ronda, Luis prueba un voto real y, con su confirmación, se borran todos los
+   comentarios; después se retira `toggle_vote`.
+3. Dependencias sin avisos de seguridad altos (`npm audit`), con el sitio probado después.
+4. Menos código donde haga lo mismo, y comentarios que expliquen qué es cada cosa y para qué sirve.
+5. Los Markdown del repo sin avisos de markdownlint en VS Code.
+6. Lighthouse 100 en las cuatro categorías en móvil, y revisión a mano de teclado, foco,
+   contraste y lector de pantalla: el puntaje solo no basta.
+7. Cada artículo por debajo de 15 KB contando sus scripts (hoy entre 15,4 y 17,6).
+
 ### Criterios de T17b (hecho cuando)
 
 - Dos lectores de la misma red se votan, y el voto sigue ahí al recargar y desde otro teléfono.
@@ -315,3 +329,4 @@ Las decisiones del rediseño están en `plan.md`, «Rediseño visual papel (T15.
 | 2026-12-26 | T17b: `comments_votes_by_reader` ensayada en Supabase con transacción revertida (12 casos: misma red, repetición, cambio, retirada, voto propio, límite, permisos) y aplicada con el sí de Luis. `toggle_vote` sigue hasta comprobar un voto real |
 | 2026-12-27 | T17b publicado: PR #12 fusionado (`8fa4656`), rutas y cabeceras comprobadas en producción. Luis avisa de opciones cortadas en celulares: el selector de tipo recortaba «Curiosidades» en todos los anchos. Corregido en `fix/mobile-overflow`; 9 páginas medidas a 320, 360, 390 y 430 px, y a 360 con letra al 130 %, sin cortes ni scroll horizontal |
 | 2026-12-27 | PR #13 fusionado (`605a537`) y medido en producción. Ajustes de Luis en `feat/reading-details`: hoja de papel bajo las barras translúcidas del navegador, flecha en lugar de «Archivo» en los artículos, entrada del artículo en una sola pieza, trazos a media pantalla y pie solo en la portada. Las notas nuevas (corchetes, llave, tachados, dibujos) esperan su elección |
+| 2026-12-27 | Luis pide que las marcas parezcan de una persona caótica: `src/lib/ink.ts` define 6 marcas y 11 dibujos con 5 o más versiones, y `ink-article.ts` los reparte en el build. Guía en `docs/marcas.md`. Los artículos se revisan con él antes de cambiarlos. T18 queda definida |
