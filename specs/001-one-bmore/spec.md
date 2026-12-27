@@ -44,7 +44,7 @@ cuentas de usuario y funciones de IA dentro del blog.
 
 - RF-11: EL SISTEMA mostrará en el inicio el título, una línea que diga qué es el blog, los 3 artículos más recientes como notas pegadas con cinta y un buscador que lleva al archivo con el resultado (ajuste de Luis del 2026-12-26).
 - RF-12: EL SISTEMA ofrecerá `/blog/` como lista de 10 artículos que crece con «Ver más».
-- RF-13: CUANDO la persona escriba en el buscador, EL SISTEMA filtrará por título sin recargar.
+- RF-13: CUANDO la persona escriba en el buscador, EL SISTEMA filtrará por título y descripción, sin distinguir tildes ni mayúsculas y sin recargar.
 - RF-14: CUANDO la persona elija un tipo, EL SISTEMA filtrará por ese tipo y lo reflejará en `?tipo=`.
 - RF-15: SI JavaScript no está disponible, ENTONCES EL SISTEMA mostrará la lista completa.
 - RF-16: EL SISTEMA ofrecerá `/sobre-mi/`, `/rss.xml` (sin enlace visible), sitemap y una página 404 propia.

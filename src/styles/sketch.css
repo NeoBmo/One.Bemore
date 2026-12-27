@@ -126,6 +126,16 @@
   }
 }
 
+/* Suelto en la página, sin un menú que lo explique, el enlace se ve como tal desde el principio. */
+.ink-link--loose {
+  --icon: var(--icon-right);
+  color: var(--color-accent-text);
+}
+
+.ink-link--loose::after {
+  transform: none;
+}
+
 /* Papel pegado con cinta: solo para imágenes, nunca para texto ni controles. */
 .taped,
 .prose p:has(> img:only-child) {

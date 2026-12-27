@@ -182,3 +182,10 @@ test('el enlace Privacidad está en el pie de todas las páginas (opción A)', a
   assert.match(page, /footer = true/);
   assert.match(page, /\{footer && <SiteFooter \/>\}/);
 });
+
+test('el favicon es solo el trazo, sin fondo, y cambia de color con el tema', async () => {
+  const icon = await read('public/favicon.svg');
+  assert.doesNotMatch(icon, /<rect/);
+  assert.match(icon, /stroke:\s*#b0306f/);
+  assert.match(icon, /prefers-color-scheme:\s*dark[^}]*#f472b6/);
+});

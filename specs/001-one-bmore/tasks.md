@@ -39,7 +39,7 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | T15 | Puerta de calidad y revisión independiente | `chore/launch` | Aceptación, RF-40 a RF-46 | validada |
 | T15.5 | Rediseño visual papel | `feat/paper-redesign` | RF-47 a RF-61 | validada |
 | T16 | Desplegar y validar integración | `chore/launch` | Aceptación | en_progreso |
-| T17 | Ajuste fino: comentarios, imagen, búsqueda y filtro de publicación | `feat/fine-tuning` | Criterios de T17 | pendiente |
+| T17 | Ajuste fino: comentarios, imagen, búsqueda y filtro de publicación | `feat/fine-tuning` | Criterios de T17 | en_progreso |
 | T18 | Ajuste final: comprobar que el proyecto está terminado | por crear | Criterios de T18 | pendiente |
 
 ### Criterios de T14 (hecho cuando)
@@ -234,6 +234,7 @@ Ajuste final. Definición de «proyecto terminado» de Luis (2026-12-26), cada p
    GitHub), con sus límites anotados.
 4. **Solo lo necesario:** no queda código, dependencia, archivo ni estilo sin uso; lo que se
    envía al navegador es lo mínimo que hace falta.
+   Ya medido: el dibujo del logo incrustado son 18 de los 20 KB (gzip) de la portada.
 5. **Repositorio limpio:** no se suben la memoria ni los archivos de trabajo de los agentes que
    no aportan al proyecto.
 
@@ -243,8 +244,7 @@ Ajuste final. Definición de «proyecto terminado» de Luis (2026-12-26), cada p
 |---|---|
 | T17 | Elegir la propuesta de comentarios y aprobar las correcciones de sus artículos — pendiente |
 | Repositorio | Decidir si `CLAUDE.md`, `.claude/` y `specs/` siguen siendo públicos — pendiente |
-| T16 | Sitekey y secreta reales, hostnames permitidos del widget, voto con éxito desde otra IP (valida T14c), borrado, cuarentena, limpieza de filas y puerta de integración — pendiente en producción |
-| T16 | Verificación en producción tras el merge de `chore/launch` (cabeceras, 308 http→https, 404 internos, metadatos, `/privacidad/` y Turnstile real) — pendiente |
+| T16 | En producción y en dispositivos reales: publicar, responder y borrar un comentario; votar desde otra red (valida T14c); decidir qué comentarios de prueba se borran — pendiente |
 | Cuando exista | Enviar el dibujo de su hija para el logo |
 
 ## Retoma
@@ -294,3 +294,5 @@ Las decisiones del rediseño están en `plan.md`, «Rediseño visual papel (T15.
 | 2026-12-26 | T15.5 F3 aprobada por Luis, que elige la portada «cuaderno» (3 últimos artículos) y guiar a la búsqueda. Implementada: `NoteCard.astro` y buscador en `index.astro`; sustituye «Lo último» plegado (RF-11). Evidencia: 152 tests, `astro check` 0/0, build; buscar «habitos» desde la portada abre el archivo con 1 resultado; 375, 660 y 1280 px sin scroll horizontal; consola limpia. Espera el sí de Luis |
 | 2026-12-26 | T15.5 F4: `web-quality-gate` PASA CON PENDIENTES. Lighthouse móvil: accesibilidad 100 en claro en las 6 páginas probadas y también en oscuro en portada, archivo, artículo y guía; rendimiento 96–97, SEO y buenas prácticas 100 en portada, archivo y artículo. `slow-network-check` (slow-4g, CPU ×4, mediana de 3, ambas versiones en la misma máquina): LCP de portada 1.6 → 1.1 s y de artículo 1.8 → 1.2 s; CLS 0; fuente 103 KiB; CSS +2.2 KiB gzip y JS −0.1 KiB. Sin JS, 320 px, teclado en portada y `wrangler deploy --dry-run` correctos. Corregido: fondo al imprimir (PDF de 16 a 0.7 MB) e iconos con contraste forzado. Revisión ciega: 1.ª `CAMBIOS_NECESARIOS` (tarjetas pulsables solo en el título, por el giro de los `h2`), 2.ª `APROBADO`; la hizo Claude porque OpenCode agotó su cuota, así que no es de otra familia. 154 tests. Legal: `NO VERIFICADO` en esta fase. Sin verificar: móvil real, lector de pantalla, Turnstile con el tema nuevo, «Ver más» y datos de campo |
 | 2026-12-26 | T15.5 validada por Luis, que autoriza push, PR, fusión y despliegue para probar en dispositivos reales y retoma T16. Define T17 (ajuste fino) y T18 (ajuste final, con su definición de «proyecto terminado»). `MEMORY.md` pasa a `.gitignore`; nunca se había subido |
+| 2026-12-26 | T16: PR #10 fusionado (`b586b3b`) y desplegado por Workers Builds. Producción: rutas 200, archivos internos 404, 308 a HTTPS, cabeceras y CSP presentes, consola limpia; Lighthouse móvil 95–96 en rendimiento y 100 en accesibilidad, SEO y buenas prácticas; el hilo carga desde Supabase con 4 comentarios; el cron keepalive pasó lanzado a mano. Sin probar: envío, voto, borrado y cuarentena, porque piden pasar Turnstile y lo hace Luis |
+| 2026-12-26 | T17, puntos 2 a 5 implementados: favicon con solo el trazo, `og-image.png` desde `scripts/og-image.html`, enlace suelto con trazo y flecha, búsqueda en título y descripción, y fecha corta en las notas. Punto 6: ortografía de «hábitos atómicos» corregida, sin el resto del filtro. Punto 1: tres propuestas esperan la elección de Luis. 157 tests, `astro check` 0/0. Sin revisión independiente todavía |

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import {
   editedDate,
   readingMinutes,
   formatDate,
+  formatShortDate,
   matchesSearch,
   normalizeText,
   parseTypeFilter,
@@ -71,6 +73,11 @@ test('formatea la fecha en español sin depender de la zona local', () => {
   assert.equal(formatDate(new Date('2024-03-10T00:00:00Z')), '10 de marzo de 2024');
 });
 
+test('la fecha corta cabe en una línea de las notas', () => {
+  assert.equal(formatShortDate(new Date('2026-11-19T00:00:00Z')), '19 nov 2026');
+  assert.equal(formatShortDate(new Date('2024-01-01T00:00:00Z')), '1 ene 2024');
+});
+
 test('la búsqueda ignora tildes y mayúsculas', () => {
   assert.equal(normalizeText('Hábitos ÁTÓMICOS'), 'habitos atomicos');
   assert.equal(matchesSearch('El poder de los Hábitos', 'habitos'), true);
@@ -82,4 +89,11 @@ test('un tipo inválido en la URL se ignora', () => {
   assert.equal(parseTypeFilter('historia'), 'historia');
   assert.equal(parseTypeFilter('<script>'), undefined);
   assert.equal(parseTypeFilter(null), undefined);
+});
+
+test('la búsqueda mira el título y la descripción de cada artículo', async () => {
+  const archive = await readFile('src/pages/blog/index.astro', 'utf8');
+  const filter = await readFile('src/scripts/archive-filter.ts', 'utf8');
+  assert.match(archive, /data-search=\{`\$\{post\.data\.title\} \$\{post\.data\.description\}`\}/);
+  assert.match(filter, /matchesSearch\(post\.dataset\.search \?\? '', input\.value\)/);
 });

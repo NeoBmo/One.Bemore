@@ -56,11 +56,15 @@ const dateFormatter = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeZon
 
 export const formatDate = (date: Date): string => dateFormatter.format(date);
 
+const shortDateFormatter = new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeZone: 'UTC' });
+
+export const formatShortDate = (date: Date): string => shortDateFormatter.format(date);
+
 export const normalizeText = (text: string): string =>
   text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
-export const matchesSearch = (title: string, query: string): boolean =>
-  normalizeText(title).includes(normalizeText(query.trim()));
+export const matchesSearch = (text: string, query: string): boolean =>
+  normalizeText(text).includes(normalizeText(query.trim()));
 
 export const parseTypeFilter = (value: string | null): PostType | undefined =>
   POST_TYPE_KEYS.find((key) => key === value);
