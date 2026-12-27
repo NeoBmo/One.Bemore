@@ -53,7 +53,8 @@
   --text-base: clamp(1.0625rem, 1.02rem + 0.2vw, 1.125rem);
   --text-lg: clamp(1.4rem, 1.25rem + 0.6vw, 1.7rem);
   --text-xl: clamp(2.1rem, 1.75rem + 1.6vw, 3rem);
-  --text-title: clamp(2.9rem, 2.1rem + 3.7vw, 4.75rem);
+  /* El tope en vw evita que una palabra larga («Introducción») se salga con la letra agrandada. */
+  --text-title: min(clamp(2.9rem, 2.1rem + 3.7vw, 4.75rem), 13.5vw);
 
   --space-gutter: clamp(1.25rem, 0.8rem + 2.2vw, 2.5rem);
   --space-section: clamp(3rem, 2.25rem + 4vw, 5.5rem);

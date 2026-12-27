@@ -27,19 +27,15 @@ const minutes = readingMinutes(post.body ?? '');
         {series && <span>· {series}, lección {order}</span>}
       </p>
       <h1>{title}</h1>
-      <p class="post__meta">
+      <p class="meta post__meta">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         {
           edited && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>
-                editado el <time datetime={edited.toISOString()}>{formatDate(edited)}</time>
-              </span>
-            </>
+            <span>
+              editado el <time datetime={edited.toISOString()}>{formatDate(edited)}</time>
+            </span>
           )
         }
-        <span aria-hidden="true">·</span>
         <span>{minutes} min de lectura</span>
       </p>
     </header>
@@ -80,6 +76,8 @@ const minutes = readingMinutes(post.body ?? '');
   }
 
   .post__type {
+    position: relative;
+    z-index: 1; /* el título girado taparía la zona que se toca */
     display: flex;
     gap: 0.5rem;
     color: var(--color-muted);
@@ -93,12 +91,7 @@ const minutes = readingMinutes(post.body ?? '');
   }
 
   .post__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.5rem;
     margin-top: 1rem;
-    color: var(--color-muted);
-    font-size: var(--text-sm);
   }
 
   .post__footer {
