@@ -94,6 +94,30 @@ h3 {
   text-wrap: balance;
 }
 
+/* Fecha · minutos · tipo. El punto va antes de cada dato y el recorte tapa el primero de cada
+   línea: al partirse en un teléfono, nunca queda un separador suelto. */
+.meta {
+  --meta-gap: 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: calc(-1 * var(--meta-gap));
+  clip-path: inset(0 0 0 var(--meta-gap));
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.meta > * {
+  position: relative;
+  padding-left: var(--meta-gap);
+}
+
+.meta > *::before {
+  content: '·';
+  content: '·' / '';
+  position: absolute;
+  left: 0.4rem;
+}
+
 h1,
 h2 {
   transform: rotate(-0.7deg);

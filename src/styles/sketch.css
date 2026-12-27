@@ -131,6 +131,13 @@
   opacity: 0.6;
 }
 
+/* El dedo necesita más que la altura de una línea: crece la zona que responde, no el dibujo. */
+.ink-link::before {
+  content: '';
+  position: absolute;
+  inset: -0.6rem -0.5rem;
+}
+
 /* En la navegación el trazo crece desde la izquierda. */
 .ink-link::after {
   transform: scaleX(0);

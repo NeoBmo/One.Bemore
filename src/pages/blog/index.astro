@@ -77,6 +77,7 @@ const posts = await getPosts();
   }
 
   .search {
+    container-type: inline-size;
     display: grid;
     /* minmax(0, 1fr): la fila nunca puede ser más ancha que la pantalla. */
     grid-template-columns: minmax(0, 1fr);
@@ -210,6 +211,37 @@ const posts = await getPosts();
 
   .search__fields select option {
     background: var(--color-paper-raised);
+  }
+
+  /* En un teléfono no caben los dos: el tipo baja a su propia fila y se lee entero. En rem,
+     para que también ocurra con la letra agrandada. */
+  @container (max-width: 28rem) {
+    .search__bar[data-open] {
+      height: auto;
+    }
+
+    .search__toggle,
+    .search__fields input,
+    .search__fields select {
+      height: 2.75rem;
+    }
+
+    .search__bar[data-open] .search__fields {
+      flex-direction: column;
+    }
+
+    .search__fields input {
+      flex: none;
+    }
+
+    /* Alineado con el campo de arriba, y la raya de borde a borde del marco. */
+    .search__fields select {
+      max-width: none;
+      margin-left: -2.75rem;
+      padding-left: 3rem;
+      border-top: 1px solid var(--color-rule);
+      border-left: 0;
+    }
   }
 
   .search__count {
