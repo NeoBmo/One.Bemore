@@ -10,10 +10,13 @@ Blog personal en Astro. Luis escribe los artículos solo en Markdown.
 ## Reglas del proyecto
 
 - CSS propio con tokens (`src/styles/tokens.css`); sin Tailwind.
-- Aspecto de papel dibujado a mano: marcos, líneas e iconos salen de `src/styles/sketch.css`. Tarjetas y notas, sin relleno.
+- Aspecto de papel dibujado a mano: marcos, líneas e iconos salen de `src/styles/sketch.css`. Tarjetas y notas, sin relleno ni cinta: la cinta es solo para imágenes y bloques de código.
 - Paleta mínima: papel, tinta, gris para lo secundario y rosado para lo que se toca y las marcas del texto. Tema claro u oscuro según el sistema, sin selector.
 - Una sola fuente (Shantell Sans); titulares finos y altos. Menos es más: no explicar de más al lector.
 - Es una experiencia propia: no copiar el estilo del portafolio.
 - El sitio no explica el significado de los nombres.
 - Animar solo `transform` y `opacity` (excepción: el trazo de las anotaciones), y respetar `prefers-reduced-motion`.
-- El contorno de foco es siempre regular y visible; nada queda oculto sin JavaScript.
+- El foco siempre se ve: un trazo continuo de 2 px con esquinas a mano (`base.css`); en campos de texto se enciende y repasa su marco. Nada queda oculto sin JavaScript.
+- Fondo: puntos y grano son una sola hoja y se mueven juntos.
+- Ligero primero: todo dibujo en SVG, sin dependencias nuevas de cliente, y cada página por debajo de 15 KB comprimidos sin contar la fuente.
+- Antes de publicar un artículo, pasarlo por la skill `mi-voz`: ortografía, tildes y marcas (resaltar, subrayar, encerrar, tachar), hasta 8 por página y sin cambiar ideas.

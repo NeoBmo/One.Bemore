@@ -40,7 +40,19 @@ Cada rama nace de la anterior y tendrá su PR hacia `main`, en este orden.
 | T15.5 | Rediseño visual papel | `feat/paper-redesign` | RF-47 a RF-61 | validada |
 | T16 | Desplegar y validar integración | `chore/launch` | Aceptación | en_progreso |
 | T17 | Ajuste fino: comentarios, imagen, búsqueda y filtro de publicación | `feat/fine-tuning` | Criterios de T17 | en_progreso |
+| T17b | Papel vivo: votos por lector, alias fijo, hoja única, navegación ligera y artículos marcados | `feat/living-paper` | RF-18, RF-38, RF-62 a RF-64 y criterios de T17b | en_progreso |
 | T18 | Ajuste final: comprobar que el proyecto está terminado | por crear | Criterios de T18 | pendiente |
+
+### Criterios de T17b (hecho cuando)
+
+- Dos lectores de la misma red se votan, y el voto sigue ahí al recargar y desde otro teléfono.
+- El segundo comentario de un dispositivo no pide nombre y sale con el primero.
+- Verificar no mueve la página; si pide un gesto, es una nota superpuesta que Escape cancela.
+- Puntos y grano se mueven juntos; tarjetas y notas no llevan cinta y responden al tocarlas.
+- El salto entre páginas en red lenta tarda menos que antes, medido con el mismo servidor.
+- **Orden para publicar:** 1) aplicar `20261227000000_comments_votes_by_reader.sql` en Supabase;
+  2) fusionar (despliega); 3) comprobar un voto real; 4) retirar `toggle_vote` con otra migración.
+  Al revés, votar fallaría entre el despliegue y la migración.
 
 ### Criterios de T14 (hecho cuando)
 
@@ -249,9 +261,9 @@ Ajuste final. Definición de «proyecto terminado» de Luis (2026-12-26), cada p
 
 ## Retoma
 
-1. Lee esta tabla y busca la primera tarea sin `validada`: hoy están T14c
-   (`implementada`; su voto con éxito se valida en T16) y T16 (`en_progreso`; pruebas
-   reales de comentarios y dispositivos). Después van T17 y T18.
+1. Lee esta tabla y busca la primera tarea sin `validada`: hoy es T17b
+   (`en_progreso`; mira sus criterios y el orden para publicar). T14c y T16 se cierran con
+   su prueba de voto real en producción. Después va T18.
 2. Cambia a su rama, o créala desde `origin/main`.
 3. Lee los requisitos citados en `spec.md`.
 4. Ejecuta `npm run test`, `npm run lint` y `npm run build` antes de seguir.
@@ -297,3 +309,7 @@ Las decisiones del rediseño están en `plan.md`, «Rediseño visual papel (T15.
 | 2026-12-26 | T16: PR #10 fusionado (`b586b3b`) y desplegado por Workers Builds. Producción: rutas 200, archivos internos 404, 308 a HTTPS, cabeceras y CSP presentes, consola limpia; Lighthouse móvil 95–96 en rendimiento y 100 en accesibilidad, SEO y buenas prácticas; el hilo carga desde Supabase con 4 comentarios; el cron keepalive pasó lanzado a mano. Sin probar: envío, voto, borrado y cuarentena, porque piden pasar Turnstile y lo hace Luis |
 | 2026-12-26 | T17, puntos 2 a 5 implementados: favicon con solo el trazo, `og-image.png` desde `scripts/og-image.html`, enlace suelto con trazo y flecha, búsqueda en título y descripción, y fecha corta en las notas. Punto 6: ortografía de «hábitos atómicos» corregida, sin el resto del filtro. Punto 1: tres propuestas esperan la elección de Luis. 157 tests, `astro check` 0/0. Sin revisión independiente todavía |
 | 2026-12-26 | T17, punto 1: Luis elige la conversación (A), con pregunta según el tipo de artículo y la sección plegada al final. Sin abrirla no se descarga su código (29 KB) ni se consulta Supabase |
+| 2026-12-26 | T17: PR #11 fusionado (`8252f84`) y desplegado. Al probarlo en sus teléfonos, Luis pide T17b |
+| 2026-12-26 | T17b: los votos fallaban porque `toggle_vote` rechazaba a cualquiera con la IP del autor (14 intentos, 0 guardados). Pasan a depender del token con `set_vote`; la migración se aplica antes de desplegar. Requisito cambiado, y con él sus tests: el voto declara el valor final y la misma red puede votar |
+| 2026-12-26 | T17b: la revisión independiente con Opus pide cambios. Mayor: dos votos seguidos de un lector nuevo creaban dos identidades y el primero quedaba huérfano; ahora solo una acción puede crearla (`src/lib/comments/ui/identity.ts`, con test visto en rojo y prueba en navegador). También: logo y dibujo con colores forzados, foco visible al publicar, voto en curso si el hilo se repinta, y Escape desde cualquier punto. Se borraron dos tests que buscaban texto de `submitReply` y `closeReply`: esas funciones ya no existen |
+| 2026-12-26 | T17b: `comments_votes_by_reader` ensayada en Supabase con transacción revertida (12 casos: misma red, repetición, cambio, retirada, voto propio, límite, permisos) y aplicada con el sí de Luis. `toggle_vote` sigue hasta comprobar un voto real |

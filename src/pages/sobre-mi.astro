@@ -1,5 +1,5 @@
 ---
-import Drawing from '../assets/drawing.svg';
+import drawing from '../assets/drawing.svg?url';
 import { SITE } from '../consts';
 import Page from '../layouts/Page.astro';
 import '../styles/prose.css';
@@ -36,7 +36,13 @@ import '../styles/prose.css';
 
   <figure class="about__drawing">
     <div class="taped about__sheet">
-      <Drawing class="about__art" role="img" aria-label="Dibujo a mano de una cara sonriente con piernas" />
+      <div
+        class="about__art"
+        style={`--drawing: url("${drawing}")`}
+        role="img"
+        aria-label="Dibujo a mano de una cara sonriente con piernas"
+      >
+      </div>
     </div>
     <figcaption>Dibujo de mi hija. Gracias a ella existe este cuaderno.</figcaption>
   </figure>
@@ -68,7 +74,16 @@ import '../styles/prose.css';
 
   .about__art {
     width: min(12rem, 45vw);
-    height: auto;
-    color: var(--color-ink);
+    aspect-ratio: 449 / 780;
+    background: var(--color-ink);
+    mask: var(--drawing) center / contain no-repeat;
+  }
+
+  /* Con contraste forzado el sistema cambia los fondos y borraría el dibujo. */
+  @media (forced-colors: active) {
+    .about__art {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
 </style>

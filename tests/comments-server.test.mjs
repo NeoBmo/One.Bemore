@@ -79,7 +79,7 @@ test('una red caída o una respuesta ilegible quedan como no disponible', async 
   });
   await assert.rejects(() => down.listByPost('habitos'), CommentsUnavailableError);
   const garbage = new SupabaseCommentStore('https://demo.supabase.co', 'k', async () => new Response('<html>'));
-  await assert.rejects(() => garbage.toggleVote({ commentId: UUID, voterHash: HASH_A, ipHash: HASH_B, value: 1 }), CommentsUnavailableError);
+  await assert.rejects(() => garbage.setVote({ commentId: UUID, voterHash: HASH_A, ipHash: HASH_B, value: 1 }), CommentsUnavailableError);
 });
 
 test('llama a fetch sin el almacén como this, como exige Cloudflare Workers', async () => {
@@ -97,17 +97,43 @@ test('llama a fetch sin el almacén como this, como exige Cloudflare Workers', a
 test('un id que no es uuid se responde sin llamar a la base', async () => {
   const { store, fetch } = supabase(() => ({ json: 'ok' }));
   assert.deepEqual(await store.postComment(newComment({ parentId: 'c1' })), { ok: false, error: 'invalid-parent' });
-  assert.equal(await store.toggleVote({ commentId: "1' or 1=1", voterHash: HASH_A, ipHash: HASH_B, value: 1 }), 'not-found');
+  assert.deepEqual(await store.setVote({ commentId: "1' or 1=1", voterHash: HASH_A, ipHash: HASH_B, value: 1 }), { ok: false, error: 'not-found' });
   assert.equal(await store.markAuthorDeleted('nadie', HASH_A), false);
   assert.equal(fetch.calls.length, 0);
 });
 
 test('vota y borra por sus funciones, y valida lo que devuelven', async () => {
-  const { store, fetch } = supabase((url) => ({ json: url.endsWith('toggle_vote') ? 'own-comment' : true }));
-  assert.equal(await store.toggleVote({ commentId: UUID, voterHash: HASH_A, ipHash: HASH_B, value: -1 }), 'own-comment');
+  const vote = { commentId: UUID, voterHash: HASH_A, ipHash: HASH_B, value: -1 };
+  const { store, fetch } = supabase((url) => ({ json: url.endsWith('set_vote') ? { ok: true, score: -1 } : true }));
+  assert.deepEqual(await store.setVote(vote), { ok: true, score: -1 });
   assert.equal(await store.markAuthorDeleted(UUID, HASH_A), true);
-  assert.deepEqual(fetch.calls.map((call) => call.url.split('/').pop()), ['toggle_vote', 'mark_author_deleted']);
-  assert.equal(fetch.calls[0].body.p_value, -1);
+  assert.deepEqual(fetch.calls.map((call) => call.url.split('/').pop()), ['set_vote', 'mark_author_deleted']);
+
+  const own = supabase(() => ({ json: { ok: false, error: 'own-comment' } }));
+  assert.deepEqual(await own.store.setVote(vote), { ok: false, error: 'own-comment' });
+  for (const json of [{ ok: false, error: 'raro' }, { ok: true }, 'ok']) {
+    await assert.rejects(() => supabase(() => ({ json })).store.setVote(vote), CommentsUnavailableError);
+  }
+});
+
+test('lee los votos y el alias de un solo lector, filtrados por su hash', async () => {
+  const row = { id: UUID, post_slug: 'habitos', parent_id: null, alias: 'Ana', body: 'Hola', status: 'visible', author_deleted: false, author_token_hash: HASH_B, created_at: '2026-11-08T12:00:00Z' };
+  const { store, fetch } = supabase((url) => {
+    if (url.includes('/comment_scores?')) return { json: [{ comment_id: UUID, score: 2 }] };
+    if (url.includes('/comment_votes?')) return { json: [{ comment_id: UUID, value: 1 }] };
+    if (url.includes('select=alias')) return { json: [{ alias: 'Ana' }] };
+    return { json: [row] };
+  });
+  const listed = await store.listByPost('habitos', HASH_A);
+  assert.deepEqual([listed.scores[UUID], listed.ownVotes[UUID]], [2, 1]);
+  assert.ok(fetch.calls.some((call) => call.url.includes('/comment_votes?') && call.url.includes(`voter_hash=eq.${HASH_A}`)));
+
+  assert.equal(await store.aliasOf(HASH_A), 'Ana');
+  assert.match(fetch.calls.at(-1).url, new RegExp(`author_token_hash=eq.${HASH_A}.*status=eq.visible`));
+
+  const before = fetch.calls.length;
+  await store.listByPost('habitos');
+  assert.equal(fetch.calls.slice(before).some((call) => call.url.includes('/comment_votes?')), false);
 });
 
 test('lista con filtros de PostgREST y suma puntuaciones por tandas', async () => {
@@ -216,10 +242,10 @@ test('guarda la IP solo como hash con sal y agrupa IPv6 por /64', async () => {
   const [saved] = d.store.comments;
   assert.match(saved.ipHash, /^[0-9a-f]{64}$/);
   assert.equal(JSON.stringify(saved).includes('2001'), false);
-  // Otra dirección de la misma /64 cuenta como la misma conexión para el autovoto.
+  // Otra dirección de la misma /64 cuenta como la misma conexión para los límites.
   const reader = await requestReaderToken(d, { challenge: 'humano' }, '1.1.1.1');
-  const vote = await castVote(d, { commentId: saved.id, value: 1, token: reader.token }, '2001:db8:1:2:ffff::9');
-  assert.equal(vote.error, 'own-comment');
+  await castVote(d, { commentId: saved.id, value: 1, token: reader.token }, '2001:db8:1:2:ffff::9');
+  assert.equal(d.store.voteEvents[0].ipHash, saved.ipHash);
 });
 
 test('el campo trampa responde éxito sin guardar', async () => {
@@ -250,6 +276,20 @@ test('un token de lector exige el desafío y sirve para votar y nada más', asyn
   assert.equal((await castVote(d, { commentId: posted.id, value: 1, token: reader.token }, '5.5.5.5')).ok, true);
   assert.equal((await removeComment(d, { commentId: posted.id, token: reader.token })).error, 'forbidden');
   assert.equal((await removeComment(d, { commentId: posted.id, token: posted.token })).ok, true);
+});
+
+test('el hilo devuelve a cada lector su voto y su alias, y a nadie los de otro', async () => {
+  const d = deps();
+  const posted = await submit(d, { alias: 'Ana' });
+  const reader = await requestReaderToken(d, { challenge: 'humano' }, '1.2.3.4');
+  await castVote(d, { commentId: posted.id, value: 1, token: reader.token }, '1.2.3.4');
+
+  const asReader = await listComments(d, { postSlug: 'habitos', token: reader.token });
+  assert.deepEqual([asReader.comments[0].score, asReader.comments[0].myVote, asReader.alias], [1, 1, null]);
+  const asAuthor = await listComments(d, { postSlug: 'habitos', token: posted.token });
+  assert.deepEqual([asAuthor.comments[0].score, asAuthor.comments[0].myVote, asAuthor.alias], [1, 0, 'Ana']);
+  const anonymous = await listComments(d, { postSlug: 'habitos' });
+  assert.deepEqual([anonymous.comments[0].score, anonymous.comments[0].myVote, anonymous.alias], [1, 0, null]);
 });
 
 test('el límite de votos por IP llega hasta el lector como rate-limited', async () => {

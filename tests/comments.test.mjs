@@ -239,35 +239,67 @@ test('limita a 5 comentarios por IP cada 10 minutos (RF-35)', async () => {
 
 // --- Votos (RF-29, RF-30, RF-38) ---
 
-test('votar exige un token firmado y un valor de +1 o -1', async () => {
+test('votar exige un token firmado y un valor de +1, -1 o 0 (sin voto)', async () => {
   const store = new InMemoryCommentStore();
   const author = await postComment(store, draft(), ctx());
   const [random] = (await reader()).split('.');
   for (const token of [undefined, 'x', `${random}.${'C'.repeat(43)}`]) {
     assert.equal((await vote(store, { commentId: author.id, value: 1, token })).error, 'no-token');
   }
-  for (const value of [1000, '1', 0, true, null]) {
+  for (const value of [1000, '1', 0.5, true, null]) {
     assert.equal((await vote(store, { commentId: author.id, value, token: await reader() })).error, 'invalid-vote');
   }
   assert.equal(store.votes.length, 0);
 });
 
-test('un voto por lector; repetirlo lo retira y cambiarlo lo reemplaza', async () => {
+test('un voto por lector: se pide el voto final, así repetir la petición no lo cambia', async () => {
   const store = new InMemoryCommentStore();
   const author = await postComment(store, draft(), ctx());
   const token = await reader();
-  await vote(store, { commentId: author.id, value: 1, token });
-  await vote(store, { commentId: author.id, value: -1, token });
-  assert.deepEqual(store.votes.map((v) => v.value), [-1]);
-  await vote(store, { commentId: author.id, value: -1, token });
+  assert.deepEqual(await vote(store, { commentId: author.id, value: 1, token }), { ok: true, score: 1 });
+  assert.deepEqual(await vote(store, { commentId: author.id, value: 1, token }), { ok: true, score: 1 });
+  assert.deepEqual(await vote(store, { commentId: author.id, value: -1, token }), { ok: true, score: -1 });
+  assert.deepEqual(await vote(store, { commentId: author.id, value: 0, token }), { ok: true, score: 0 });
   assert.equal(store.votes.length, 0);
 });
 
-test('no se puede votar el propio comentario, ni con otro token desde la misma conexión', async () => {
+test('dos teléfonos en la misma red pueden votarse; nadie vota lo suyo', async () => {
   const store = new InMemoryCommentStore();
   const author = await postComment(store, draft(), ctx());
   assert.equal((await vote(store, { commentId: author.id, value: 1, token: author.token })).error, 'own-comment');
-  assert.equal((await vote(store, { commentId: author.id, value: 1, token: await reader(), ipHash: IP_A })).error, 'own-comment');
+  assert.deepEqual(await vote(store, { commentId: author.id, value: 1, token: await reader(), ipHash: IP_A }), { ok: true, score: 1 });
+});
+
+// --- Alias fijo por lector (RF-62) ---
+
+test('el alias del primer comentario queda fijo para ese lector', async () => {
+  const store = new InMemoryCommentStore();
+  const first = await postComment(store, draft({ alias: 'Ana' }), ctx());
+  await postComment(store, draft({ alias: 'Otra', token: first.token }), ctx());
+  await postComment(store, draft({ alias: '', token: first.token }), ctx());
+  await postComment(store, draft({ alias: 'Otra' }), ctx());
+  assert.deepEqual(store.comments.map((c) => c.alias), ['Ana', 'Ana', 'Ana', 'Otra']);
+});
+
+test('quien firmó sin nombre conserva su alias automático', async () => {
+  const store = new InMemoryCommentStore();
+  const first = await postComment(store, draft(), ctx());
+  await postComment(store, draft({ alias: 'Ana', token: first.token }), ctx());
+  assert.match(store.comments[0].alias, /^Lector-/);
+  assert.equal(store.comments[1].alias, store.comments[0].alias);
+});
+
+test('un alias en revisión no se fija; aprobado por Luis, deja de revisarse', async () => {
+  const store = new InMemoryCommentStore();
+  const first = await postComment(store, draft({ alias: 'idiota' }), ctx());
+  assert.equal(first.status, 'quarantined');
+  const clean = await postComment(store, draft({ alias: 'Ana', token: first.token }), ctx());
+  assert.equal(clean.status, 'visible');
+  assert.equal(store.comments[1].alias, 'Ana');
+
+  const other = await postComment(store, draft({ alias: 'idiota' }), ctx({ ipHash: IP_B }));
+  store.setStatus(other.id, 'visible');
+  assert.equal((await postComment(store, draft({ alias: 'idiota', token: other.token }), ctx({ ipHash: IP_B }))).status, 'visible');
 });
 
 // --- Borrado por el autor (RF-37) ---
@@ -428,14 +460,17 @@ test('una rama bajo un comentario retirado queda cerrada', () => {
   assert.equal(byId.d.locked, false);
 });
 
-test('el almacén entrega puntuaciones, nunca los votos de cada lector', async () => {
+test('el almacén entrega puntuaciones y solo los votos de quien pregunta', async () => {
   const store = new InMemoryCommentStore();
   const author = await postComment(store, draft(), ctx());
-  await vote(store, { commentId: author.id, value: 1, token: await reader() });
+  const me = await reader();
+  await vote(store, { commentId: author.id, value: 1, token: me });
   await vote(store, { commentId: author.id, value: 1, token: await reader(), ipHash: IP_C });
-  const listed = await store.listByPost('habitos');
-  assert.deepEqual({ ...listed.scores }, { [author.id]: 2 });
-  assert.equal('votes' in listed, false);
+  const anonymous = await store.listByPost('habitos');
+  assert.deepEqual({ ...anonymous.scores }, { [author.id]: 2 });
+  assert.deepEqual({ ...anonymous.ownVotes }, {});
+  const mine = await store.listByPost('habitos', await hashToken(me));
+  assert.deepEqual({ ...mine.ownVotes }, { [author.id]: 1 });
 });
 
 test('la interfaz sabe dónde no se puede responder', () => {

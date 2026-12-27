@@ -8,6 +8,3 @@ export const getPosts = async (): Promise<Post[]> =>
   sortByNewest(publishedPosts(await getCollection('blog'), import.meta.env.DEV));
 
 export const postUrl = (post: Post): string => `/blog/${post.id}/`;
-
-// Nombre estable para que el título viaje entre la lista y el artículo.
-export const titleTransition = (post: Post): string => `post-${post.id.replace(/[^a-z0-9-]/gi, '-')}`;

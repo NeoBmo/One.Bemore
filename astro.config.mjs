@@ -3,14 +3,27 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import cloudflare from '@astrojs/cloudflare';
 
+// El código se pega en la hoja como un recorte. La cinta necesita un envoltorio propio: dentro
+// del <pre> se movería con el scroll horizontal.
+const clipping = {
+  root(tree) {
+    tree.children = [{ type: 'element', tagName: 'div', properties: { class: 'clipping' }, children: tree.children }];
+  },
+};
+
 // URL pública del Worker en Cloudflare. Con un dominio propio, SITE_URL la sobrescribe.
 export default defineConfig({
   site: process.env.SITE_URL || 'https://one-bemore.neobmo.workers.dev',
   integrations: [mdx(), sitemap()],
   redirects: { '/about': '/sobre-mi/' },
   // El tema por variables deja los colores del código en manos de prose.css.
-  markdown: { shikiConfig: { theme: 'css-variables' } },
+  markdown: { shikiConfig: { theme: 'css-variables', transformers: [clipping] } },
   compressHTML: true,
+  // Los artículos a la vista se descargan antes de tocarlos (unos 10 KB cada uno). Con ahorro
+  // de datos o una red 2G, Astro espera al toque para no gastar.
+  prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
+  // El CSS viaja dentro del HTML: la primera página se pinta en una sola ida y vuelta.
+  build: { inlineStylesheets: 'always' },
   // Una sola fuente variable para todo el sitio: el peso marca la jerarquía.
   // El archivo es local (Google Fonts, latín, ejes BNCE 0-50 y wght 300-800) porque el
   // proveedor de Fontsource descarga todos los ejes, que pesan un 65 % más.

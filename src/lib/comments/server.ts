@@ -29,10 +29,13 @@ export interface SubmitInput {
 
 export const listComments = async (deps: CommentsDeps, input: { postSlug: string; token?: string }) => {
   if (!deps.knownPosts.has(input.postSlug)) return { ok: false as const, error: 'invalid-post' as const };
-  const { comments, scores } = await deps.store.listByPost(input.postSlug);
   // «Mío» solo con un token firmado: uno inventado no puede marcar comentarios ajenos.
   const viewer = (await verifyToken(input.token, deps.tokenSecret)) ? await hashToken(input.token as string) : undefined;
-  return { ok: true as const, comments: buildThread(comments, scores, viewer) };
+  const [{ comments, scores, ownVotes }, alias] = await Promise.all([
+    deps.store.listByPost(input.postSlug, viewer),
+    viewer ? deps.store.aliasOf(viewer) : null,
+  ]);
+  return { ok: true as const, comments: buildThread(comments, scores, viewer, ownVotes), alias };
 };
 
 export const submitComment = async (deps: CommentsDeps, input: SubmitInput, clientAddress: string) => {

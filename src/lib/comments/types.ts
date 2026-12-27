@@ -57,13 +57,19 @@ export type InsertError = 'rate-limited' | 'invalid-parent' | 'too-deep' | 'inva
 
 export type InsertResult = { ok: true; id: string } | { ok: false; error: InsertError };
 
-export type VoteOutcome = 'ok' | 'rate-limited' | 'not-found' | 'own-comment' | 'invalid-vote';
+// 0 es «sin voto». El lector pide el estado final, no alternar: repetir la petición no lo cambia.
+export type VoteValue = 1 | -1 | 0;
+
+export type VoteError = 'rate-limited' | 'not-found' | 'own-comment' | 'invalid-vote';
+
+// La puntuación vuelve en la misma respuesta: pintarla no cuesta otro viaje.
+export type VoteResult = { ok: true; score: number } | { ok: false; error: VoteError };
 
 export interface VoteRequest {
   commentId: string;
   voterHash: string;
   ipHash: string;
-  value: 1 | -1;
+  value: VoteValue;
 }
 
 // Los datos no responden: la base de datos cayó, tardó demasiado o devolvió algo
@@ -87,6 +93,8 @@ export interface PublicComment {
   // Falso en ramas cerradas y en el tope de profundidad, donde el servidor rechazaría la respuesta.
   canReply: boolean;
   score: number;
+  // Lo que votó quien pregunta; 0 si no votó o no se identificó.
+  myVote: VoteValue;
   createdAt: string;
   mine: boolean;
   depth: number;
@@ -94,17 +102,24 @@ export interface PublicComment {
   replies: PublicComment[];
 }
 
+export interface ThreadData {
+  comments: StoredComment[];
+  scores: Record<string, number>;
+  ownVotes: Record<string, VoteValue>;
+}
+
 // Cada escritura es una sola operación atómica. Leer y luego escribir desde JavaScript
 // pierde contra peticiones simultáneas, así que las reglas que deben resistirlas
 // (límites, rama abierta, autovoto) las aplica el almacén, como las funciones de Postgres.
 export interface CommentStore {
-  // Devuelve la suma de votos por comentario, no los votos: el servidor nunca ve
-  // quién votó qué al pintar el hilo.
-  listByPost(postSlug: string): Promise<{ comments: StoredComment[]; scores: Record<string, number> }>;
+  // Devuelve la suma de votos por comentario y, si se identifica un lector, solo los suyos.
+  listByPost(postSlug: string, viewerHash?: string): Promise<ThreadData>;
+  // Con qué nombre firma este lector: el de su último comentario visible, o null si es nuevo.
+  aliasOf(authorTokenHash: string): Promise<string | null>;
   // Límite por IP, padre del mismo artículo, rama abierta y profundidad, en un paso.
   postComment(comment: NewComment): Promise<InsertResult>;
-  // Límite de votos por IP, rama abierta, sin autovoto; repetir el mismo valor lo retira.
-  toggleVote(vote: VoteRequest): Promise<VoteOutcome>;
+  // Límite de votos por IP, rama abierta y sin autovoto. Deja el voto en el valor pedido.
+  setVote(vote: VoteRequest): Promise<VoteResult>;
   // Solo marca si el hash del autor coincide.
   markAuthorDeleted(id: string, authorTokenHash: string): Promise<boolean>;
 }

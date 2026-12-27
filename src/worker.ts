@@ -1,4 +1,5 @@
 import { handle } from '@astrojs/cloudflare/handler';
+import { withPageCache } from './lib/page-cache';
 import { applySecurityHeaders, httpsRedirect } from './lib/security';
 
 // Entrypoint del Worker. Toda petición pasa por aquí antes de servir páginas,
@@ -15,8 +16,10 @@ const withSecurityHeaders = (response: Response) => applySecurityHeaders(respons
 // ASSETS y, si responde 404, se delega en el handler. En producción no se usa.
 const devAsset = async (request: Request, env: WorkerEnv): Promise<Response | null> => {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
-  // Los segmentos que empiezan por punto (`.dev.vars`, `.git`…) no se prueban en Vite.
-  if (new URL(request.url).pathname.split('/').some((segment) => segment.startsWith('.'))) return null;
+  // Los segmentos que empiezan por punto (`.dev.vars`, `.git`…) no se prueban en Vite, salvo
+  // las dependencias que él mismo prepara: sin ellas los comentarios no cargan en desarrollo.
+  const path = new URL(request.url).pathname.replace(/^\/node_modules\/\.vite\/deps\//, '/');
+  if (path.split('/').some((segment) => segment.startsWith('.'))) return null;
   const asset = await env.ASSETS.fetch(request.url);
   return asset.status === 404 ? null : asset;
 };
@@ -56,7 +59,7 @@ export default {
 
     const response = import.meta.env.DEV
       ? ((await devAsset(request, env)) ?? (await handle(request, env, ctx)))
-      : await handle(request, env, ctx);
+      : withPageCache(request, await handle(request, env, ctx));
     return withSecurityHeaders(response);
   },
 };

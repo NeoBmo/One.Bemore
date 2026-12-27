@@ -1,11 +1,10 @@
 <div class="paper-field" aria-hidden="true">
-  <div class="paper-field__dots" data-paper-dots></div>
-  <div class="paper-field__grain"></div>
+  <div class="paper-field__sheet" data-paper></div>
 </div>
 
 <style>
-  /* Hoja de puntos con grano. Solo se mueve la capa de puntos, y con transform:
-     el grano queda quieto y el navegador no lo repinta al hacer scroll. */
+  /* Una sola hoja: puntos y grano se dibujan juntos y se mueven juntos, con transform.
+     El navegador la pinta una vez y no la repinta al hacer scroll. */
   .paper-field {
     position: fixed;
     inset: 0;
@@ -16,33 +15,35 @@
     background: var(--color-paper);
   }
 
-  .paper-field__dots {
+  .paper-field__sheet {
     position: absolute;
     inset: 0 0 auto;
-    height: calc(100% + var(--dot-period));
+    height: calc(100% + var(--paper-tile));
     background: radial-gradient(circle, var(--color-dot) var(--dot-size), transparent calc(var(--dot-size) + 0.6px))
       0 0 / var(--dot-period) var(--dot-period);
     will-change: transform;
   }
 
-  .paper-field__grain {
+  .paper-field__sheet::after {
+    content: '';
     position: absolute;
     inset: 0;
-    background: var(--grain) 0 0 / 240px;
+    background: var(--grain) 0 0 / var(--paper-tile);
     opacity: var(--grain-opacity);
   }
 </style>
 
 <script>
-  import { dotOffset } from '../lib/paper-field';
+  import { paperOffset } from '../lib/paper-field';
 
-  const dots = document.querySelector<HTMLElement>('[data-paper-dots]');
+  const sheet = document.querySelector<HTMLElement>('[data-paper]');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0;
 
   const paint = () => {
     frame = 0;
-    if (dots) dots.style.transform = `translate3d(0, ${dotOffset(window.scrollY, reducedMotion.matches)}px, 0)`;
+    const offset = reducedMotion.matches ? 0 : paperOffset(window.scrollY, window.devicePixelRatio);
+    if (sheet) sheet.style.transform = `translate3d(0, ${offset}px, 0)`;
   };
 
   paint();

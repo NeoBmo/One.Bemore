@@ -71,14 +71,45 @@
     transition: transform var(--duration-hover) steps(3);
   }
 
-  .talk[open] .talk__body {
-    animation: talk-open 280ms var(--ease-out);
+  /* La conversación se despliega y también se recoge: el contenido espera a que termine. */
+  .talk::details-content {
+    opacity: 0;
+    translate: 0 -8px;
+    transition:
+      opacity 240ms var(--ease-out),
+      translate 240ms var(--ease-out),
+      content-visibility 240ms allow-discrete;
   }
 
-  @keyframes talk-open {
-    from {
+  .talk[open]::details-content {
+    opacity: 1;
+    translate: none;
+  }
+
+  /* Lo recién escrito aparece; lo borrado se va. */
+  .comment.is-new > .comment__body {
+    animation: settle 480ms var(--ease-out);
+  }
+
+  .comment.is-leaving {
+    animation: comment-out 220ms ease-in forwards;
+  }
+
+  @keyframes comment-out {
+    to {
       opacity: 0;
-      transform: translateY(-6px);
+      translate: 1.5rem 0;
+    }
+  }
+
+  /* El voto rebota en la dirección de su flecha. */
+  .comment__vote[aria-pressed='true'] .icon {
+    animation: vote 320ms var(--ease-out);
+  }
+
+  @keyframes vote {
+    40% {
+      transform: scale(1.35) rotate(-8deg);
     }
   }
 }
@@ -111,15 +142,6 @@
   cursor: pointer;
 }
 
-/* «Reintentar» y «Sí, borrar»: muted en reposo y accent solo al tocar o
-   enfocar. */
-.comments__retry:hover,
-.comments__retry:focus-visible,
-.comment__confirm-yes:hover,
-.comment__confirm-yes:focus-visible {
-  color: var(--color-accent-text);
-}
-
 /* Lista */
 .thread__list {
   list-style: none;
@@ -127,13 +149,10 @@
   margin: 1.25rem 0 0;
 }
 
-.thread__list:focus {
+/* Reciben el foco por código. Con ratón o dedo no hace falta marcarlo; con teclado, sí. */
+.thread__list:focus:not(:focus-visible),
+.comment:focus:not(:focus-visible) {
   outline: none;
-}
-
-.thread__list:focus-visible {
-  outline: 2px dashed var(--color-accent-text);
-  outline-offset: 4px;
 }
 
 /* Comentario */
@@ -141,15 +160,6 @@
   position: relative;
   margin-top: 1.25rem;
   min-width: 0;
-}
-
-.comment:focus {
-  outline: none;
-}
-
-.comment:focus-visible {
-  outline: 2px dashed var(--color-accent-text);
-  outline-offset: 4px;
 }
 
 .comment__body {
@@ -255,18 +265,16 @@
 @media (hover: hover) and (pointer: fine) {
   .comment__vote:hover,
   .comment__action:hover,
+  .comment__confirm-yes:hover,
+  .comments__retry:hover,
   .comments__submit:hover {
+    --sketch-color: var(--color-accent-text);
     color: var(--color-accent-text);
   }
 }
 
-.comment__vote:focus-visible,
-.comment__action:focus-visible,
-.comments__retry:focus-visible,
-.comments__submit:focus-visible,
-.comments__input:focus-visible {
-  outline: 2px dashed var(--color-accent-text);
-  outline-offset: 3px;
+:is(.comment__vote, .comment__action, .comment__confirm-yes, .comments__retry, .comments__submit):is(:active, :focus-visible) {
+  color: var(--color-accent-text);
 }
 
 .comment__vote[aria-pressed='true'] {
@@ -309,7 +317,6 @@
 /* Formularios */
 .comments__form,
 .comment__reply,
-.comment__vote-panel,
 .comment__confirm {
   margin-top: 1rem;
   min-width: 0;
@@ -375,14 +382,6 @@
   overflow: hidden;
 }
 
-.comments__turnstile,
-.comment__turnstile {
-  margin-top: 1rem;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-}
-
 .comments__form-status {
   min-height: 1.5em;
   margin-top: 0.75rem;
@@ -411,18 +410,11 @@
   cursor: pointer;
 }
 
-.comments__submit:hover,
-.comments__submit:focus-visible {
-  --sketch-color: var(--color-accent-text);
-}
-
-/* Panel de voto y confirmación de borrado */
-.comment__vote-panel,
+/* Confirmación de borrado */
 .comment__confirm {
   padding-top: 0.75rem;
 }
 
-.comment__vote-label,
 .comment__confirm-text {
   margin-bottom: 0.5rem;
   color: var(--color-muted);
@@ -444,7 +436,54 @@
   cursor: default;
 }
 
-.comment__confirm-yes:focus-visible {
-  outline: 2px dashed var(--color-accent-text);
-  outline-offset: 3px;
+/* Aviso de un comentario: por qué no se pudo votar o borrar, junto a lo que se tocó. */
+.comment__own-score,
+.comment__note {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.comment__note:empty {
+  display: none;
+}
+
+/* Verificación: una nota que baja del borde de arriba y solo si hace falta un gesto. Cerrada
+   conserva su sitio (inert, sin display: none) porque el verificador necesita medirlo. */
+.verify.sketch {
+  position: fixed;
+  z-index: 5;
+  inset: 1rem 0 auto;
+  width: min(22rem, 100vw - 2rem);
+  margin-inline: auto;
+  padding: 1.25rem;
+  background: var(--color-paper-raised);
+  text-align: center;
+}
+
+/* Recibe el foco por código: ya tiene su propio marco. */
+.verify:focus {
+  --sketch-color: var(--color-accent-text);
+  outline: none;
+}
+
+.verify[inert] {
+  opacity: 0;
+  transform: translateY(-110%) rotate(-2deg);
+}
+
+.verify__title {
+  font-size: var(--text-lg);
+}
+
+.verify__slot {
+  min-height: 1px;
+  margin-block: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .verify {
+    transition:
+      transform 360ms var(--ease-out),
+      opacity 200ms ease;
+  }
 }

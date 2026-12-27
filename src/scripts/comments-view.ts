@@ -1,6 +1,5 @@
-import type { PublicComment } from '../lib/comments/types.ts';
+import type { PublicComment, VoteValue } from '../lib/comments/types.ts';
 import { COPY, formatCommentDate } from '../lib/comments/ui/messages.ts';
-import type { VoteHint, VoteValue } from '../lib/comments/ui/votes.ts';
 
 // Construye el DOM del hilo solo con createElement, textContent y atributos.
 // El texto del servidor (alias, cuerpo) nunca se interpreta como HTML y nunca
@@ -22,23 +21,18 @@ const button = (className: string, text: string) => {
 export interface FormView {
   kind: 'comment' | 'reply';
   form: HTMLFormElement;
-  status: HTMLParagraphElement;
+  status: HTMLElement;
   body: HTMLTextAreaElement;
+  // El campo del nombre solo se ve mientras el lector no haya firmado; después, su firma.
   alias: HTMLInputElement;
-  counter: HTMLParagraphElement;
-  turnstile: HTMLDivElement;
+  aliasField: HTMLElement;
+  signature: HTMLElement;
+  counter: HTMLElement;
   submit: HTMLButtonElement;
-  cancel: HTMLButtonElement | null;
 }
 
 export interface ReplyFormView extends FormView {
   kind: 'reply';
-  cancel: HTMLButtonElement;
-}
-
-export interface VotePanelView {
-  panel: HTMLDivElement;
-  turnstile: HTMLDivElement;
   cancel: HTMLButtonElement;
 }
 
@@ -49,18 +43,17 @@ export interface DeleteConfirmView {
 }
 
 export interface CommentNodeView {
+  id: string;
   item: HTMLLIElement;
-  body: HTMLDivElement;
-  actions: HTMLDivElement;
+  // Aviso propio del comentario: por qué no se pudo votar o borrar.
+  note: HTMLParagraphElement;
   score: HTMLSpanElement | null;
   up: HTMLButtonElement | null;
   down: HTMLButtonElement | null;
   replyToggle: HTMLButtonElement | null;
   replyForm: ReplyFormView | null;
-  votePanel: VotePanelView | null;
   deleteButton: HTMLButtonElement | null;
   deleteConfirm: DeleteConfirmView | null;
-  replies: HTMLOListElement;
 }
 
 export interface ThreadView {
@@ -73,8 +66,15 @@ export const submitTextFor = (kind: FormView['kind'], busy: boolean): string =>
   busy ? COPY.sending : kind === 'reply' ? COPY.reply : COPY.submit;
 
 export interface ThreadOptions {
-  voteOf: (commentId: string) => VoteHint;
+  // Con qué nombre firma quien mira, o null si aún no eligió.
+  alias: string | null;
 }
+
+export const paintSignature = (parts: FormView, alias: string | null) => {
+  parts.aliasField.hidden = alias !== null;
+  parts.signature.hidden = alias === null;
+  parts.signature.replaceChildren(COPY.signedAs, el('strong', undefined, alias ?? ''));
+};
 
 const field = (labelText: string, control: HTMLElement, id: string) => {
   const wrapper = el('p', 'comments__field');
@@ -84,7 +84,7 @@ const field = (labelText: string, control: HTMLElement, id: string) => {
   return wrapper;
 };
 
-const voteButton = (comment: PublicComment, value: VoteValue, hint: VoteHint) => {
+const voteButton = (comment: PublicComment, value: 1 | -1) => {
   const node = button('comment__vote press', '');
   const arrow = el('span', `icon comment__arrow comment__arrow--${value === 1 ? 'up' : 'down'}`);
   arrow.setAttribute('aria-hidden', 'true');
@@ -92,11 +92,11 @@ const voteButton = (comment: PublicComment, value: VoteValue, hint: VoteHint) =>
   node.dataset.vote = String(value);
   node.dataset.action = 'vote';
   node.setAttribute('aria-label', COPY.voteLabel(comment.alias, value));
-  node.setAttribute('aria-pressed', String(hint === value));
+  node.setAttribute('aria-pressed', String(comment.myVote === value));
   return node;
 };
 
-const createReplyForm = (_comment: PublicComment, sequence: number): ReplyFormView => {
+const createReplyForm = (sequence: number, signedAs: string | null): ReplyFormView => {
   const form = el('form', 'comment__reply');
   form.id = `comment-reply-${sequence}`;
   form.noValidate = true;
@@ -122,10 +122,13 @@ const createReplyForm = (_comment: PublicComment, sequence: number): ReplyFormVi
   alias.name = 'alias';
   alias.type = 'text';
   alias.setAttribute('autocomplete', 'nickname');
-  alias.setAttribute('aria-describedby', statusId);
+  alias.setAttribute('aria-describedby', `${statusId} ${aliasId}-help`);
 
-  const turnstile = el('div', 'comment__turnstile');
-  turnstile.tabIndex = -1;
+  const aliasHelp = el('p', 'comments__help', COPY.aliasHelp);
+  aliasHelp.id = `${aliasId}-help`;
+  const aliasField = el('div', 'comments__alias');
+  aliasField.append(field(COPY.alias, alias, aliasId), aliasHelp);
+  const signature = el('p', 'comments__help comments__signature');
 
   const status = el('p', 'comments__form-status', '');
   status.id = statusId;
@@ -145,25 +148,15 @@ const createReplyForm = (_comment: PublicComment, sequence: number): ReplyFormVi
   form.append(
     field(COPY.replyBody, body, bodyId),
     counter,
-    field(COPY.alias, alias, aliasId),
-    turnstile,
+    aliasField,
+    signature,
     status,
     buttons,
   );
 
-  return { kind: 'reply', form, status, body, alias, counter, turnstile, submit, cancel };
-};
-
-const createVotePanel = (): VotePanelView => {
-  const panel = el('div', 'comment__vote-panel');
-  panel.hidden = true;
-  const label = el('p', 'comment__vote-label', COPY.verifyToVote);
-  const turnstile = el('div', 'comment__turnstile');
-  turnstile.tabIndex = -1;
-  const cancel = button('comment__action ink-button press', COPY.cancel);
-  cancel.dataset.action = 'vote-cancel';
-  panel.append(label, turnstile, cancel);
-  return { panel, turnstile, cancel };
+  const parts: ReplyFormView = { kind: 'reply', form, status, body, alias, aliasField, signature, counter, submit, cancel };
+  paintSignature(parts, signedAs);
+  return parts;
 };
 
 const createDeleteConfirm = (sequence: number) => {
@@ -218,18 +211,20 @@ export const renderThread = (
     let up: HTMLButtonElement | null = null;
     let down: HTMLButtonElement | null = null;
     if (!comment.removed && !comment.locked && !comment.mine) {
-      const hint = options.voteOf(comment.id);
-      down = voteButton(comment, -1, hint);
+      down = voteButton(comment, -1);
       score = el('span', 'comment__score', String(comment.score));
       score.setAttribute('aria-label', COPY.scoreLabel(comment.score));
-      up = voteButton(comment, 1, hint);
+      up = voteButton(comment, 1);
       actions.append(up, score, down);
+    } else if (comment.mine && comment.score !== 0) {
+      // Lo propio no se vota, pero su autor sí ve cómo va.
+      actions.append(el('span', 'comment__own-score', COPY.scoreLabel(comment.score)));
     }
 
     let replyToggle: HTMLButtonElement | null = null;
     let replyForm: ReplyFormView | null = null;
     if (comment.canReply) {
-      replyForm = createReplyForm(comment, sequence);
+      replyForm = createReplyForm(sequence, options.alias);
       replyToggle = button('comment__action comment__reply-toggle ink-button press', COPY.reply);
       replyToggle.setAttribute('aria-label', COPY.replyLabel(comment.alias));
       replyToggle.setAttribute('aria-expanded', 'false');
@@ -249,10 +244,10 @@ export const renderThread = (
       deleteButton.dataset.action = 'delete';
       actions.append(deleteButton);
     }
-    item.append(actions);
+    const note = el('p', 'comment__note');
+    note.setAttribute('role', 'status');
+    item.append(actions, note);
 
-    const votePanel = !comment.removed && !comment.locked && !comment.mine ? createVotePanel() : null;
-    if (votePanel) item.append(votePanel.panel);
     if (replyForm) item.append(replyForm.form);
     if (deleteConfirm) item.append(deleteConfirm.panel);
 
@@ -262,18 +257,16 @@ export const renderThread = (
     item.append(replies);
 
     const node: CommentNodeView = {
+      id: comment.id,
       item,
-      body,
-      actions,
+      note,
       score,
       up,
       down,
       replyToggle,
       replyForm,
-      votePanel,
       deleteButton,
       deleteConfirm,
-      replies,
     };
     if (!nodes.has(comment.id)) nodes.set(comment.id, node);
     return node;
@@ -284,13 +277,13 @@ export const renderThread = (
   return { nodes };
 };
 
-export const updateVoteState = (node: CommentNodeView, score: number, hint: VoteHint) => {
+export const updateVoteState = (node: CommentNodeView, score: number, myVote: VoteValue) => {
   if (node.score) {
     node.score.textContent = String(score);
     node.score.setAttribute('aria-label', COPY.scoreLabel(score));
   }
-  node.up?.setAttribute('aria-pressed', String(hint === 1));
-  node.down?.setAttribute('aria-pressed', String(hint === -1));
+  node.up?.setAttribute('aria-pressed', String(myVote === 1));
+  node.down?.setAttribute('aria-pressed', String(myVote === -1));
 };
 
 const controlsOf = (node: CommentNodeView) => [
@@ -300,7 +293,6 @@ const controlsOf = (node: CommentNodeView) => [
   node.deleteButton,
   node.replyForm?.submit,
   node.replyForm?.cancel,
-  node.votePanel?.cancel,
   node.deleteConfirm?.confirm,
   node.deleteConfirm?.cancel,
 ];

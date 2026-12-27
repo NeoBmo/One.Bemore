@@ -101,7 +101,7 @@
 
 .prose pre {
   overflow-x: auto;
-  padding: 1.25em;
+  padding: 1.75em 1.25em 1.25em;
   font-size: var(--text-sm);
   line-height: 1.6;
 }
