@@ -1,4 +1,4 @@
-import { LIMITS, type PublicComment } from '../lib/comments/types.ts';
+import type { PublicComment } from '../lib/comments/types.ts';
 import { COPY, formatCommentDate } from '../lib/comments/ui/messages.ts';
 import type { VoteHint, VoteValue } from '../lib/comments/ui/votes.ts';
 
@@ -73,8 +73,6 @@ export const submitTextFor = (kind: FormView['kind'], busy: boolean): string =>
   busy ? COPY.sending : kind === 'reply' ? COPY.reply : COPY.submit;
 
 export interface ThreadOptions {
-  // Primer comentario raíz en el orden renderizado: lleva el rombo si no hay nota.
-  openerId: string | null;
   voteOf: (commentId: string) => VoteHint;
 }
 
@@ -115,7 +113,8 @@ const createReplyForm = (_comment: PublicComment, sequence: number): ReplyFormVi
   body.autocomplete = 'off';
   body.setAttribute('aria-describedby', `${statusId} ${form.id}-counter`);
 
-  const counter = el('p', 'comments__counter', COPY.counter(0, LIMITS.bodyMax));
+  const counter = el('p', 'comments__counter');
+  counter.hidden = true;
   counter.id = `${form.id}-counter`;
 
   const alias = el('input', 'comments__input');
@@ -196,7 +195,6 @@ export const renderThread = (
     item.dataset.commentId = comment.id;
     item.dataset.indent = String(comment.indent);
     item.tabIndex = -1;
-    if (comment.id === options.openerId) item.classList.add('comment--opener');
 
     const body = el('div', 'comment__body');
     if (comment.removed) {
@@ -225,7 +223,7 @@ export const renderThread = (
       score = el('span', 'comment__score', String(comment.score));
       score.setAttribute('aria-label', COPY.scoreLabel(comment.score));
       up = voteButton(comment, 1, hint);
-      actions.append(down, score, up);
+      actions.append(up, score, down);
     }
 
     let replyToggle: HTMLButtonElement | null = null;

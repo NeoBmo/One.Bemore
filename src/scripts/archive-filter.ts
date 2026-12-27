@@ -28,7 +28,7 @@ export const initArchiveFilter = () => {
   const apply = () => {
     const activeType = parseTypeFilter(select.value);
     const matches = posts.filter(
-      (post) => (!activeType || post.dataset.type === activeType) && matchesSearch(post.dataset.title ?? '', input.value),
+      (post) => (!activeType || post.dataset.type === activeType) && matchesSearch(post.dataset.search ?? '', input.value),
     );
     const limit = pages * PAGE_SIZE;
     for (const post of posts) post.hidden = true;

@@ -64,10 +64,9 @@
   mask: var(--stroke-top) center / 100% 8px no-repeat;
 }
 
-/* Guías del hilo de comentarios: verticales para anidar y una horizontal antes del formulario. */
-.thread[data-open]::before,
+/* Guías del hilo de comentarios: verticales para anidar y una horizontal encima de la pregunta. */
 .comment:is([data-indent='0'], [data-indent='1'], [data-indent='2']) > .comment__replies:not(:empty)::before,
-.comments__form::before {
+.talk::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 -4px;
@@ -76,7 +75,7 @@
   mask: var(--stroke-left) center / 100% 100% no-repeat;
 }
 
-.comments__form::before {
+.talk::before {
   inset: -4px 0 auto;
   width: auto;
   height: 8px;
@@ -124,6 +123,16 @@
   .ink-link:hover::after {
     transform: scaleX(1);
   }
+}
+
+/* Suelto en la página, sin un menú que lo explique, el enlace se ve como tal desde el principio. */
+.ink-link--loose {
+  --icon: var(--icon-right);
+  color: var(--color-accent-text);
+}
+
+.ink-link--loose::after {
+  transform: none;
 }
 
 /* Papel pegado con cinta: solo para imágenes, nunca para texto ni controles. */

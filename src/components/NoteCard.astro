@@ -1,7 +1,7 @@
 ---
 import { POST_TYPES } from '../consts';
 import { postUrl, titleTransition, type Post } from '../lib/blog';
-import { formatDate } from '../lib/posts';
+import { formatShortDate } from '../lib/posts';
 
 interface Props {
   post: Post;
@@ -17,7 +17,7 @@ const { title, pubDate, type } = post.data;
   <h2 class="note__title" style={`view-transition-name: ${titleTransition(post)}`}>
     <a href={postUrl(post)}>{title}</a>
   </h2>
-  <time class="note__date" datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+  <time class="note__date" datetime={pubDate.toISOString()}>{formatShortDate(pubDate)}</time>
 </article>
 
 <style>

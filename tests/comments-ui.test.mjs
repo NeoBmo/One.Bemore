@@ -10,6 +10,9 @@ import {
   messageFor,
 } from '../src/lib/comments/ui/messages.ts';
 import { submitTextFor } from '../src/scripts/comments-view.ts';
+import { openOnDemand } from '../src/scripts/comments-toggle.ts';
+import { countComments } from '../src/lib/comments/ui/count.ts';
+import { POST_TYPES, POST_TYPE_KEYS } from '../src/consts.ts';
 import {
   TOKEN_KEY,
   VOTES_KEY,
@@ -29,8 +32,8 @@ test('cada código de error tiene su texto exacto en español', () => {
   const expected = {
     'body-too-short': 'El comentario necesita al menos 2 caracteres.',
     'body-too-long': 'El comentario no puede pasar de 2000 caracteres.',
-    'alias-too-long': 'El alias no puede pasar de 40 caracteres.',
-    'alias-reserved': 'Ese alias está reservado.',
+    'alias-too-long': 'El nombre no puede pasar de 40 caracteres.',
+    'alias-reserved': 'Ese nombre está reservado.',
     'invalid-input': 'Revisa el comentario antes de enviarlo.',
     BAD_REQUEST: 'Revisa el comentario antes de enviarlo.',
     'invalid-post': 'Los comentarios no están disponibles.',
@@ -305,12 +308,11 @@ test('la sangría se aplica solo a hijos de padres data-indent 0-2', async () =>
   assert.doesNotMatch(block, /data-indent='3'/, 'el selector de sangría no puede usar data-indent=\'3\' como padre');
 });
 
-test('el alias no lleva maxlength: la validación de alias la hace el servidor', async () => {
+test('ningún campo lleva maxlength: los topes los valida el servidor y se avisa con el contador', async () => {
   for (const file of ['src/components/Comments.astro', 'src/scripts/comments-view.ts']) {
-    const source = await readFile(file, 'utf8');
-    assert.doesNotMatch(source, /maxlength|maxLength/, `${file} no debe llevar maxlength en el alias`);
-    assert.match(source, /LIMITS\.bodyMax/, `${file} debe seguir usando LIMITS para el contador del cuerpo`);
+    assert.doesNotMatch(await readFile(file, 'utf8'), /maxlength/i, `${file} no debe limitar los campos`);
   }
+  assert.match(await readFile('src/scripts/comments.ts', 'utf8'), /COPY\.counter\(length, LIMITS\.bodyMax\)/);
 });
 
 test('el finally de submitReply limpia el busy del formulario sin condición', async () => {
@@ -339,4 +341,94 @@ test('el texto del submit del formulario depende del estado de busy y el tipo', 
   assert.equal(submitTextFor('comment', true), COPY.sending);
   assert.equal(submitTextFor('reply', false), COPY.reply);
   assert.equal(submitTextFor('reply', true), COPY.sending);
+});
+
+test('cada tipo de artículo invita a comentar con su propia pregunta', () => {
+  const prompts = POST_TYPE_KEYS.map((key) => POST_TYPES[key].prompt);
+  assert.equal(new Set(prompts).size, POST_TYPE_KEYS.length);
+  for (const key of POST_TYPE_KEYS) {
+    assert.match(POST_TYPES[key].prompt, /^¿.+\?$/);
+    assert.ok(POST_TYPES[key].hint.length > 0);
+  }
+});
+
+test('la sección va plegada y sin JavaScript se puede abrir', async () => {
+  const source = await readFile('src/components/Comments.astro', 'utf8');
+  assert.match(source, /<details class="talk" data-talk>/);
+  // Un import estático descargaría el hilo con cada artículo.
+  assert.doesNotMatch(source, /from '\.\.\/scripts\/comments'/);
+  assert.match(source, /await import\('\.\.\/scripts\/comments'\)/);
+  assert.match(source, /<summary[\s\S]*\{prompt\}[\s\S]*<\/summary>/);
+  assert.match(source, /<noscript>[\s\S]*<\/noscript>\s*<\/div>\s*<\/details>/);
+});
+
+// Doble mínimo de un <details>: abrirlo por código también lanza «toggle».
+const fakeDetails = (open = false) => {
+  const listeners = [];
+  return {
+    get open() {
+      return open;
+    },
+    set open(value) {
+      if (value === open) return;
+      open = value;
+      for (const listener of listeners) listener();
+    },
+    addEventListener: (type, listener) => type === 'toggle' && listeners.push(listener),
+  };
+};
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+test('los comentarios no se cargan hasta abrir la sección, y solo una vez', async () => {
+  const details = fakeDetails();
+  let loads = 0;
+  openOnDemand(details, { hash: '', load: async () => void (loads += 1), onError: () => assert.fail() });
+  await flush();
+  assert.equal(loads, 0);
+  details.open = true;
+  details.open = false;
+  details.open = true;
+  await flush();
+  assert.equal(loads, 1);
+});
+
+test('un enlace a #comentarios abre la sección', async () => {
+  const details = fakeDetails();
+  let loads = 0;
+  openOnDemand(details, { hash: '#comentarios', load: async () => void (loads += 1), onError: () => assert.fail() });
+  await flush();
+  assert.equal(details.open, true);
+  assert.equal(loads, 1);
+});
+
+test('una sección que ya estaba abierta carga sin esperar otro clic', async () => {
+  let loads = 0;
+  openOnDemand(fakeDetails(true), { hash: '', load: async () => void (loads += 1), onError: () => assert.fail() });
+  await flush();
+  assert.equal(loads, 1);
+});
+
+test('si la carga falla, avisa y al volver a abrir lo intenta de nuevo', async () => {
+  const details = fakeDetails();
+  let loads = 0;
+  let errors = 0;
+  const load = async () => {
+    loads += 1;
+    if (loads === 1) throw new Error('red');
+  };
+  openOnDemand(details, { hash: '', load, onError: () => (errors += 1) });
+  details.open = true;
+  await flush();
+  assert.equal(errors, 1);
+  details.open = false;
+  details.open = true;
+  await flush();
+  assert.equal(loads, 2);
+  assert.equal(errors, 1);
+});
+
+test('el recuento incluye respuestas y deja fuera los retirados', () => {
+  const comment = (removed, replies = []) => ({ removed, replies });
+  assert.equal(countComments([]), 0);
+  assert.equal(countComments([comment(false, [comment(true, [comment(false)])]), comment(false)]), 3);
 });

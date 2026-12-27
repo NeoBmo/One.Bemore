@@ -28,13 +28,13 @@ const latest = (await getPosts()).slice(0, 3);
   <!-- El archivo lee «q» de la URL y abre el buscador con el resultado. -->
   <form class="find" action="/blog/" role="search">
     <div class="find__bar sketch">
-      <label class="visually-hidden" for="find">Buscar artículos por nombre</label>
+      <label class="visually-hidden" for="find">Buscar artículos por título o descripción</label>
       <input id="find" type="search" name="q" placeholder="¿Qué buscas?" autocomplete="off" spellcheck="false" />
       <button class="find__button press" type="submit" aria-label="Buscar">
         <span class="icon find__icon" aria-hidden="true"></span>
       </button>
     </div>
-    <a class="ink-link" href="/blog/">Ver todo el archivo</a>
+    <a class="ink-link ink-link--loose" href="/blog/">Ver todo el archivo <span class="icon" aria-hidden="true"></span></a>
   </form>
 </Page>
 

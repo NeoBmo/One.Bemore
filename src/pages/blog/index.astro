@@ -27,8 +27,8 @@ const posts = await getPosts();
         <span class="icon search__icon" aria-hidden="true"></span>
       </button>
       <div class="search__fields" id="search-fields" data-fields hidden>
-        <label class="visually-hidden" for="search">Buscar por nombre</label>
-        <input id="search" type="search" name="q" placeholder="Buscar por nombre" autocomplete="off" spellcheck="false" />
+        <label class="visually-hidden" for="search">Buscar por título o descripción</label>
+        <input id="search" type="search" name="q" placeholder="¿Qué buscas?" autocomplete="off" spellcheck="false" />
         <label class="visually-hidden" for="type">Tipo de artículo</label>
         <select id="type" name="tipo">
           <option value="">Todo</option>
@@ -45,7 +45,7 @@ const posts = await getPosts();
     ) : (
       <ul class="archive" data-list>
         {posts.map((post) => (
-          <li data-post data-title={post.data.title} data-type={post.data.type}>
+          <li data-post data-search={`${post.data.title} ${post.data.description}`} data-type={post.data.type}>
             <PostRow post={post} />
           </li>
         ))}
