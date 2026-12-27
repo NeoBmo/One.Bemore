@@ -43,7 +43,7 @@ comentarios, `@astrojs/cloudflare` 14 y `wrangler`. Supabase se usa por su API R
 | `src/lib/posts.ts` | Orden, filtro de borradores, series, años, fechas |
 | `src/lib/remark-modified-time.mjs` | Fecha de git (RF-07, RF-08) |
 | `src/styles/{tokens,base,prose}.css` | Sistema visual |
-| `src/components/DotField.astro` | Fondo, parallax y luz (RF-18 a RF-20) |
+| `src/components/DotField.astro` | Retirado en T15.5; ahora `PaperField.astro` (RF-18, RF-51, RF-52) |
 | `src/components/{BaseHead,SiteHeader,SiteFooter,Logo,PostRow}.astro` | Piezas compartidas |
 | `src/layouts/{Page,Post}.astro` | Plantillas |
 | `src/pages/**` | Rutas |
@@ -90,17 +90,17 @@ Postgres, no en JavaScript, y el adaptador de Supabase debe usarlas.
 |---|---|
 | Límite de 5 comentarios por IP en 10 min | RPC `post_comment`: `pg_advisory_xact_lock(1, hashtext(ip_hash))`, cuenta, valida la rama e inserta en una transacción |
 | Un voto por lector y comentario | `PRIMARY KEY (comment_id, voter_hash)` |
-| Repetir el voto lo retira | RPC `toggle_vote`: `DELETE ... WHERE value = v RETURNING`; si no borró, `INSERT ... ON CONFLICT DO UPDATE` |
+| El voto queda en el valor pedido | RPC `set_vote` (1, -1 o 0): `INSERT ... ON CONFLICT DO UPDATE`, o `DELETE` si es 0; devuelve la puntuación |
 | Votos solo de +1 o -1 | `CHECK (value IN (-1, 1))` |
-| Sin autovoto | `toggle_vote` compara `voter_hash` con `author_token_hash` e `ip_hash` del autor |
-| Límite de votos por IP | `toggle_vote`: 60 intentos por IP en 10 min, contados en `comment_vote_events` antes de leer el comentario |
+| Sin autovoto | `set_vote` compara `voter_hash` con `author_token_hash`. No mira la IP: `toggle_vote` lo hacía y rechazaba a toda la red del autor |
+| Límite de votos por IP | `set_vote`: 60 intentos por IP en 10 min, contados en `comment_vote_events` antes de leer el comentario |
 | Estados válidos | `CHECK (status IN ('visible','quarantined','hidden','deleted'))` |
 | Padre del mismo artículo | Clave foránea compuesta `(parent_id, post_slug)` → `(id, post_slug)` con `on delete restrict`: se modera por estado, nunca borrando filas |
 | Longitud del texto | `CHECK (char_length(body) BETWEEN 2 AND 2000)`, en puntos de código como el dominio |
 | Puntuación | Vista con la suma de votos por comentario: `listByPost` devuelve `scores`, nunca los `voter_hash` |
 | Acceso | RLS activo y sin políticas públicas; solo la clave secreta del servidor escribe |
 | Borrado por el autor | Columna `author_deleted boolean`; `UPDATE ... SET author_deleted = true WHERE id = $1 AND author_token_hash = $2` |
-| Rama abierta al votar | `toggle_vote` comprueba con un CTE recursivo que ningún ancestro esté oculto, en cuarentena o borrado |
+| Rama abierta al votar | `set_vote` comprueba con un CTE recursivo que ningún ancestro esté oculto, en cuarentena o borrado |
 
 **Tokens firmados.** El token es `aleatorio.firma`, con la firma HMAC-SHA256 de un secreto que
 solo conoce el servidor (`COMMENT_TOKEN_SECRET`, al menos 32 caracteres). Quien quiera votar
@@ -116,7 +116,7 @@ violaciones de restricciones se traducen a códigos (`invalid-parent`, `invalid-
 fila; nada nuevo en `public` queda abierto a `anon`.
 
 **Obligaciones de T13 (adaptador de Supabase).**
-- `CommentStore` necesita operaciones atómicas que llamen a `post_comment`, `toggle_vote` y
+- `CommentStore` necesita operaciones atómicas que llamen a `post_comment`, `set_vote` y
   `mark_author_deleted`. Nunca escribir directo en las tablas.
 - `VoteError` debe incluir `rate-limited`, y el resultado de publicar, `invalid-input`.
 - El adaptador nunca reenvía al navegador `error.message` ni `error.details` de la base.
@@ -156,7 +156,7 @@ disponibles» en vez de abiertos a bots. Verificado con el Worker compilado.
 
 **Verificado contra la base real (2026-11-18), como `service_role` y sin dejar filas.** Permisos de
 lectura en `comments` y `comment_scores`, ejecución de las tres funciones, y formas de respuesta:
-`post_comment` → `{ok, id|error}`, `toggle_vote` → texto, `mark_author_deleted` → booleano, vista →
+`post_comment` → `{ok, id|error}`, `set_vote` → puntuación o error, `mark_author_deleted` → booleano, vista →
 `{comment_id, score}`. **Sin verificar:** la llamada REST con la clave `sb_secret_…` en `apikey`,
 porque esa clave solo la tiene Luis. Se comprueba al desplegar (T16) o poniéndola en `.dev.vars`.
 
@@ -310,7 +310,7 @@ widgets.
 
 | Decisión | Porqué |
 |---|---|
-| Votos sin tocar el servidor | `list` no devuelve el voto del lector y cambiarlo obligaría a tocar dominio, Supabase y tests validados. La dirección vive en `localStorage` (`onebemore:votes:v1`) como **pista de interfaz**, no como verdad del servidor: solo alimenta `aria-pressed`. La puntuación y el orden autoritativos salen siempre de `list`. La puntuación se pinta en el acto con `scoreAfterToggle` (estado optimista) y se sustituye por la de `list` al volver; si esa recarga falla, se queda el valor optimista. No se deduce el voto comparando la puntuación antes y después: con votos concurrentes un delta «válido» puede ser de otros lectores. Si se borra el almacenamiento o se vota desde otra pestaña, la pista puede quedar desfasada; no afecta a la puntuación. Mientras un `vote` está en curso se ignora otro clic en ese comentario (`aria-busy` y `finally`). |
+| Votos sin tocar el servidor (sustituida en T17b: `list` devuelve el voto propio y nada se guarda en el navegador) | `list` no devolvía el voto del lector y cambiarlo obligaría a tocar dominio, Supabase y tests validados. La dirección vive en `localStorage` (`onebemore:votes:v1`) como **pista de interfaz**, no como verdad del servidor: solo alimenta `aria-pressed`. La puntuación y el orden autoritativos salen siempre de `list`. La puntuación se pinta en el acto con `scoreAfterToggle` (estado optimista) y se sustituye por la de `list` al volver; si esa recarga falla, se queda el valor optimista. No se deduce el voto comparando la puntuación antes y después: con votos concurrentes un delta «válido» puede ser de otros lectores. Si se borra el almacenamiento o se vota desde otra pestaña, la pista puede quedar desfasada; no afecta a la puntuación. Mientras un `vote` está en curso se ignora otro clic en ese comentario (`aria-busy` y `finally`). |
 | Sin nota, el primero abre el hilo | RF-24: sin `note` no hay línea hasta que hay comentarios; el **primer comentario raíz en el orden renderizado** (después de ordenar por votos, no el primero cronológico) lleva el rombo que antes llevaba la nota. `.thread` recibe `data-open` si hay nota o al menos un comentario. Antes de eso, vacío y formulario van sin línea; al publicar el primero se abre la línea y el formulario queda colgando de ella. |
 | Nota en Astro; comentarios en cliente | La nota es artículo y debe verse sin JS (RF-10, RF-32); los comentarios dependen de Actions. |
 | Turnstile explícito y perezoso | El script no se carga hasta que la persona toca un formulario o un voto. `api.js?render=explicit`, tema `dark`, `language: 'es'`, `response-field: false`. Tamaño `flexible` si el contenedor mide ≥ 300 px y `compact` (150 px) si no. Un solo formulario o panel abierto a la vez. El ciclo de vida exacto está en «Turnstile: interfaz del cliente». |
@@ -460,7 +460,7 @@ como hermanos del `<ol>`. Los `id` de formularios son internos y secuenciales; e
   comentario llevan `aria-busy="true"` y se ignoran clics; un segundo clic no duplica la
   acción.
 - Todo control es `<button type="button">` salvo el envío de formulario; áreas táctiles de al
-  menos 2 rem; foco visible global (`:focus-visible` discontinuo rosado); sin imágenes ni
+  menos 2 rem; foco visible global (`:focus-visible`, trazo continuo rosado de 2 px); sin imágenes ni
   emojis; estado activo del voto solo con `aria-pressed` + color de acento (lo que se toca).
 - Estilos con tokens existentes, sin `border-radius` en ningún control, sin colores nuevos.
   Rosado solo en hover/focus/estado activo de lo interactivo y en el borde del campo con
@@ -480,8 +480,8 @@ como hermanos del `<ol>`. Los `id` de formularios son internos y secuenciales; e
 - Token del lector en `localStorage` bajo `onebemore:token:v1`; se valida con el patrón de
   `token.ts` (≤ 200) al leer y antes de escribir; uno corrupto se borra. Se lee fresco antes
   de cada acción y se envía solo en el cuerpo, nunca en URL, DOM, consola ni mensajes. Si el
-  almacenamiento falla (modo privado, bloqueo), se usa memoria durante la sesión. Votos en
-  `onebemore:votes:v1`; se validan valores `1`/`-1` y se ignoran entradas corruptas. Los mapas
+  almacenamiento falla (modo privado, bloqueo), se usa memoria durante la sesión. Los votos
+  propios llegan con el hilo (T17b); la clave antigua `onebemore:votes:v1` se borra. Los mapas
   por id usan objeto sin prototipo para que un id `__proto__` no toque el prototipo.
 - No se piden ni muestran hashes ni IPs (el contrato público ya no los trae). No se muestra
   `error.message` de `ActionError`. La sitekey es pública; la secreta y los demás secretos
@@ -745,7 +745,7 @@ la verdad del código, sin textos de relleno:
   hash SHA-256 con sal secreta (`IP_HASH_SALT`, nunca en claro; IPv6 normalizada a /64);
   token de lector en `localStorage` (`onebemore:token:v1`) y solo su hash SHA-256 en
   Supabase; votos (`±1`) con hash de lector e IP, y registros de voto por IP en
-  `onebemore:votes:v1` y en la tabla de eventos, que se purgan al siguiente voto. No hay
+  la tabla de eventos, que se purgan al siguiente voto. No hay
   cuentas, correo ni cookies propias.
 - **Finalidades:** publicar, moderar (incluida cuarentena automática), ordenar por
   votos, permitir que el autor borre lo suyo y prevenir abuso (límite de 5 comentarios
@@ -1005,7 +1005,7 @@ Luis aprueba F2 con estos cambios, que mandan sobre el resto de la sección:
 - **Logo:** el nombre acompaña al dibujo solo en la portada; en el resto, solo la cara.
 - **Iconos a mano:** lupa, flechas y aspa son máscaras SVG propias (`--icon-*`). Los votos
   usan flechas arriba y abajo en lugar de «+» y «−».
-- **Portada «cuaderno»:** los 3 últimos artículos como notas pegadas con cinta, siempre a la
+- **Portada «cuaderno»:** los 3 últimos artículos como notas dibujadas, siempre a la
   vista, y un buscador (`GET /blog/?q=`) que abre el archivo filtrado. Las notas llevan una
   inclinación de hasta 1.2°: excepción a «sin rotación ni cinta en texto».
 

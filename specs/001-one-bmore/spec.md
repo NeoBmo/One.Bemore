@@ -20,7 +20,7 @@ cuentas de usuario y funciones de IA dentro del blog.
 | Fuente | Shantell Sans en todo el sitio, con titulares finos y altos de letra irregular; monoespaciada del sistema solo en bloques de código |
 | Principio | Menos es más: no explicar de más al lector |
 | Logo | La cara del dibujo de su hija; el nombre la acompaña solo en la portada. El dibujo completo, en `/sobre-mi/` |
-| Fondo | Hoja de puntos con grano de papel; los puntos se mueven más lento que el texto |
+| Fondo | Una sola hoja de puntos y grano que se mueve más lento que el texto |
 | Estilos | CSS propio con tokens, sin Tailwind; marcos, líneas e iconos dibujados a mano |
 
 > Tabla actualizada al cerrar T15.5 (2026-12-26). Las decisiones D1 a D7 y sus ajustes están en `plan.md`, «Rediseño visual papel (T15.5)».
@@ -42,7 +42,7 @@ cuentas de usuario y funciones de IA dentro del blog.
 
 ### Navegación
 
-- RF-11: EL SISTEMA mostrará en el inicio el título, una línea que diga qué es el blog, los 3 artículos más recientes como notas pegadas con cinta y un buscador que lleva al archivo con el resultado (ajuste de Luis del 2026-12-26).
+- RF-11: EL SISTEMA mostrará en el inicio el título, una línea que diga qué es el blog, los 3 artículos más recientes como notas dibujadas y un buscador que lleva al archivo con el resultado (ajuste de Luis del 2026-12-26).
 - RF-12: EL SISTEMA ofrecerá `/blog/` como lista de 10 artículos que crece con «Ver más».
 - RF-13: CUANDO la persona escriba en el buscador, EL SISTEMA filtrará por título y descripción, sin distinguir tildes ni mayúsculas y sin recargar.
 - RF-14: CUANDO la persona elija un tipo, EL SISTEMA filtrará por ese tipo y lo reflejará en `?tipo=`.
@@ -52,7 +52,7 @@ cuentas de usuario y funciones de IA dentro del blog.
 
 ### Apariencia y movimiento
 
-- RF-18: MIENTRAS se haga scroll, EL SISTEMA moverá los puntos a 0.12 de la velocidad del contenido.
+- RF-18: MIENTRAS se haga scroll, EL SISTEMA moverá la hoja entera (puntos y grano juntos) a 0.35 de la velocidad del contenido.
 - RF-19: retirado por RF-51 (T15.5): ya no hay luz ni rastro.
 - RF-19b: retirado por RF-51 (T15.5): ya no hay onda de luz.
 - RF-20: MIENTRAS `prefers-reduced-motion: reduce` esté activo, EL SISTEMA dejará el fondo quieto y sin transiciones de movimiento.
@@ -76,7 +76,10 @@ cuentas de usuario y funciones de IA dentro del blog.
 - RF-35: SI una misma IP envía más de 5 comentarios en 10 minutos, ENTONCES EL SISTEMA rechazará los siguientes hasta que pase la ventana.
 - RF-36: SI el campo trampa llega relleno, ENTONCES EL SISTEMA responderá como si aceptara el comentario, sin guardarlo.
 - RF-37: CUANDO quien comentó lo borre con su token, EL SISTEMA lo marcará como borrado por su autor sin tocar el estado de moderación; nunca volverá a publicarse, aunque Luis lo apruebe, y nadie más podrá borrarlo.
-- RF-38: EL SISTEMA no permitirá votar el propio comentario; repetir el mismo voto lo retira.
+- RF-38: EL SISTEMA no permitirá votar el propio comentario. «Propio» lo decide el token del lector, no la IP: en una misma red leen varias personas. El navegador pide el voto final (1, -1 o 0) y repetir la petición no lo cambia.
+- RF-62: CUANDO un lector comente por primera vez, EL SISTEMA fijará su alias; sus siguientes comentarios lo conservarán y el formulario no volverá a pedirlo. Un alias en cuarentena no se fija.
+- RF-63: CUANDO un lector identificado abra el hilo, EL SISTEMA le mostrará sus propios votos, leídos del servidor.
+- RF-64: CUANDO haya que verificar que no es un bot, EL SISTEMA lo hará sin ocupar la página; SI hace falta un gesto, ENTONCES mostrará una nota superpuesta que se puede cancelar sin perder lo escrito.
 - RF-39: EL SISTEMA guardará la IP solo como hash con sal secreta, nunca en claro.
 
 **Moderación automática a cuarentena:** más de un enlace, una palabra de la lista de `banned-words.ts`,
@@ -102,9 +105,9 @@ Requisitos actualizados con las decisiones de Luis del 2026-12-26 (D1–D7 en `p
 - RF-49: EL SISTEMA usará Shantell Sans (fuente variable, subconjunto latín, autoalojada) como única familia del sitio en titulares, subtítulos, etiquetas, cifras, párrafos, listas, comentarios, formularios y controles, con tamaños legibles, pesos variables (300–800), interlineado generoso y márgenes anchos como compensación de legibilidad; los bloques de código usarán la monoespaciada del sistema y el único respaldo si la webfont falla será `sans-serif` del sistema. No se usará iA Writer Quattro.
 - RF-50: SI Shantell Sans no supera en F1 la prueba de legibilidad sobre una muestra real de artículo largo (escritorio y 375 px) o el presupuesto de peso, ENTONCES EL SISTEMA detendrá la fase y no introducirá otra fuente en silencio: se vuelve a decidir con Luis (ajustes tipográficos o alternativa) y se deja constancia de la decisión.
 - RF-51: EL SISTEMA sustituirá el fondo de puntos con luces actual por dos capas vivas: un fondo de papel (color hueso o tinta cálida, patrón de puntos tenue tipo bullet-journal —rejilla de puntos, sin líneas ni cuadrícula— y grano de papel prioritario para dar textura y evitar el fondo liso digital) y el contenido encima; sin luces, rastro ni onda de cursor. El grano se resuelve con `feTurbulence` u otra estrategia medida en F0 y no repinta al hacer scroll.
-- RF-52: MIENTRAS se haga scroll y `prefers-reduced-motion: no-preference` esté activo, EL SISTEMA desplazará la capa de puntos a 0.12 de la velocidad del contenido o menos mediante `transform`; con `prefers-reduced-motion: reduce` las capas quedarán quietas.
-- RF-53: CUANDO una página muestre imágenes de contenido, EL SISTEMA las presentará con cinta adhesiva semitransparente de bordes irregulares, en diagonal y con ángulo variado pero coherente, y con micro-rotaciones decorativas de hasta ±1.5°; también podrá inclinar titulares (hasta 0.7°) y las notas de la portada (hasta 1.2°), por ajuste de Luis; nunca rotará texto corrido ni controles, ni provocará scroll horizontal a 375 px.
-- RF-54: EL SISTEMA aplicará bordes asimétricos y redondeos minúsculos de hasta 2 px solo a piezas decorativas y tarjetas, y dibujará con trazo irregular los bordes de tarjetas, controles y separadores y el subrayado de los enlaces, manteniendo regular el foco visible (ajuste de Luis del 2026-12-26).
+- RF-52: MIENTRAS se haga scroll y `prefers-reduced-motion: no-preference` esté activo, EL SISTEMA desplazará la hoja entera, puntos y grano juntos, a 0.35 de la velocidad del contenido mediante `transform`; con `prefers-reduced-motion: reduce` quedará quieta (ajuste de Luis en T17b: antes solo se movían los puntos, a 0.12).
+- RF-53: CUANDO una página muestre imágenes de contenido o bloques de código, EL SISTEMA los presentará con cinta adhesiva semitransparente de bordes irregulares, en diagonal y con ángulo variado pero coherente, y con micro-rotaciones decorativas de hasta ±1.5°; también podrá inclinar titulares (hasta 0.7°) y las notas de la portada (hasta 1.2°), por ajuste de Luis; nunca rotará texto corrido ni controles, ni provocará scroll horizontal a 375 px.
+- RF-54: EL SISTEMA aplicará bordes asimétricos y redondeos minúsculos de hasta 2 px solo a piezas decorativas y tarjetas, y dibujará con trazo irregular los bordes de tarjetas, controles y separadores y el subrayado de los enlaces, y mostrará el foco con un trazo continuo de 2 px de esquinas a mano, sin el contorno del navegador (ajustes de Luis del 2026-12-26).
 - RF-55: CUANDO una sección o anotación entre en el viewport, EL SISTEMA la revelará una sola vez con `IntersectionObserver`, de forma escalonada y usando `transform` y `opacity`; sin JavaScript el contenido será visible en su estado final y con `prefers-reduced-motion: reduce` aparecerá sin movimiento.
 - RF-56: EL SISTEMA aplicará anotaciones rough (subrayar, resaltar, cerrar, tachar) solo sobre elementos semánticos existentes (`<mark>`, `<del>`, `<em>`, `strong`), con fondos y pseudo-elementos CSS que no añaden contenido, manteniendo el texto legible y anunciado una sola vez por lector de pantalla; sin JavaScript se verá el estilo nativo o estático y nunca texto oculto.
 - RF-57: CUANDO una anotación rough entre en viewport, EL SISTEMA la dibujará una sola vez con `background-size` limitado a anotaciones decorativas (excepción D5 aprobada, con tope de 8 anotaciones por página) y con `prefers-reduced-motion: reduce` la mostrará completa de inmediato.
