@@ -1,30 +1,37 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { DOT_PERIOD, dotOffset } from '../src/lib/paper-field.ts';
+import { PAPER_TILE, paperOffset } from '../src/lib/paper-field.ts';
 
-test('los puntos avanzan a 0.12 de la velocidad del scroll', () => {
-  assert.equal(dotOffset(100, false), -12);
+test('el papel avanza a 0.35 de la velocidad del texto', () => {
+  assert.equal(paperOffset(100), -35);
 });
 
-test('el desplazamiento nunca supera un periodo de la rejilla', () => {
-  for (const scrollY of [0, 233, 234, 5000, 123456]) {
-    const offset = dotOffset(scrollY, false);
-    assert.ok(offset <= 0 && offset > -DOT_PERIOD, `scrollY ${scrollY}: ${offset}`);
+test('el desplazamiento nunca supera el mosaico, así el salto no se ve', () => {
+  for (const scrollY of [0, 639, 640, 5000, 123456]) {
+    const offset = paperOffset(scrollY);
+    assert.ok(offset <= 0 && offset > -PAPER_TILE, `scrollY ${scrollY}: ${offset}`);
   }
 });
 
-test('un scroll negativo por rebote en móvil no mueve los puntos', () => {
-  assert.equal(dotOffset(-40, false), 0);
+test('se mueve en píxeles reales de la pantalla: fino en un teléfono y nunca borroso', () => {
+  assert.equal(paperOffset(3, 3), -1);
+  assert.ok(Math.abs(paperOffset(1, 3) + 1 / 3) < 1e-9);
+  assert.equal(paperOffset(1, 1), 0);
 });
 
-test('con movimiento reducido los puntos quedan quietos', () => {
-  assert.equal(dotOffset(5000, true), 0);
+test('un scroll negativo por rebote en móvil no mueve el papel', () => {
+  assert.equal(paperOffset(-40), 0);
 });
 
-test('el periodo coincide con el token de CSS', async () => {
+test('puntos y grano son una sola hoja: caben enteros en el mismo mosaico y se mueven juntos', async () => {
   const tokens = await readFile('src/styles/tokens.css', 'utf8');
-  assert.ok(tokens.includes(`--dot-period: ${DOT_PERIOD}px;`));
+  const period = Number(tokens.match(/--dot-period: (\d+)px;/)[1]);
+  assert.ok(tokens.includes(`--paper-tile: ${PAPER_TILE}px;`));
+  assert.ok(tokens.includes(`width='${PAPER_TILE}' height='${PAPER_TILE}'`), 'el grano no mide un mosaico');
+  assert.equal(PAPER_TILE % period, 0, 'los puntos se cortarían al repetir el mosaico');
+  const paper = await readFile('src/components/PaperField.astro', 'utf8');
+  assert.equal(paper.match(/style\.transform/g).length, 1);
 });
 
 test('el papel es decorativo, sin luces y sin filtros vivos', async () => {

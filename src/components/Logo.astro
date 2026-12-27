@@ -1,5 +1,5 @@
 ---
-import Face from '../assets/face.svg';
+import face from '../assets/face.svg?url';
 import { SITE } from '../consts';
 
 interface Props {
@@ -12,7 +12,8 @@ const { size = 'large', showName = false } = Astro.props;
 ---
 
 <a class:list={['logo', 'press', `logo--${size}`]} href="/" aria-label={`${SITE.name}, inicio`}>
-  <Face class="logo__face" aria-hidden="true" />
+  {/* Máscara y no SVG incrustado: el trazo se descarga una vez y sirve para todas las páginas. */}
+  <span class="logo__face" style={`--face: url("${face}")`} aria-hidden="true"></span>
   {showName && <span>{SITE.name}</span>}
 </a>
 
@@ -38,7 +39,8 @@ const { size = 'large', showName = false } = Astro.props;
   .logo__face {
     width: 1.9em;
     height: 1.9em;
-    color: var(--color-accent-text);
+    background: var(--color-accent-text);
+    mask: var(--face) center / contain no-repeat;
     transition: transform var(--duration-hover) steps(3);
   }
 
@@ -46,6 +48,14 @@ const { size = 'large', showName = false } = Astro.props;
   @media (hover: hover) and (pointer: fine) {
     .logo:hover .logo__face {
       transform: rotate(-10deg) scale(1.08);
+    }
+  }
+
+  /* Con contraste forzado el sistema cambia los fondos y borraría el dibujo. */
+  @media (forced-colors: active) {
+    .logo__face {
+      forced-color-adjust: none;
+      background: LinkText;
     }
   }
 </style>

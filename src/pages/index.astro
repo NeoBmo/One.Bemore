@@ -27,7 +27,7 @@ const latest = (await getPosts()).slice(0, 3);
 
   <!-- El archivo lee «q» de la URL y abre el buscador con el resultado. -->
   <form class="find" action="/blog/" role="search">
-    <div class="find__bar sketch">
+    <div class="find__bar sketch is-written">
       <label class="visually-hidden" for="find">Buscar artículos por título o descripción</label>
       <input id="find" type="search" name="q" placeholder="¿Qué buscas?" autocomplete="off" spellcheck="false" />
       <button class="find__button press" type="submit" aria-label="Buscar">
@@ -65,7 +65,7 @@ const latest = (await getPosts()).slice(0, 3);
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    /* Ninguna nota queda a la misma altura: se pegaron a mano. */
+    /* Ninguna nota queda a la misma altura: se dibujaron a mano. */
     .notes > :global(:nth-child(2)) {
       margin-top: 1.25rem;
     }
@@ -88,10 +88,6 @@ const latest = (await getPosts()).slice(0, 3);
     display: flex;
     flex: 1 1 16rem;
     min-width: 0; /* sin esto el ancho natural del campo desborda en móvil */
-  }
-
-  .find__bar:focus-within {
-    --sketch-color: var(--color-accent-text);
   }
 
   .find input {

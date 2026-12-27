@@ -30,6 +30,19 @@ html {
   opacity: 1;
 }
 
+/* El navegador pinta de azul lo que autocompleta: se cubre con papel. */
+input:autofill {
+  box-shadow: inset 0 0 0 10rem var(--color-paper);
+  -webkit-text-fill-color: var(--color-ink);
+}
+
+/* Un control se pulsa, no se selecciona, y responde sin esperar un posible doble toque. */
+button,
+summary {
+  touch-action: manipulation;
+  user-select: none;
+}
+
 /* La «x» para borrar la búsqueda: un trazo a mano en lugar del gris del sistema. */
 input[type='search']::-webkit-search-cancel-button {
   appearance: none;
@@ -100,9 +113,12 @@ h3 {
   color: var(--color-on-accent);
 }
 
+/* Foco: un óvalo de bolígrafo, continuo y del mismo grosor para que siempre se reconozca.
+   Es la única regla del sitio; los campos de texto la cambian por su marco (sketch.css). */
 :focus-visible {
-  outline: 2px dashed var(--color-accent-text);
+  outline: 2px solid var(--color-accent-text);
   outline-offset: 4px;
+  border-radius: var(--hand-radius);
 }
 
 .wrap {
@@ -176,12 +192,13 @@ main {
     animation-timing-function: var(--ease-out);
   }
 
+  /* La hoja que se va sale deprisa; la que llega se toma su tiempo para asentarse. */
   ::view-transition-old(sheet) {
-    animation: sheet-out var(--duration-page) var(--ease-out) both;
+    animation: sheet-out calc(var(--duration-page) * 0.6) ease-in both;
   }
 
   ::view-transition-new(sheet) {
-    animation: sheet-in var(--duration-page) var(--ease-out) both;
+    animation: sheet-in var(--duration-page) var(--ease-out) calc(var(--duration-page) * 0.25) both;
   }
 
   html:active-view-transition-type(back)::view-transition-old(sheet) {
@@ -195,28 +212,28 @@ main {
   @keyframes sheet-out {
     to {
       opacity: 0;
-      transform: translateX(-40px);
+      transform: translateX(-3rem) rotate(-0.6deg);
     }
   }
 
   @keyframes sheet-in {
     from {
       opacity: 0;
-      transform: translateX(40px);
+      transform: translateX(5rem) rotate(0.8deg);
     }
   }
 
   @keyframes sheet-out-back {
     to {
       opacity: 0;
-      transform: translateX(40px);
+      transform: translateX(3rem) rotate(0.6deg);
     }
   }
 
   @keyframes sheet-in-back {
     from {
       opacity: 0;
-      transform: translateX(-40px);
+      transform: translateX(-5rem) rotate(-0.8deg);
     }
   }
 }

@@ -15,7 +15,7 @@ const posts = await getPosts();
 
   <!-- Sin JavaScript el buscador queda oculto y se ve la lista completa. -->
   <form class="search" data-filters hidden role="search" aria-label="Buscar artículos">
-    <div class="search__bar sketch" data-bar>
+    <div class="search__bar sketch is-written" data-bar>
       <button
         class="search__toggle press"
         type="button"
@@ -124,6 +124,19 @@ const posts = await getPosts();
       animation: reveal 260ms var(--ease-out);
     }
 
+    /* Al cerrar, los campos se recogen antes de desaparecer. */
+    .search__fields {
+      transition:
+        opacity 160ms ease-in,
+        translate 160ms ease-in,
+        display 160ms allow-discrete;
+    }
+
+    .search__fields[hidden] {
+      opacity: 0;
+      translate: -12px 0;
+    }
+
     @keyframes stretch {
       from {
         transform: scaleX(var(--from, 0.1));
@@ -181,12 +194,6 @@ const posts = await getPosts();
     flex: 1;
     min-width: 0;
     padding-inline: 0.25rem 0.75rem;
-  }
-
-  /* El borde del foco va hacia dentro para no salirse del control. */
-  .search__fields input:focus-visible,
-  .search__fields select:focus-visible {
-    outline-offset: -4px;
   }
 
   .search__fields select {

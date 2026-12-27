@@ -1,12 +1,12 @@
-// Debe coincidir con --dot-period en tokens.css.
-export const DOT_PERIOD = 28;
+// Debe coincidir con --paper-tile en tokens.css: múltiplo de los puntos y tamaño del grano.
+export const PAPER_TILE = 224;
 
-const SCROLL_SPEED = 0.12;
+// El texto va por delante y el papel lo sigue más despacio: se nota, pero no marea.
+const SCROLL_SPEED = 0.35;
 
-// La rejilla se repite cada periodo: al volver a 0 el salto no se percibe.
-// Devuelve píxeles enteros para que los puntos no se vean borrosos al moverse.
-export const dotOffset = (scrollY: number, reducedMotion: boolean): number => {
-  if (reducedMotion) return 0;
-  const travel = Math.round(Math.max(0, scrollY) * SCROLL_SPEED);
-  return 0 - (travel % DOT_PERIOD);
+// La hoja se repite cada mosaico: al volver a 0 el salto no se percibe. Se redondea al
+// píxel físico (`ratio` = devicePixelRatio) para que los puntos no se vean borrosos.
+export const paperOffset = (scrollY: number, ratio = 1): number => {
+  const travel = Math.round(Math.max(0, scrollY) * SCROLL_SPEED * ratio) / ratio;
+  return 0 - (travel % PAPER_TILE);
 };

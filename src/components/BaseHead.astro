@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import { SITE } from '../consts';
+import navigation from '../scripts/navigation.js?url';
 import '../styles/base.css';
 
 interface Props {
@@ -47,8 +48,6 @@ const imageAlt = `${SITE.name}: un cuaderno abierto.`;
 
 <Font cssVariable="--font-reading" preload />
 
-<!--
-  Dirección del viaje entre páginas. Script clásico del propio origen para que la CSP
-  no dependa de scripts inline: registra «pagereveal» antes de la primera revelación.
--->
-<script is:inline src="/scripts/navigation-direction.js"></script>
+{/* Va en un archivo propio por la CSP. Su nombre lleva una huella del contenido, así que se
+    guarda para siempre: solo la primera página espera por él. */}
+<script is:inline src={navigation}></script>

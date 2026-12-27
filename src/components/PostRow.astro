@@ -1,6 +1,6 @@
 ---
 import { POST_TYPES } from '../consts';
-import { postUrl, titleTransition, type Post } from '../lib/blog';
+import { postUrl, type Post } from '../lib/blog';
 import { formatDate, readingMinutes } from '../lib/posts';
 
 interface Props {
@@ -22,7 +22,7 @@ const minutes = readingMinutes(post.body ?? '');
     <span aria-hidden="true">·</span>
     <span>{series ? `${POST_TYPES[type].label}, ${series}` : POST_TYPES[type].label}</span>
   </p>
-  <h2 class="card__title" style={`view-transition-name: ${titleTransition(post)}`}>
+  <h2 class="card__title" data-post-title>
     <a href={postUrl(post)}>{title}</a>
   </h2>
   <p class="card__summary">{description}</p>
@@ -106,6 +106,12 @@ const minutes = readingMinutes(post.body ?? '');
 
   /* Al tocar, la tarjeta se hunde apenas: confirma que respondió. */
   .card:active {
-    transform: scale(0.99);
+    transform: scale(0.98);
+  }
+
+  .card:active .card__arrow,
+  .card.is-going .card__arrow {
+    opacity: 1;
+    transform: translate(0, -50%);
   }
 </style>

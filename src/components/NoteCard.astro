@@ -1,6 +1,6 @@
 ---
 import { POST_TYPES } from '../consts';
-import { postUrl, titleTransition, type Post } from '../lib/blog';
+import { postUrl, type Post } from '../lib/blog';
 import { formatShortDate } from '../lib/posts';
 
 interface Props {
@@ -11,10 +11,10 @@ const { post } = Astro.props;
 const { title, pubDate, type } = post.data;
 ---
 
-<!-- Nota pegada en la portada. Como en las tarjetas, el enlace del título cubre toda la nota. -->
+<!-- Nota dibujada en la portada. Como en las tarjetas, el enlace del título cubre toda la nota. -->
 <article class="note sketch press">
   <p class="note__type">{POST_TYPES[type].label}</p>
-  <h2 class="note__title" style={`view-transition-name: ${titleTransition(post)}`}>
+  <h2 class="note__title" data-post-title>
     <a href={postUrl(post)}>{title}</a>
   </h2>
   <time class="note__date" datetime={pubDate.toISOString()}>{formatShortDate(pubDate)}</time>
@@ -27,7 +27,7 @@ const { title, pubDate, type } = post.data;
     display: flex;
     flex-direction: column;
     min-height: 9rem;
-    padding: 1.75rem 1.1rem 1rem;
+    padding: 1.1rem 1.1rem 1rem;
     rotate: -1.2deg;
     transition: transform var(--duration-hover) steps(3);
   }
@@ -44,30 +44,6 @@ const { title, pubDate, type } = post.data;
     .note {
       min-height: 12rem;
     }
-  }
-
-  /* Cinta */
-  .note::after {
-    content: '';
-    position: absolute;
-    top: -0.8rem;
-    left: 50%;
-    width: 5rem;
-    height: 1.5rem;
-    background: var(--color-tape);
-    clip-path: polygon(0 8%, 3% 0, 97% 4%, 100% 18%, 98% 34%, 100% 52%, 97% 70%, 99% 96%, 60% 100%, 2% 95%, 4% 74%, 0 58%, 3% 38%, 1% 22%);
-    transform: translateX(-50%) rotate(-5deg);
-    pointer-events: none;
-  }
-
-  .note:nth-child(2)::after {
-    left: 38%;
-    transform: translateX(-50%) rotate(6deg);
-  }
-
-  .note:nth-child(3)::after {
-    left: 62%;
-    transform: translateX(-50%) rotate(-2deg);
   }
 
   .note__type,
@@ -99,7 +75,7 @@ const { title, pubDate, type } = post.data;
   @media (hover: hover) and (pointer: fine) {
     .note:hover {
       --sketch-color: var(--color-accent-text);
-      transform: translateY(-4px);
+      transform: translateY(-4px) rotate(0.8deg);
     }
   }
 
@@ -108,6 +84,6 @@ const { title, pubDate, type } = post.data;
   }
 
   .note:active {
-    transform: scale(0.99);
+    transform: scale(0.97);
   }
 </style>

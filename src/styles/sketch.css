@@ -1,6 +1,5 @@
 /* Trazo a mano: lo que antes eran bordes y subrayados rectos. El dibujo es una máscara
-   (tokens --stroke-*) y el color sale del tema. Todo es decorativo y no recibe clics.
-   El foco no se dibuja: conserva su contorno regular para que se reconozca siempre. */
+   (tokens --stroke-*) y el color sale del tema. Todo es decorativo y no recibe clics. */
 
 /* Marco: cuatro trazos que se pasan un poco en las esquinas, como con regla y prisa. */
 .sketch {
@@ -9,6 +8,8 @@
 }
 
 .sketch::before,
+.is-written:has(input:focus, select:focus)::after,
+.comments__field:focus-within::before,
 .comments__field::after {
   content: '';
   position: absolute;
@@ -50,9 +51,31 @@
   grid-area: 2 / 1;
 }
 
-.comments__field:focus-within,
 .comments__field:has([aria-invalid='true']) {
   --sketch-color: var(--color-accent-text);
+}
+
+/* Foco en un campo de texto: su marco se enciende y se repasa con un segundo trazo. */
+.comments__field:focus-within::before {
+  position: relative;
+  inset: auto;
+  grid-area: 2 / 1;
+  margin: -3px;
+}
+
+.comments__field:focus-within::before,
+.is-written:has(input:focus, select:focus)::after {
+  transform: scale(-1);
+}
+
+.comments__field:focus-within,
+.is-written:has(input:focus, select:focus) {
+  --sketch-color: var(--color-accent-text);
+}
+
+.comments__field > .comments__input:focus-visible,
+.is-written :is(input, select):focus-visible {
+  outline: none;
 }
 
 /* Línea suelta: separadores. */
@@ -135,10 +158,16 @@
   transform: none;
 }
 
-/* Papel pegado con cinta: solo para imágenes, nunca para texto ni controles. */
+/* Con cinta va solo lo que se pega en un cuaderno: una imagen o un recorte de código.
+   Un recuadro dibujado (tarjetas, notas, controles) ya es parte de la hoja. */
 .taped,
+.clipping,
 .prose p:has(> img:only-child) {
   position: relative;
+}
+
+.taped,
+.prose p:has(> img:only-child) {
   width: fit-content;
   max-width: 100%;
   margin-inline: auto;
@@ -148,6 +177,7 @@
 }
 
 .taped::before,
+.clipping::before,
 .prose p:has(> img:only-child)::before {
   content: '';
   position: absolute;
@@ -171,6 +201,12 @@
   transform: translateX(-50%) rotate(7deg);
 }
 
+/* El código se lee en línea recta: solo se inclina su cinta. */
+.clipping:nth-child(even)::before {
+  left: 82%;
+  transform: translateX(-50%) rotate(6deg);
+}
+
 /* Con contraste forzado las máscaras pueden perder el color: vuelven los bordes nativos. */
 @media (forced-colors: active) {
   .sketch,
@@ -180,6 +216,11 @@
 
   .ink-button {
     text-decoration: underline;
+  }
+
+  .comments__field > .comments__input:focus-visible,
+  .is-written :is(input, select):focus-visible {
+    outline: 2px solid Highlight;
   }
 }
 
@@ -267,6 +308,31 @@
     }
   }
 
+  /* Y al salir por arriba, la tarjeta se despide. Lo que se lee (texto, código, imágenes) no se
+     desvanece. Sin soporte, simplemente se va con el scroll. */
+  @supports (animation-timeline: view()) {
+    :is(.card, .note) {
+      animation: leave linear forwards;
+      animation-timeline: view();
+      animation-range: exit 25% exit 100%;
+    }
+
+    :is(.card, .note).will-reveal.is-visible {
+      animation:
+        settle 480ms var(--ease-out) var(--reveal-delay, 0ms) backwards,
+        leave linear forwards;
+      animation-timeline: auto, view();
+      animation-range: normal, exit 25% exit 100%;
+    }
+
+    @keyframes leave {
+      to {
+        opacity: 0.2;
+        translate: 0 12px;
+      }
+    }
+  }
+
   /* Excepción acordada (D5): el trazo crece con background-size, solo en anotaciones. */
   .prose .will-draw:not([data-annotate='circle']) {
     background-size: 0% var(--ink-height);
@@ -291,10 +357,33 @@
   }
 }
 
-/* Al pasar el cursor el marco se vuelve a trazar, a saltos, como dos fotogramas a mano. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .sketch:not(.search__bar):hover::before {
-    animation: redraw 420ms step-end;
+/* Un recuadro que se toca está vivo: se enciende, se hunde un poco y su marco se vuelve a
+   trazar, a saltos, como fotogramas hechos a mano. Tras el toque sigue así hasta que llega
+   la página (.is-going, en navigation.js). */
+.sketch.press:active,
+.sketch.is-going {
+  --sketch-color: var(--color-accent-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sketch.press:active::before {
+    animation: redraw 360ms step-end;
+  }
+
+  .sketch.is-going::before,
+  .ink-link.is-going::after {
+    animation: redraw 600ms step-end infinite;
+  }
+
+  .comments__field:focus-within::before,
+  .is-written:has(input:focus, select:focus)::after {
+    animation: redraw 360ms step-end;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sketch.press:hover::before {
+      animation: redraw 420ms step-end;
+    }
   }
 
   @keyframes redraw {

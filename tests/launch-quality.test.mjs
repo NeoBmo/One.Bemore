@@ -91,7 +91,7 @@ test('ningún .astro tiene un script inline con cuerpo: solo el script externo d
   }
 
   assert.equal(inline.length, 1, `scripts is:inline encontrados: ${inline.map((item) => item.file).join(', ')}`);
-  assert.match(inline[0].attrs, /src="\/scripts\/navigation-direction\.js"/);
+  assert.match(inline[0].attrs, /src=\{navigation\}/);
   assert.equal(inline[0].body, '');
 });
 
@@ -119,8 +119,8 @@ test('dist/client/**/*.html no tiene un <script> sin src con cuerpo', async () =
   }
 });
 
-test('public/scripts/navigation-direction.js es un script clásico que registra pagereveal', async () => {
-  const script = await read('public/scripts/navigation-direction.js');
+test('navigation.js es un script clásico que registra pagereveal', async () => {
+  const script = await read('src/scripts/navigation.js');
 
   assert.match(script, /addEventListener\('pagereveal'/);
   assert.match(script, /transition\.types\.add\('back'\)/);
