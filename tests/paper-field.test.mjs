@@ -3,6 +3,14 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { PAPER_TILE, paperOffset } from '../src/lib/paper-field.ts';
 
+test('la hoja llega bajo las barras del navegador, sin descuadrar los puntos', async () => {
+  const head = await readFile('src/components/BaseHead.astro', 'utf8');
+  const paper = await readFile('src/components/PaperField.astro', 'utf8');
+  assert.match(head, /viewport-fit=cover/);
+  // Sobresale un mosaico entero por arriba y por abajo.
+  assert.match(paper, /inset: calc\(-1 \* var\(--paper-tile\)\) 0;/);
+});
+
 test('el papel avanza a 0.35 de la velocidad del texto', () => {
   assert.equal(paperOffset(100), -35);
 });

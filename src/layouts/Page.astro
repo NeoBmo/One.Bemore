@@ -9,10 +9,11 @@ interface Props {
   description: string;
   type?: 'website' | 'article';
   header?: HeaderVariant;
+  // Solo la portada lleva pie: en lo demás, el final de la página es el final del texto.
   footer?: boolean;
 }
 
-const { title, description, type, header = 'page', footer = true } = Astro.props;
+const { title, description, type, header = 'page', footer = false } = Astro.props;
 ---
 
 <!doctype html>

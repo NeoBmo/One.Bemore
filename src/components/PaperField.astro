@@ -7,7 +7,9 @@
      El navegador la pinta una vez y no la repinta al hacer scroll. */
   .paper-field {
     position: fixed;
-    inset: 0;
+    /* Sobresale un mosaico arriba y abajo: si la barra del navegador es translúcida o se
+       esconde, detrás hay papel con sus puntos, no un color liso. */
+    inset: calc(-1 * var(--paper-tile)) 0;
     z-index: -1;
     overflow: hidden;
     contain: strict;

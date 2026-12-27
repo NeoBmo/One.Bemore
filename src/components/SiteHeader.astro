@@ -14,27 +14,27 @@ const links = [
   { href: '/sobre-mi/', label: 'Sobre mí' },
 ];
 
-const path = Astro.url.pathname;
-const isCurrent = (href: string) => path === href || (href === '/blog/' && path.startsWith('/blog/'));
+// El menú solo ofrece a dónde ir: la página en la que ya estás la dice su título.
+const destinations = links.filter(({ href }) => href !== Astro.url.pathname);
 ---
 
 {
   variant === 'post' ? (
-    // En un artículo la cabecera se hace pequeña: el texto es el protagonista.
+    // En un artículo basta con saber volver: el texto es el protagonista.
     <header class="site-header site-header--post wrap">
-      <Logo size="small" />
-      <a class="ink-link site-header__back" href="/blog/">
-        Archivo
+      <a class="site-header__back press" href="/blog/" aria-label="Volver al archivo">
+        <span class="icon" aria-hidden="true" />
       </a>
+      <Logo size="small" />
     </header>
   ) : (
     <header class:list={['site-header', 'wrap', { 'site-header--home': variant === 'home' }]}>
       <Logo showName={variant === 'home'} />
       <nav aria-label="Principal">
         <ul>
-          {links.map((link) => (
+          {destinations.map((link) => (
             <li>
-              <a class="ink-link" href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+              <a class="ink-link" href={link.href}>
                 {link.label}
               </a>
             </li>
@@ -61,11 +61,29 @@ const isCurrent = (href: string) => path === href || (href === '/blog/' && path.
 
   .site-header--post {
     padding-block: 1.25rem;
-    font-size: var(--text-sm);
   }
 
+  /* 44 px para el dedo; el margen devuelve la flecha al borde del texto. */
   .site-header__back {
+    --icon: var(--icon-right);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: -0.6rem;
     color: var(--color-muted);
+  }
+
+  .site-header__back .icon {
+    width: 1.6rem;
+    height: 1.6rem;
+    transform: scaleX(-1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-header__back:hover {
+      color: var(--color-accent-text);
+    }
   }
 
   ul {

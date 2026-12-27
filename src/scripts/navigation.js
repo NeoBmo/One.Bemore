@@ -1,32 +1,15 @@
 // Viaje entre páginas. Script clásico (no módulo): debe estar listo antes del primer
-// fotograma de la página nueva. Tres trabajos, y sin esta API el enlace funciona igual:
+// fotograma de la página nueva. Dos trabajos, y sin esta API el enlace funciona igual:
 //   1. La hoja entra por la derecha al avanzar y por la izquierda al volver.
-//   2. El título tocado en una lista viaja hasta el artículo, y de vuelta.
-//   3. Lo que se toca sigue moviéndose hasta que llega la página: con mala señal, se nota.
+//   2. Lo que se toca sigue moviéndose hasta que llega la página: con mala señal, se nota.
 (() => {
-  const TITLE = 'post-title';
-  let marked = null;
-
-  const markTitle = (url) => {
-    if (marked) marked.style.viewTransitionName = '';
-    const { pathname } = new URL(url);
-    const link = document.querySelector(`[data-post-title] a[href="${CSS.escape(pathname)}"]`);
-    marked = link && link.closest('[data-post-title]');
-    if (marked) marked.style.viewTransitionName = TITLE;
-  };
-
   const depth = (url) => new URL(url).pathname.split('/').filter(Boolean).length;
-
-  window.addEventListener('pageswap', (event) => {
-    if (event.viewTransition && event.activation) markTitle(event.activation.entry.url);
-  });
 
   window.addEventListener('pagereveal', (event) => {
     const transition = event.viewTransition;
     const activation = window.navigation && window.navigation.activation;
     if (!transition || !activation || !activation.from) return;
 
-    markTitle(activation.from.url);
     const traversedBack =
       activation.navigationType === 'traverse' && activation.entry.index < activation.from.index;
     const wentUp = depth(activation.entry.url) < depth(activation.from.url);

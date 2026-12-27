@@ -145,10 +145,6 @@
   transition: transform var(--duration-hover) var(--ease-out);
 }
 
-.ink-link[aria-current='page']::after {
-  transform: scaleX(1);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .ink-link:hover::after {
     transform: scaleX(1);
