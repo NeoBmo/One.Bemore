@@ -310,7 +310,7 @@
 }
 
 .prose [data-annotate='circle']::after {
-  inset: -0.25em -0.6em;
+  inset: -0.42em -1em; /* incluye el aire del dibujo (ink.ts) */
 }
 
 .prose :is([data-annotate='paren'], [data-annotate='bracket'])::after {

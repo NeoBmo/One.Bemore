@@ -64,6 +64,12 @@ test('por mucho que tiemble el pulso, el círculo cabe en su lienzo y no sale co
   }
 });
 
+test('lo que va detrás del texto lo cubre entero: su lienzo no lleva aire', () => {
+  const { css } = inkArticle('<del>a</del><mark>b</mark><em data-annotate="underline">c</em>', 'uno');
+  const boxes = [...css.matchAll(/viewBox='([^']+)'/g)].map((match) => match[1]);
+  assert.ok(boxes.length >= 3 && boxes.every((box) => box.startsWith('0 0 ')), boxes.join(' | '));
+});
+
 test('sin marcas no añade estilos', () => {
   assert.deepEqual(inkArticle('<p>Hola</p>', 'uno'), { html: '<p>Hola</p>', css: '' });
 });

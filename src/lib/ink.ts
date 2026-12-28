@@ -218,7 +218,7 @@ export const toImage = (
   drawing: Drawing,
   [width, height]: [number, number],
   random: Random,
-  { color = '#000', mirror = false, stretch = true } = {},
+  { color = '#000', mirror = false, stretch = true, airy = false } = {},
 ): string => {
   // En lo muy ancho o muy alto el pulso se nota en el lado corto; si no, el trazo se deformaría.
   const shake: [number, number] = [Math.min(width * 0.06, 9), Math.min(height * 0.12, 7)];
@@ -228,8 +228,8 @@ export const toImage = (
   const paint = filled
     ? `fill='${color}'`
     : `fill='none' stroke='${color}' stroke-width='${weight}' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'`;
-  // Un borde de aire: el pulso saca el trazo de su caja y sin él saldría cortado.
-  const air = (side: number) => (stretch ? round(side * 0.08) : 0);
+  // Lo que rodea una palabra pide un borde de aire: sin él, el pulso lo saca del lienzo y sale cortado.
+  const air = (side: number) => (airy ? side * 0.08 : 0);
   const view = [-air(width), -air(height), width + 2 * air(width), height + 2 * air(height)].map(round).join(' ');
   const fit = stretch ? ` preserveAspectRatio='none'` : '';
   const flip = mirror ? ` transform='matrix(-1 0 0 1 ${width} 0)'` : '';
