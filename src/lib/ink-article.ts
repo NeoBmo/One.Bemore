@@ -60,7 +60,7 @@ export const inkArticle = (html: string, seed: string): { html: string; css: str
       darkRules.push(rule(`--ink-line:${night}`));
     } else {
       const pair = kind === 'bracket' || kind === 'paren' ? `;--ink-close:${draw({ mirror: true })}` : '';
-      rules.push(rule(`--ink-line:${draw()}${pair}`));
+      rules.push(rule(`--ink-line:${draw({ airy: kind === 'circle' })}${pair}`));
     }
     return `${number(design)}>`;
   });
