@@ -7,7 +7,7 @@ type: reflexion
 
 En "Hábitos Atómicos" de James Clear, se explora la ciencia de la formación de hábitos, revelando cómo las decisiones minúsculas, los hábitos atómicos, pueden transformar radicalmente tu vida. Desde la psicología hasta la neurociencia, el autor desentraña los secretos detrás de la construcción de hábitos positivos y cómo romper con los perjudiciales.
 
-Por razones prácticas, te enseñaré el concepto de "1% mejor cada día" que inspira el eslogan de este blog, y también te enseñaré las 4 leyes que enseña este libro.
+Por razones prácticas, te enseñaré el concepto de "1% mejor cada día" <del>que inspira <ruby>el eslogan<rt>ya cambió</rt></ruby> de este blog</del>, y también te enseñaré las 4 leyes que enseña este libro.
 
 ## 1% mejor cada día
 
