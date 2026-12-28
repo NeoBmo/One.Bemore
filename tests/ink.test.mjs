@@ -51,6 +51,19 @@ test('el tema oscuro usa el mismo trazo con otra tinta', () => {
   assert.equal(paths[0], paths[1]);
 });
 
+test('por mucho que tiemble el pulso, el círculo cabe en su lienzo y no sale cortado', () => {
+  for (const seed of ['uno', 'dos', 'tres', 'sobre-mi', 'atomic-habits']) {
+    const { css } = inkArticle('<strong data-annotate="circle">x</strong>'.repeat(10), seed);
+    for (const [, box, path] of css.matchAll(/viewBox='([^']+)'.*? d='([^']+)'/g)) {
+      const [left, top, width, height] = box.split(' ').map(Number);
+      for (const [, x, y] of path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)) {
+        assert.ok(+x >= left && +x <= left + width, `${seed}: x ${x} fuera de ${box}`);
+        assert.ok(+y >= top && +y <= top + height, `${seed}: y ${y} fuera de ${box}`);
+      }
+    }
+  }
+});
+
 test('sin marcas no añade estilos', () => {
   assert.deepEqual(inkArticle('<p>Hola</p>', 'uno'), { html: '<p>Hola</p>', css: '' });
 });
