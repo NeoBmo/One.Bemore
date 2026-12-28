@@ -99,3 +99,11 @@ test('los colores de la tinta son los del tema', async () => {
     assert.ok(css.includes(encodeURIComponent(color)), `${name} ${color}`);
   }
 });
+
+test('cada dibujo cae en un sitio distinto, y siempre en el mismo', () => {
+  const html = '<p><i data-doodle="eye"></i>Uno</p>'.repeat(4);
+  const { css } = inkArticle(html, 'uno');
+  const places = css.match(/--drift:[\d.]+;--drop:[\d.]+;--tilt:-?[\d.]+deg/g) ?? [];
+  assert.equal(new Set(places).size, 4);
+  assert.equal(inkArticle(html, 'uno').css, css);
+});

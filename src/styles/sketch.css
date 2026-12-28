@@ -363,20 +363,27 @@
 }
 
 .prose [data-doodle] {
-  --aside: calc(0.3rem - var(--space-gutter));
+  /* Cada uno cae donde caiga (ink-article.ts): si se alinearan, se vería el margen. */
+  --aside: calc(0.2rem - var(--space-gutter) + var(--drift) * 3rem);
   position: absolute;
-  top: -1.75rem;
+  top: -1.6rem;
   right: var(--aside);
-  width: 1.9rem;
-  height: 1.9rem;
-  rotate: 4deg;
+  width: 1.7rem;
+  height: 1.7rem;
+  rotate: var(--tilt);
 }
 
 /* No todos caen en el mismo lado, y la duda va siempre antes que el texto. */
 .prose [data-doodle]:is([data-design='1'], [data-design='3'], [data-doodle='question']) {
   right: auto;
   left: var(--aside);
-  rotate: -5deg;
+}
+
+/* Bajo un subtítulo hay menos hueco: ahí no se aparta del borde. */
+@media (max-width: 65.99rem) {
+  .prose :is(h2, h3) + p > [data-doodle] {
+    --drift: 0;
+  }
 }
 
 @media (min-width: 66rem) {
@@ -389,8 +396,8 @@
   }
 
   .prose [data-doodle] {
-    --aside: -5.5rem;
-    top: 0;
+    --aside: calc(-6.5rem + var(--drift) * 2.4rem);
+    top: calc(-0.75rem + var(--drop) * 3rem);
     width: 3.75rem;
     height: 3.75rem;
   }
