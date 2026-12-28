@@ -2,9 +2,8 @@
 import { POST_TYPES } from '../consts';
 import { postUrl, type Post } from '../lib/blog';
 import { formatDate, readingMinutes } from '../lib/posts';
-import { inkArticle } from '../lib/ink-article';
 import Comments from '../components/Comments.astro';
-import '../styles/prose.css';
+import Inked from '../components/Inked.astro';
 import Page from './Page.astro';
 
 interface Props {
@@ -18,8 +17,6 @@ interface Props {
 const { post, edited, previous, next } = Astro.props;
 const { title, description, pubDate, type, series, order, note } = post.data;
 const minutes = readingMinutes(post.body ?? '');
-// Cada artículo recibe sus propios trazos, y solo los que usa.
-const { html, css } = inkArticle(await Astro.slots.render('default'), post.id);
 ---
 
 <Page title={title} description={description} type="article" header="post">
@@ -43,8 +40,7 @@ const { html, css } = inkArticle(await Astro.slots.render('default'), post.id);
       </p>
     </header>
 
-    {css && <style is:inline set:html={css} />}
-    <div class="prose" set:html={html} />
+    <Inked seed={post.id}><slot /></Inked>
 
     <footer class="post__footer">
       {

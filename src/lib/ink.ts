@@ -228,8 +228,11 @@ export const toImage = (
   const paint = filled
     ? `fill='${color}'`
     : `fill='none' stroke='${color}' stroke-width='${weight}' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'`;
+  // Un borde de aire: el pulso saca el trazo de su caja y sin él saldría cortado.
+  const air = (side: number) => (stretch ? round(side * 0.08) : 0);
+  const view = [-air(width), -air(height), width + 2 * air(width), height + 2 * air(height)].map(round).join(' ');
   const fit = stretch ? ` preserveAspectRatio='none'` : '';
   const flip = mirror ? ` transform='matrix(-1 0 0 1 ${width} 0)'` : '';
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} ${height}'${fit}><path${flip} d='${d}' ${paint}/></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${view}'${fit}><path${flip} d='${d}' ${paint}/></svg>`;
   return `url("data:image/svg+xml,${svg.replace(/[<>#%]/g, encodeURIComponent)}")`;
 };

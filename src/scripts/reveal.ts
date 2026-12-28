@@ -41,8 +41,8 @@ export const initReveal = () => {
     readingLine.observe(annotation);
   }
 
-  // Los últimos no pueden subir hasta la mitad: se dibujan cuando el final del artículo ya se ve.
-  const footer = document.querySelector<HTMLElement>('.post__footer');
+  // Los últimos no pueden subir hasta la mitad: se dibujan cuando el final del texto ya se ve.
+  const footer = document.querySelector<HTMLElement>('.post__footer, .about__drawing');
   if (!footer || !annotations.length) return;
   const end = new IntersectionObserver(
     (entries) => {

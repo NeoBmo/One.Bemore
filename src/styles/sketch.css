@@ -441,14 +441,15 @@
     }
   }
 
-  /* Excepción acordada (D5): el trazo crece con background-size, solo en anotaciones. */
+  /* Excepción acordada (D5): el trazo crece con background-size, solo en anotaciones. Esto obliga
+     a repintar, así que va a 18 fotogramas: en un monitor de 180 Hz serían 135 por trazo. */
   .prose .will-draw {
     background-size: 0% var(--ink-height);
   }
 
   .prose .will-draw.is-visible {
     background-size: 100% var(--ink-height);
-    transition: background-size 750ms ease-in-out calc(200ms + var(--reveal-delay, 0ms));
+    transition: background-size 750ms steps(18) calc(200ms + var(--reveal-delay, 0ms));
   }
 
   /* Lo que rodea al texto aparece de un gesto. */

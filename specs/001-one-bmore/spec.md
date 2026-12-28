@@ -52,7 +52,7 @@ cuentas de usuario y funciones de IA dentro del blog.
 
 ### Apariencia y movimiento
 
-- RF-18: MIENTRAS se haga scroll, EL SISTEMA moverá la hoja entera (puntos y grano juntos) a 0.35 de la velocidad del contenido.
+- RF-18: MIENTRAS se haga scroll, EL SISTEMA moverá la hoja entera (puntos y grano juntos) a 0.35 de la velocidad del contenido, con CSS y sin JavaScript; un navegador sin `animation-timeline` la dejará quieta.
 - RF-19: retirado por RF-51 (T15.5): ya no hay luz ni rastro.
 - RF-19b: retirado por RF-51 (T15.5): ya no hay onda de luz.
 - RF-20: MIENTRAS `prefers-reduced-motion: reduce` esté activo, EL SISTEMA dejará el fondo quieto y sin transiciones de movimiento.

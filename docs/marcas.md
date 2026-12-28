@@ -62,6 +62,24 @@ Un nombre mal escrito detiene el build y muestra los que existen.
 4. **Comprueba el sentido.** Lee solo lo marcado, en orden: debe contar el artículo.
 5. **Míralo en un teléfono.** Si la vista salta de marca en marca, sobran.
 
+## Cómo encontrar los apuntes
+
+Un apunte es lo que Luis diría en voz alta y no cabe en el párrafo. No se inventa: se pregunta.
+
+1. **Una frase por texto.** ¿Qué quiere dejar? Todo apunte la acerca; si se va por otro lado, sobra.
+2. **Buscar los huecos** al leer:
+   - una frase que podría firmar cualquiera → «¿cuándo te pasó a ti?»;
+   - un salto («pasaron muchas cosas») → «¿qué recuerdas de ahí?»;
+   - una palabra con peso («gracias», «maestros») → «¿en quién piensas?».
+3. **Preguntar como mucho tres cosas**, y que responda hablando, sin ordenar.
+4. **Quedarse con sus palabras.** De la respuesta sale una frase de hasta seis palabras, tal como
+   la dijo. Lo que explica de más se queda fuera: se interioriza, no se aclara.
+5. **Elegir la forma:** corrige una palabra → `<ins>`; cabe encima → `<ruby>`; comenta el párrafo
+   → `<aside>`. Uno o dos por texto.
+
+Ejemplo, en «Sobre mí»: a «¿quiénes son tus maestros?» respondió «todos han aportado algo». Eso
+va al margen; los nombres, no.
+
 ## Límites
 
 - Las marcas nunca cambian las ideas ni las palabras. Un apunte o una corrección es texto nuevo:
