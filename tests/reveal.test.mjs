@@ -128,3 +128,8 @@ test('toda la tarjeta es pulsable: su título no lleva giro, que encerraría el 
     assert.match(source, new RegExp(`\\.${title} \\{[^}]*transform: none;`));
   }
 });
+
+test('al tocar un enlace, su trazo se voltea en su sitio y no salta a la izquierda', async () => {
+  const sketch = await readFile('src/styles/sketch.css', 'utf8');
+  assert.match(sketch, /\.ink-link\.is-going::after \{\s*transform-origin: center;/);
+});
