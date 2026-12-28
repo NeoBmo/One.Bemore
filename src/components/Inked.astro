@@ -1,0 +1,12 @@
+---
+// Envuelve un texto de Markdown y le reparte sus trazos. «seed» decide cuáles: el mismo nombre
+// da siempre los mismos dibujos, y cada texto recibe solo los que usa.
+import { inkArticle } from '../lib/ink-article';
+import '../styles/prose.css';
+
+const { seed } = Astro.props as { seed: string };
+const { html, css } = inkArticle(await Astro.slots.render('default'), seed);
+---
+
+{css && <style is:inline set:html={css} />}
+<div class="prose" set:html={html} />
