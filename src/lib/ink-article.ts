@@ -12,7 +12,9 @@ const BEHIND_TEXT: readonly string[] = ['strike', 'underline', 'highlight'];
 // Las etiquetas que Markdown ya sabe escribir no necesitan atributo.
 const BY_TAG: Record<string, MarkKind> = { del: 'strike', mark: 'highlight' };
 
-const MARKED = /<(mark|del)>|<(\w+) data-(annotate|doodle)="([^"]*)">/g;
+// Toda etiqueta que se abre, con sus atributos en cualquier orden.
+const TAG = /<(\w+)((?:\s(?:"[^"]*"|'[^']*'|[^>"'])*)?)>/g;
+const ASKED = /\sdata-(annotate|doodle)=["']([^"']*)["']/;
 
 const pick = <T extends string>(name: string, options: Record<T, unknown>): T => {
   if (Object.hasOwn(options, name)) return name as T;
@@ -34,7 +36,10 @@ export const inkArticle = (html: string, seed: string): { html: string; css: str
     return design;
   };
 
-  const inked = html.replace(MARKED, (tag, plain: string | undefined, _name, type: string, value: string) => {
+  const inked = html.replace(TAG, (tag, name: string, attributes: string) => {
+    const [, type, value] = attributes.match(ASKED) ?? [];
+    if (!type && !Object.hasOwn(BY_TAG, name)) return tag;
+
     const id = ++count;
     const rule = (variables: string) => `[data-ink="${id}"]{${variables}}`;
     const number = (design: number) => `${tag.slice(0, -1)} data-ink="${id}" data-design="${design}"`;
@@ -46,7 +51,7 @@ export const inkArticle = (html: string, seed: string): { html: string; css: str
       return `${number(design)} aria-hidden="true">`;
     }
 
-    const kind = plain ? BY_TAG[plain] : pick<MarkKind>(value, MARKS);
+    const kind = type ? pick<MarkKind>(value, MARKS) : BY_TAG[name];
     const { box, drawings } = MARKS[kind];
     const design = deal(kind, drawings.length);
     const draw = (options = {}) => toImage(drawings[design], box as [number, number], random, options);
