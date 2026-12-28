@@ -15,7 +15,7 @@ Blog personal en Astro. Luis escribe los artículos solo en Markdown.
 - Una sola fuente (Shantell Sans); titulares finos y altos. Menos es más: no explicar de más al lector.
 - Es una experiencia propia: no copiar el estilo del portafolio.
 - El sitio no explica el significado de los nombres.
-- Animar solo `transform` y `opacity` (excepción: el trazo de las anotaciones), y respetar `prefers-reduced-motion`.
+- Animar solo `transform` y `opacity` (excepción: los trazos, que se dibujan como a lápiz y nunca se estiran), y respetar `prefers-reduced-motion`.
 - El foco siempre se ve: un trazo continuo de 2 px con esquinas a mano (`base.css`); en campos de texto se enciende y repasa su marco. Nada queda oculto sin JavaScript.
 - Fondo: puntos y grano son una sola hoja y se mueven juntos.
 - Ligero primero: todo dibujo en SVG, sin dependencias nuevas de cliente, y cada página por debajo de 15 KB comprimidos sin contar la fuente.

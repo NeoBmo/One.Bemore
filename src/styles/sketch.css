@@ -55,6 +55,12 @@
   --sketch-color: var(--color-accent-text);
 }
 
+@property --pen {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 360deg;
+}
+
 /* Foco en un campo de texto: su marco se enciende y se repasa con un segundo trazo. */
 .comments__field:focus-within::before {
   position: relative;
@@ -138,16 +144,22 @@
   inset: -0.6rem -0.5rem;
 }
 
-/* En la navegación el trazo crece desde la izquierda. */
+/* En la navegación el trazo se dibuja de izquierda a derecha: se descubre, no se estira. */
 .ink-link::after {
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--duration-hover) var(--ease-out);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--duration-draw) steps(9);
+}
+
+.ink-link.is-going::after,
+.talk[open] .ink-link::after,
+.talk__toggle:active .ink-link::after {
+  clip-path: inset(0);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .ink-link:hover::after {
-    transform: scaleX(1);
+  .ink-link:hover::after,
+  .talk__toggle:hover .ink-link::after {
+    clip-path: inset(0);
   }
 }
 
@@ -158,7 +170,7 @@
 }
 
 .ink-link--loose::after {
-  transform: none;
+  clip-path: none;
 }
 
 /* Con cinta va solo lo que se pega en un cuaderno: una imagen o un recorte de código.
@@ -447,38 +459,15 @@
     }
   }
 
-  /* Excepción acordada (D5): el trazo crece con background-size, solo en anotaciones. Esto obliga
-     a repintar, así que va a 18 fotogramas: en un monitor de 180 Hz serían 135 por trazo. */
-  .prose .will-draw {
-    background-size: 0% var(--ink-height);
+  /* Una marca espera sin verse hasta que se dibuja (scripts/reveal.ts). */
+  .prose .will-draw:not(.is-visible) {
+    background-size: 0 0;
   }
 
-  .prose .will-draw.is-visible {
-    background-size: 100% var(--ink-height);
-    transition: background-size 750ms steps(18) calc(200ms + var(--reveal-delay, 0ms));
-  }
-
-  /* Lo que rodea al texto aparece de un gesto. */
-  .prose .will-draw[data-annotate]::before,
-  .prose .will-draw[data-annotate]::after,
-  .prose .will-draw[data-doodle] {
-    transform: scale(0.6) rotate(-6deg);
+  .prose .will-draw:not(.is-visible)::before,
+  .prose .will-draw:not(.is-visible)::after,
+  .prose .will-draw[data-doodle]:not(.is-visible) {
     opacity: 0;
-  }
-
-  .prose .will-draw[data-annotate='bracket']::before,
-  .prose .will-draw[data-annotate='bracket']::after {
-    transform: scaleY(0.4);
-  }
-
-  .prose .will-draw.is-visible[data-annotate]::before,
-  .prose .will-draw.is-visible[data-annotate]::after,
-  .prose .will-draw.is-visible[data-doodle] {
-    transform: none;
-    opacity: 1;
-    transition:
-      transform 360ms var(--ease-out) 250ms,
-      opacity 200ms ease 250ms;
   }
 }
 
@@ -488,6 +477,17 @@
 .sketch.press:active,
 .sketch.is-going {
   --sketch-color: var(--color-accent-text);
+}
+
+/* Abrir la conversación responde igual que una tarjeta: su línea es el borde de arriba. */
+.talk:has(> .talk__toggle:active)::before {
+  background: var(--color-accent-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .talk:has(> .talk__toggle:hover)::before {
+    background: var(--color-accent-text);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -500,19 +500,48 @@
     animation: redraw 600ms step-end infinite;
   }
 
-  /* El subrayado crece desde la izquierda, pero se voltea sobre su centro: si no, cae fuera. */
-  .ink-link.is-going::after {
-    transform-origin: center;
-  }
-
+  /* El segundo trazo da la vuelta al campo desde su esquina de arriba, como quien lo repasa. */
   .comments__field:focus-within::before,
   .is-written:has(input:focus, select:focus)::after {
+    mask-image: conic-gradient(from 90deg, #000 var(--pen), transparent 0), var(--stroke-top), var(--stroke-bottom), var(--stroke-left), var(--stroke-right);
+    mask-position: center, top, bottom, left, right;
+    mask-size: 100% 100%, 100% 8px, 100% 8px, 8px 100%, 8px 100%;
+    mask-composite: intersect, add, add, add;
+    animation: go-round 600ms steps(18);
+  }
+
+  .talk:has(> .talk__toggle:active)::before {
     animation: redraw 360ms step-end;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .sketch.press:hover::before {
+    .sketch.press:hover::before,
+    .comments__field:hover:not(:focus-within)::after,
+    .talk:has(> .talk__toggle:hover)::before {
       animation: redraw 420ms step-end;
+    }
+
+    /* Lo que ya está subrayado se vuelve a trazar. */
+    .ink-link--loose:hover::after,
+    .ink-button:hover::after {
+      animation: draw var(--duration-draw) steps(9);
+    }
+  }
+
+  /* El final va escrito: hacia «none» no hay paso intermedio, y saltaría en vez de dibujarse. */
+  @keyframes draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes go-round {
+    from {
+      --pen: 0deg;
     }
   }
 

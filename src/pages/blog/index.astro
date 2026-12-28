@@ -93,7 +93,7 @@ const posts = await getPosts();
   }
 
   /* Un solo control: la lupa y, al abrirla, el campo y el selector en la misma fila
-     y con la misma altura. El marco (.sketch) se estira con transform. */
+     y con la misma altura. El marco (.sketch) se dibuja hasta su nuevo ancho. */
   .search__bar {
     position: relative;
     display: inline-flex;
@@ -108,8 +108,7 @@ const posts = await getPosts();
   }
 
   .search .search__bar::before {
-    transform: none; /* sin espejo: se estira desde la izquierda */
-    transform-origin: left;
+    transform: none; /* sin espejo: se dibuja desde la izquierda */
   }
 
   .search__bar[data-open] {
@@ -118,11 +117,17 @@ const posts = await getPosts();
 
   @media (prefers-reduced-motion: no-preference) {
     .search__bar[data-open]::before {
-      animation: stretch 260ms var(--ease-out);
+      animation: widen var(--duration-draw) steps(12);
     }
 
     .search__bar[data-open] .search__fields {
       animation: reveal 260ms var(--ease-out);
+    }
+
+    /* El repaso espera a que el marco llegue a su ancho. */
+    .search__bar[data-open]:has(input:focus)::after {
+      animation-delay: var(--duration-draw);
+      animation-fill-mode: backwards;
     }
 
     /* Al cerrar, los campos se recogen antes de desaparecer. */
@@ -138,9 +143,13 @@ const posts = await getPosts();
       translate: -12px 0;
     }
 
-    @keyframes stretch {
+    @keyframes widen {
       from {
-        transform: scaleX(var(--from, 0.1));
+        clip-path: inset(0 calc(100% - var(--from, 0.1) * 100%) 0 0);
+      }
+
+      to {
+        clip-path: inset(0);
       }
     }
 

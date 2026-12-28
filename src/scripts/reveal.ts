@@ -1,8 +1,27 @@
-import { ANNOTATION_LIMIT, revealDelay, startsHidden } from '../lib/reveal.ts';
+import { ANNOTATION_LIMIT, DRAW_TIME, drawing, revealDelay, startsHidden } from '../lib/reveal.ts';
 
 // El texto de un artículo nunca espera: entra entero con la página.
 const PIECES = '.card, .note, .taped, .prose p:has(> img:only-child)';
 const ANNOTATIONS = '.prose :is(mark, del, [data-annotate], [data-doodle])';
+
+// Lo que mide el dibujo: el del pseudo-elemento que rodea al texto, el fondo de una línea o el icono.
+const sizeOf = (element: HTMLElement): [number, number] => {
+  const { content, width, height } = getComputedStyle(element, '::after');
+  if (content !== 'none') return [parseFloat(width), parseFloat(height)];
+  if (element.dataset.doodle) return [element.offsetWidth, element.offsetHeight];
+  const lines = [...element.getClientRects()].reduce((total, line) => total + line.width, 0);
+  return [lines, parseFloat(getComputedStyle(element).backgroundSize.split(' ')[1])];
+};
+
+// Mientras dura el gesto, la marca usa su dibujo en movimiento; después vuelve al quieto.
+const draw = (element: HTMLElement, delay: number) => {
+  for (const name of ['--ink-line', '--ink-close']) {
+    const image = getComputedStyle(element).getPropertyValue(name);
+    if (!image) continue;
+    element.style.setProperty(name, drawing(image, delay, sizeOf(element)));
+    setTimeout(() => element.style.removeProperty(name), delay + DRAW_TIME + 200);
+  }
+};
 
 export const initReveal = () => {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -11,6 +30,7 @@ export const initReveal = () => {
     elements.forEach((element, index) => {
       element.style.setProperty('--reveal-delay', `${revealDelay(index)}ms`);
       element.classList.add('is-visible');
+      if (element.classList.contains('will-draw')) draw(element, 150 + revealDelay(index));
     });
 
   const showAt = (rootMargin: string) => {
