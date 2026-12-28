@@ -10,9 +10,10 @@ type Random = () => number;
 const zigzag = (from: number, to: number, step: number, top: number, bottom: number) =>
   Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => `${from + i * step},${i % 2 ? top : bottom}`).join(' ');
 
-const curls = Array.from({ length: 25 }, (_, i) => {
+// Rizos sueltos y bajos: debajo se tiene que poder leer la palabra.
+const curls = Array.from({ length: 17 }, (_, i) => {
   const turn = (i / 3) * Math.PI * 2;
-  return `${(8 + i * 7.6 + Math.cos(turn) * 9).toFixed(0)},${(12 + Math.sin(turn) * 8).toFixed(0)}`;
+  return `${(9 + i * 11.4 + Math.cos(turn) * 9).toFixed(0)},${(12 + Math.sin(turn) * 5).toFixed(0)}`;
 }).join(' ');
 
 // Marcas del texto. El lienzo se estira hasta el tamaño de la palabra o del párrafo.

@@ -44,6 +44,22 @@ test('una marca que no existe detiene el build y dice cuáles hay', () => {
   assert.throws(() => inkArticle('<em data-annotate="brillo">x</em>', 'uno'), /brillo.*underline/);
 });
 
+test('la marca se reconoce con otros atributos delante o detrás, y con comillas simples', () => {
+  for (const tag of [
+    '<em class="x" data-annotate="circle">',
+    "<em data-annotate='circle' title=\"a > b\">",
+    '<del title="antes">',
+    '<mark class="x">',
+    '<i class="x" data-doodle="eye">',
+  ]) {
+    const { html, css } = inkArticle(`${tag}x</em>`, 'uno');
+    assert.ok(html.startsWith(tag.slice(0, -1)), tag);
+    assert.match(html, /data-ink="1"/, tag);
+    assert.match(css, /--ink-line:url/, tag);
+  }
+  assert.throws(() => inkArticle('<em title="t" data-annotate="nope" class="x">x</em>', 'uno'), /nope/);
+});
+
 test('el tema oscuro usa el mismo trazo con otra tinta', () => {
   const { css } = inkArticle('<del>b</del>', 'uno');
   const paths = [...css.matchAll(/ d='([^']+)'/g)].map((match) => match[1]);
