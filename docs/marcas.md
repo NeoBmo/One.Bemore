@@ -43,6 +43,7 @@ Un dibujo va al principio del párrafo que lo inspira: `<i data-doodle="stairs">
 | `clock` | tiempo, descansos |
 | `eye` | mirar, darse cuenta |
 | `heart` | querer |
+| `question` | la duda, no saber qué viene |
 | `pencil` | escribir |
 | `tangle` | no saber cómo decirlo, el caos de pensar |
 

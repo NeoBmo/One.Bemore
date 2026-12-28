@@ -365,6 +365,13 @@
   rotate: 4deg;
 }
 
+/* La duda va antes que el texto. */
+.prose [data-doodle='question'] {
+  float: left;
+  margin: 0.15em 0.75rem 0.2em 0;
+  rotate: -7deg;
+}
+
 @media (min-width: 66rem) {
   .prose,
   .prose p:has(> [data-doodle]) {
@@ -390,7 +397,7 @@
   }
 
   /* No todos caen en el mismo lado. */
-  .prose [data-doodle]:is([data-design='1'], [data-design='3']) {
+  .prose [data-doodle]:is([data-design='1'], [data-design='3'], [data-doodle='question']) {
     right: calc(100% + 1.75rem);
     left: auto;
     rotate: -5deg;
