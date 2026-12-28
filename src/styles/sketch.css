@@ -494,6 +494,11 @@
     animation: redraw 600ms step-end infinite;
   }
 
+  /* El subrayado crece desde la izquierda, pero se voltea sobre su centro: si no, cae fuera. */
+  .ink-link.is-going::after {
+    transform-origin: center;
+  }
+
   .comments__field:focus-within::before,
   .is-written:has(input:focus, select:focus)::after {
     animation: redraw 360ms step-end;
