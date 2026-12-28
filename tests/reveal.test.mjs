@@ -34,38 +34,52 @@ const runReveal = (reduced) => {
     return {
       classes,
       style: { setProperty() {} },
-      classList: { add: (name) => classes.add(name) },
+      classList: { add: (name) => classes.add(name), contains: (name) => classes.has(name) },
       getBoundingClientRect: () => ({ top }),
     };
   };
   const visible = piece(100);
   const below = piece(2000);
   const annotations = Array.from({ length: 10 }, () => piece(2000));
-  let notify;
-  const observed = new Set();
+  const footer = piece(3000);
+  const observers = [];
   class Observer {
-    constructor(callback) {
-      notify = callback;
+    constructor(callback, options) {
+      Object.assign(this, { callback, options, targets: new Set() });
+      observers.push(this);
     }
     observe(target) {
-      observed.add(target);
+      this.targets.add(target);
     }
     unobserve(target) {
-      observed.delete(target);
+      this.targets.delete(target);
+    }
+    disconnect() {
+      this.targets.clear();
     }
   }
+  const watcher = (target) => observers.find(({ targets }) => targets.has(target));
+  const enter = (target) => watcher(target)?.callback([{ isIntersecting: true, target }]);
   const saved = { ...globalThis };
   Object.assign(globalThis, {
     window: { IntersectionObserver: Observer, innerHeight: 800 },
     IntersectionObserver: Observer,
     matchMedia: () => ({ matches: reduced }),
-    document: { querySelectorAll: (selector) => (selector.includes('.card') ? [visible, below] : annotations) },
+    document: {
+      querySelectorAll: (selector) => (selector.includes('.card') ? [visible, below] : annotations),
+      querySelector: () => footer,
+    },
   });
   try {
     initReveal();
-    const prepared = observed.size;
-    notify?.([{ isIntersecting: true, target: below }]);
-    return { visible, below, annotations, prepared, observed };
+    const prepared = [below, ...annotations].filter(watcher).length;
+    const line = watcher(annotations[0])?.options.rootMargin;
+    enter(below);
+    enter(annotations[0]);
+    const drawn = () => annotations.filter((item) => item.classes.has('is-visible')).length;
+    const beforeEnd = drawn();
+    enter(footer);
+    return { visible, below, annotations, prepared, line, beforeEnd, atEnd: drawn(), stillWatched: Boolean(watcher(below)) };
   } finally {
     for (const key of ['window', 'IntersectionObserver', 'matchMedia', 'document']) {
       if (key in saved) globalThis[key] = saved[key];
@@ -75,12 +89,30 @@ const runReveal = (reduced) => {
 };
 
 test('prepara solo lo que está bajo la pantalla y lo muestra una vez al entrar', () => {
-  const { visible, below, annotations, prepared, observed } = runReveal(false);
+  const { visible, below, annotations, prepared, stillWatched } = runReveal(false);
   assert.deepEqual([...visible.classes], []);
   assert.deepEqual([...below.classes], ['will-reveal', 'is-visible']);
   assert.equal(annotations.filter((item) => item.classes.has('will-draw')).length, ANNOTATION_LIMIT);
   assert.equal(prepared, 1 + ANNOTATION_LIMIT);
-  assert.equal(observed.has(below), false);
+  assert.equal(stillWatched, false);
+});
+
+test('los trazos esperan a la altura de lectura, no al borde de abajo', () => {
+  const bottom = Number(runReveal(false).line.split(' ')[2].replace('%', ''));
+  assert.ok(bottom <= -40 && bottom >= -55, `línea de lectura en ${bottom} %`);
+});
+
+test('al llegar al final se dibujan los trazos que ya no pueden subir hasta la mitad', () => {
+  const { beforeEnd, atEnd } = runReveal(false);
+  assert.equal(beforeEnd, 1);
+  assert.equal(atEnd, ANNOTATION_LIMIT);
+});
+
+test('el artículo entra entero: ni el título viaja aparte ni los subtítulos aparecen después', async () => {
+  const read = (file) => readFile(file, 'utf8');
+  assert.doesNotMatch(await read('src/layouts/Post.astro'), /view-transition-name/);
+  assert.doesNotMatch(await read('src/scripts/navigation.js'), /viewTransitionName/);
+  assert.doesNotMatch(await read('src/scripts/reveal.ts'), /\.prose > (h2|blockquote)/);
 });
 
 test('con movimiento reducido no prepara ni observa nada', () => {
@@ -95,4 +127,9 @@ test('toda la tarjeta es pulsable: su título no lleva giro, que encerraría el 
     assert.match(source, new RegExp(`\\.${title} a::after \\{[^}]*inset: 0;`));
     assert.match(source, new RegExp(`\\.${title} \\{[^}]*transform: none;`));
   }
+});
+
+test('al tocar un enlace, su trazo se voltea en su sitio y no salta a la izquierda', async () => {
+  const sketch = await readFile('src/styles/sketch.css', 'utf8');
+  assert.match(sketch, /\.ink-link\.is-going::after \{\s*transform-origin: center;/);
 });

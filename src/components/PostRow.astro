@@ -20,7 +20,7 @@ const minutes = readingMinutes(post.body ?? '');
     <span>{minutes} min</span>
     <span>{series ? `${POST_TYPES[type].label}, ${series}` : POST_TYPES[type].label}</span>
   </p>
-  <h2 class="card__title" data-post-title>
+  <h2 class="card__title">
     <a href={postUrl(post)}>{title}</a>
   </h2>
   <p class="card__summary">{description}</p>

@@ -14,7 +14,7 @@ const { title, pubDate, type } = post.data;
 <!-- Nota dibujada en la portada. Como en las tarjetas, el enlace del título cubre toda la nota. -->
 <article class="note sketch press">
   <p class="note__type">{POST_TYPES[type].label}</p>
-  <h2 class="note__title" data-post-title>
+  <h2 class="note__title">
     <a href={postUrl(post)}>{title}</a>
   </h2>
   <time class="note__date" datetime={pubDate.toISOString()}>{formatShortDate(pubDate)}</time>

@@ -1,13 +1,15 @@
 <div class="paper-field" aria-hidden="true">
-  <div class="paper-field__sheet" data-paper></div>
+  <div class="paper-field__sheet"></div>
 </div>
 
 <style>
   /* Una sola hoja: puntos y grano se dibujan juntos y se mueven juntos, con transform.
-     El navegador la pinta una vez y no la repinta al hacer scroll. */
+     La mueve el mismo motor que mueve el texto, sin JavaScript: así nunca se retrasa. */
   .paper-field {
     position: fixed;
-    inset: 0;
+    /* Sobresale un mosaico arriba y abajo: si la barra del navegador es translúcida o se
+       esconde, detrás hay papel con sus puntos, no un color liso. */
+    inset: calc(-1 * var(--paper-tile)) 0;
     z-index: -1;
     overflow: hidden;
     contain: strict;
@@ -24,6 +26,32 @@
     will-change: transform;
   }
 
+  /* El texto va por delante y el papel lo sigue a 0.35 de su velocidad: baja un mosaico (224 px)
+     cada 640 px de scroll y vuelve a empezar sin que se note. 100 vueltas cubren 64 000 px.
+     Donde el navegador no sabe hacerlo, el papel se queda quieto. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .paper-field__sheet {
+        animation: follow linear 100;
+        animation-timeline: scroll(root);
+        animation-range: 0px 64000px;
+      }
+    }
+  }
+
+  /* En un monitor con un solo píxel por punto se avanza de píxel en píxel: medio píxel es borroso. */
+  @media (resolution: 1dppx) {
+    .paper-field__sheet {
+      animation-timing-function: steps(224);
+    }
+  }
+
+  @keyframes follow {
+    to {
+      transform: translateY(calc(-1 * var(--paper-tile)));
+    }
+  }
+
   .paper-field__sheet::after {
     content: '';
     position: absolute;
@@ -32,22 +60,3 @@
     opacity: var(--grain-opacity);
   }
 </style>
-
-<script>
-  import { paperOffset } from '../lib/paper-field';
-
-  const sheet = document.querySelector<HTMLElement>('[data-paper]');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let frame = 0;
-
-  const paint = () => {
-    frame = 0;
-    const offset = reducedMotion.matches ? 0 : paperOffset(window.scrollY, window.devicePixelRatio);
-    if (sheet) sheet.style.transform = `translate3d(0, ${offset}px, 0)`;
-  };
-
-  paint();
-  window.addEventListener('scroll', () => (frame ||= requestAnimationFrame(paint)), { passive: true });
-  window.addEventListener('pageshow', paint);
-  reducedMotion.addEventListener('change', paint);
-</script>

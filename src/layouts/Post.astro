@@ -3,7 +3,7 @@ import { POST_TYPES } from '../consts';
 import { postUrl, type Post } from '../lib/blog';
 import { formatDate, readingMinutes } from '../lib/posts';
 import Comments from '../components/Comments.astro';
-import '../styles/prose.css';
+import Inked from '../components/Inked.astro';
 import Page from './Page.astro';
 
 interface Props {
@@ -40,9 +40,7 @@ const minutes = readingMinutes(post.body ?? '');
       </p>
     </header>
 
-    <div class="prose">
-      <slot />
-    </div>
+    <Inked seed={post.id}><slot /></Inked>
 
     <footer class="post__footer">
       {
@@ -87,7 +85,6 @@ const minutes = readingMinutes(post.body ?? '');
   .post__header h1 {
     margin-top: 0.5rem;
     font-size: var(--text-title);
-    view-transition-name: post-title; /* en las listas lo recibe solo el título tocado (navigation.js) */
   }
 
   .post__meta {

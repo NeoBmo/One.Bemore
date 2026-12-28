@@ -52,7 +52,7 @@ cuentas de usuario y funciones de IA dentro del blog.
 
 ### Apariencia y movimiento
 
-- RF-18: MIENTRAS se haga scroll, EL SISTEMA moverá la hoja entera (puntos y grano juntos) a 0.35 de la velocidad del contenido.
+- RF-18: MIENTRAS se haga scroll, EL SISTEMA moverá la hoja entera (puntos y grano juntos) a 0.35 de la velocidad del contenido, con CSS y sin JavaScript; un navegador sin `animation-timeline` la dejará quieta.
 - RF-19: retirado por RF-51 (T15.5): ya no hay luz ni rastro.
 - RF-19b: retirado por RF-51 (T15.5): ya no hay onda de luz.
 - RF-20: MIENTRAS `prefers-reduced-motion: reduce` esté activo, EL SISTEMA dejará el fondo quieto y sin transiciones de movimiento.
@@ -91,7 +91,7 @@ Las respuestas a un comentario en cuarentena tampoco se muestran.
 - RF-40: CUANDO una petición llegue por HTTP a un host público, EL SISTEMA responderá con un 308 a la misma URL en HTTPS conservando ruta y consulta.
 - RF-41: EL SISTEMA enviará en toda respuesta las cabeceras de seguridad: Content-Security-Policy restrictiva (scripts propios y de Turnstile, estilos propios con `'unsafe-inline'` solo en CSS, imágenes propias y `data:`, fuentes propias y `frame-ancestors 'none'`), HSTS sin subdominios ni preload, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restrictiva y `X-Frame-Options: DENY`.
 - RF-42: SI se solicita una ruta inexistente o un archivo interno (`.dev.vars`, `.env`, `.git`, `/server/`, `/dist/`), ENTONCES EL SISTEMA responderá 404 con las mismas cabeceras de seguridad.
-- RF-43: EL SISTEMA ofrecerá `/privacidad/` en español y enlazará a ella desde todas las páginas.
+- RF-43: EL SISTEMA ofrecerá `/privacidad/` en español y enlazará a ella desde el pie de la portada y al pie de los comentarios abiertos, que es donde se entregan datos (ajuste de Luis del 2026-12-27: el pie solo va en la portada).
 - RF-44: EL SISTEMA publicará `/og-image.png` de 1200×630 y declarará `og:image` y las tarjetas de Twitter/X (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`) con URL absoluta.
 - RF-45: EL SISTEMA detallará en `/privacidad/` los datos que trata (alias, texto, hash de IP con sal, hash del token, votos y almacenamiento local), sus fines, el responsable y contacto, proveedores, conservación y derechos conforme a la legislación colombiana.
 - RF-46: EL SISTEMA no usará cookies propias, analítica ni rastreadores de terceros; Turnstile solo se cargará al interactuar con los comentarios.
@@ -108,12 +108,13 @@ Requisitos actualizados con las decisiones de Luis del 2026-12-26 (D1–D7 en `p
 - RF-52: MIENTRAS se haga scroll y `prefers-reduced-motion: no-preference` esté activo, EL SISTEMA desplazará la hoja entera, puntos y grano juntos, a 0.35 de la velocidad del contenido mediante `transform`; con `prefers-reduced-motion: reduce` quedará quieta (ajuste de Luis en T17b: antes solo se movían los puntos, a 0.12).
 - RF-53: CUANDO una página muestre imágenes de contenido o bloques de código, EL SISTEMA los presentará con cinta adhesiva semitransparente de bordes irregulares, en diagonal y con ángulo variado pero coherente, y con micro-rotaciones decorativas de hasta ±1.5°; también podrá inclinar titulares (hasta 0.7°) y las notas de la portada (hasta 1.2°), por ajuste de Luis; nunca rotará texto corrido ni controles, ni provocará scroll horizontal a 375 px.
 - RF-54: EL SISTEMA aplicará bordes asimétricos y redondeos minúsculos de hasta 2 px solo a piezas decorativas y tarjetas, y dibujará con trazo irregular los bordes de tarjetas, controles y separadores y el subrayado de los enlaces, y mostrará el foco con un trazo continuo de 2 px de esquinas a mano, sin el contorno del navegador (ajustes de Luis del 2026-12-26).
-- RF-55: CUANDO una sección o anotación entre en el viewport, EL SISTEMA la revelará una sola vez con `IntersectionObserver`, de forma escalonada y usando `transform` y `opacity`; sin JavaScript el contenido será visible en su estado final y con `prefers-reduced-motion: reduce` aparecerá sin movimiento.
-- RF-56: EL SISTEMA aplicará anotaciones rough (subrayar, resaltar, cerrar, tachar) solo sobre elementos semánticos existentes (`<mark>`, `<del>`, `<em>`, `strong`), con fondos y pseudo-elementos CSS que no añaden contenido, manteniendo el texto legible y anunciado una sola vez por lector de pantalla; sin JavaScript se verá el estilo nativo o estático y nunca texto oculto.
+- RF-55: CUANDO una sección o anotación entre en el viewport, EL SISTEMA la revelará una sola vez con `IntersectionObserver`, de forma escalonada y usando `transform` y `opacity`; sin JavaScript el contenido será visible en su estado final y con `prefers-reduced-motion: reduce` aparecerá sin movimiento. El texto de un artículo no se revela por partes: entra entero con la página, y las anotaciones se dibujan hacia la mitad de la pantalla (ajuste de Luis del 2026-12-27).
+- RF-56: EL SISTEMA aplicará anotaciones a mano, según `docs/marcas.md`, sobre elementos semánticos (`<mark>`, `<del>`, `<ins>`, `<em>`, `<strong>`, `<ruby>`, `<aside>`) o neutros si solo decoran (`<span>`, `<div>`, `<i>`), con fondos y pseudo-elementos CSS que no añaden contenido, manteniendo el texto legible y anunciado una sola vez por lector de pantalla; sin JavaScript se verá el estilo nativo o estático y nunca texto oculto.
 - RF-57: CUANDO una anotación rough entre en viewport, EL SISTEMA la dibujará una sola vez con `background-size` limitado a anotaciones decorativas (excepción D5 aprobada, con tope de 8 anotaciones por página) y con `prefers-reduced-motion: reduce` la mostrará completa de inmediato.
 - RF-58: EL SISTEMA aplicará un efecto *stepped* (transición por pasos) al hover y la pulsación de elementos interactivos, usando solo `transform` y `opacity`, y lo desactivará con `prefers-reduced-motion: reduce`.
 - RF-59: EL SISTEMA respetará el presupuesto de rendimiento: fuentes totales ≤ 115 KiB woff2 (con Shantell Sans variable `BNCE` y `wght`, latín, 103 KiB, como única familia; sin iA Writer Quattro), JavaScript añadido ≤ 5 KiB gzip, CLS < 0.1, LCP móvil sin regresión superior al 10 % sobre la línea base de T15 y grano de papel sin repintado al hacer scroll.
 - RF-60: EL SISTEMA conservará las garantías vigentes: CSP sin scripts inline ni orígenes nuevos de script, sin cookies propias ni rastreadores, sin scroll horizontal a 375 px, consola limpia, buscador, comentarios y enlaces legales intactos, y `prefers-reduced-motion` respetado en toda animación nueva.
+- RF-65: CUANDO un artículo use una marca o un dibujo, EL SISTEMA le dará una de sus cinco o más versiones, sin repetir hasta gastarlas y con un trazo ligeramente distinto cada vez; el reparto se hace en el build, es estable entre builds y la página solo lleva los trazos que usa (`docs/marcas.md`).
 - RF-61: EL SISTEMA no modificará los artículos ni añadirá anotaciones o tachones al contenido existente sin aprobación de Luis; las capacidades de anotación quedarán disponibles para el Markdown que él marque (`<mark>`, `<del>` y atributos de anotación).
 
 **Criterios de aceptación de T15.5 (verificables):**
@@ -134,7 +135,7 @@ Requisitos actualizados con las decisiones de Luis del 2026-12-26 (D1–D7 en `p
 3. Verificado en navegador real: escritorio, 375 px, `prefers-reduced-motion` y consola sin errores.
 4. El sitio pasa `web-quality-gate` antes de publicarse.
 5. Comentarios: revisión independiente con la capacidad más alta y aprobación de Luis.
-6. En producción, todas las rutas y respuestas llevan las cabeceras de seguridad, `http://` redirige con 308 a HTTPS, `/privacidad/` es accesible desde todas las páginas y `/og-image.png` responde 200.
+6. En producción, todas las rutas y respuestas llevan las cabeceras de seguridad, `http://` redirige con 308 a HTTPS, `/privacidad/` es accesible desde la portada y desde los comentarios abiertos, y `/og-image.png` responde 200.
 7. `npm audit --omit=dev` da 13 avisos (solo tooling/build: wrangler, @cloudflare/vite-plugin, miniflare, ws, css-select, domutils vía astro→svgo); los avisos de `npm audit` (7 moderate, 6 high) se documentan sin cambios major ni `--force` en T15. Son dependencias de build empaquetadas por Astro y wrangler, sin exposición aparente en el runtime de producción; aceptados por Luis (2026-12-26) para este merge.
 
 ## Sugerencias

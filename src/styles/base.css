@@ -148,7 +148,8 @@ h3 {
 .wrap {
   width: min(100%, calc(var(--measure) + 2 * var(--space-gutter)));
   margin-inline: auto;
-  padding-inline: var(--space-gutter);
+  /* La hoja ocupa toda la pantalla; el texto se aparta de la muesca al girar el teléfono. */
+  padding-inline: max(var(--space-gutter), env(safe-area-inset-left)) max(var(--space-gutter), env(safe-area-inset-right));
 }
 
 /* Solo para lectores de pantalla. */
@@ -198,8 +199,15 @@ h3 {
   view-transition-name: masthead;
 }
 
+/* El artículo entra entero, título y texto a la vez. La hoja que llega gira alrededor de
+   su primera pantalla, no del centro de una página que puede medir diez. */
 main {
+  padding-bottom: var(--space-section);
   view-transition-name: sheet;
+}
+
+::view-transition-new(sheet) {
+  transform-origin: 50% 50vh;
 }
 
 ::view-transition-group(notebook),

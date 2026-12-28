@@ -145,10 +145,6 @@
   transition: transform var(--duration-hover) var(--ease-out);
 }
 
-.ink-link[aria-current='page']::after {
-  transform: scaleX(1);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .ink-link:hover::after {
     transform: scaleX(1);
@@ -242,10 +238,9 @@
   vertical-align: -0.25em;
 }
 
-/* Anotaciones para Markdown:
-     <mark>resaltar</mark>, ~~tachar~~, <em data-annotate="underline">subrayar</em>
-     y <strong data-annotate="circle">encerrar</strong> (palabras o frases cortas).
-   Las tres primeras son fondos: siguen el texto de línea en línea y no lo tapan. */
+/* Anotaciones para los artículos. Qué significa cada una y cómo se escribe: docs/marcas.md.
+   El dibujo llega en --ink-line, distinto cada vez (src/lib/ink-article.ts).
+   Resaltar, tachar y subrayar son fondos: siguen el texto de línea en línea. */
 .prose mark,
 .prose del,
 .prose [data-annotate='underline'] {
@@ -253,7 +248,6 @@
 }
 
 .prose mark {
-  --ink-line: var(--marker);
   --ink-at: 0 60%;
   --ink-height: 88%;
   margin-inline: -0.15em;
@@ -267,33 +261,140 @@
 }
 
 .prose del {
-  --ink-line: var(--line-ink);
-  --ink-at: 0 58%;
-  --ink-height: 0.5em;
+  --ink-at: 0 55%;
+  --ink-height: 0.95em;
+  margin-inline: -0.15em;
+  padding-inline: 0.15em;
   color: var(--color-muted);
   text-decoration: none;
 }
 
 .prose [data-annotate='underline'] {
-  --ink-line: var(--line-ink);
   --ink-at: 0 100%;
-  --ink-height: 0.4em;
+  --ink-height: 0.45em;
   padding-bottom: 0.1em;
 }
 
-.prose [data-annotate='circle'] {
-  position: relative;
+/* La palabra que cuadra mejor, escrita al lado de la tachada: ~~peor~~ <ins>mejor</ins>. */
+.prose ins {
   display: inline-block;
-  margin-inline: 0.4em;
+  color: var(--color-accent-text);
+  text-decoration: none;
+  transform: rotate(-2deg) translateY(-0.08em);
+}
+
+/* Las demás son máscaras: se dibujan alrededor del texto. */
+.prose :is([data-annotate='circle'], [data-annotate='paren'], [data-annotate='bracket']) {
+  position: relative;
+}
+
+.prose :is([data-annotate='circle'], [data-annotate='paren']) {
+  display: inline-block;
+  margin-inline: 0.5em;
+}
+
+.prose [data-annotate='circle']::after,
+.prose :is([data-annotate='paren'], [data-annotate='bracket'])::before,
+.prose :is([data-annotate='paren'], [data-annotate='bracket'])::after,
+.prose [data-doodle] {
+  background: var(--color-accent-text);
+  mask: var(--ink-line) center / 100% 100% no-repeat;
+}
+
+.prose [data-annotate='circle']::after,
+.prose :is([data-annotate='paren'], [data-annotate='bracket'])::before,
+.prose :is([data-annotate='paren'], [data-annotate='bracket'])::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
 }
 
 .prose [data-annotate='circle']::after {
-  content: '';
-  position: absolute;
-  inset: -0.25em -0.6em;
-  background: var(--color-accent-text);
-  mask: var(--stroke-circle) center / 100% 100% no-repeat;
-  pointer-events: none;
+  inset: -0.42em -1em; /* incluye el aire del dibujo (ink.ts) */
+}
+
+.prose :is([data-annotate='paren'], [data-annotate='bracket'])::after {
+  mask-image: var(--ink-close);
+}
+
+.prose [data-annotate='paren']::before {
+  inset: 0 100% 0 -0.5em;
+}
+
+.prose [data-annotate='paren']::after {
+  inset: 0 -0.5em 0 100%;
+}
+
+/* Abraza el párrafo desde el margen; en un teléfono el margen mide 20 px. */
+.prose [data-annotate='bracket']::before {
+  inset: -0.35em calc(100% + 3px) -0.35em -15px;
+}
+
+.prose [data-annotate='bracket']::after {
+  inset: -0.35em -15px -0.35em calc(100% + 3px);
+}
+
+/* Una notica encima de la palabra: <ruby>palabra<rt>notica</rt></ruby>. */
+.prose ruby {
+  ruby-align: center;
+}
+
+.prose rt {
+  color: var(--color-accent-text);
+  font-size: 0.8em;
+  line-height: 1.1;
+}
+
+/* Un apunte al margen y los dibujos. En un teléfono no hay margen: el apunte va debajo del
+   párrafo y el dibujo se acomoda dentro del texto. */
+.prose aside {
+  width: fit-content;
+  margin-top: 0.4em;
+  margin-left: 1.5rem;
+  color: var(--color-accent-text);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  rotate: -1.5deg;
+}
+
+.prose [data-doodle] {
+  float: right;
+  width: 3rem;
+  height: 3rem;
+  margin: 0.15em 0 0.2em 0.75rem;
+  rotate: 4deg;
+}
+
+@media (min-width: 66rem) {
+  .prose,
+  .prose p:has(> [data-doodle]) {
+    position: relative;
+  }
+
+  .prose aside {
+    position: absolute;
+    left: calc(100% + 1.5rem);
+    width: 9.5rem;
+    margin: 0;
+    transform: translateY(-100%);
+  }
+
+  .prose [data-doodle] {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 1.75rem);
+    float: none;
+    width: 3.75rem;
+    height: 3.75rem;
+    margin: 0;
+  }
+
+  /* No todos caen en el mismo lado. */
+  .prose [data-doodle]:is([data-design='1'], [data-design='3']) {
+    right: calc(100% + 1.75rem);
+    left: auto;
+    rotate: -5deg;
+  }
 }
 
 /* El script solo prepara lo que está por debajo de la pantalla. Se usa «translate» y no
@@ -340,22 +441,33 @@
     }
   }
 
-  /* Excepción acordada (D5): el trazo crece con background-size, solo en anotaciones. */
-  .prose .will-draw:not([data-annotate='circle']) {
+  /* Excepción acordada (D5): el trazo crece con background-size, solo en anotaciones. Esto obliga
+     a repintar, así que va a 18 fotogramas: en un monitor de 180 Hz serían 135 por trazo. */
+  .prose .will-draw {
     background-size: 0% var(--ink-height);
   }
 
-  .prose .will-draw.is-visible:not([data-annotate='circle']) {
+  .prose .will-draw.is-visible {
     background-size: 100% var(--ink-height);
-    transition: background-size 750ms ease-in-out calc(200ms + var(--reveal-delay, 0ms));
+    transition: background-size 750ms steps(18) calc(200ms + var(--reveal-delay, 0ms));
   }
 
-  .prose .will-draw[data-annotate='circle']::after {
+  /* Lo que rodea al texto aparece de un gesto. */
+  .prose .will-draw[data-annotate]::before,
+  .prose .will-draw[data-annotate]::after,
+  .prose .will-draw[data-doodle] {
     transform: scale(0.6) rotate(-6deg);
     opacity: 0;
   }
 
-  .prose .will-draw.is-visible[data-annotate='circle']::after {
+  .prose .will-draw[data-annotate='bracket']::before,
+  .prose .will-draw[data-annotate='bracket']::after {
+    transform: scaleY(0.4);
+  }
+
+  .prose .will-draw.is-visible[data-annotate]::before,
+  .prose .will-draw.is-visible[data-annotate]::after,
+  .prose .will-draw.is-visible[data-doodle] {
     transform: none;
     opacity: 1;
     transition:
@@ -380,6 +492,11 @@
   .sketch.is-going::before,
   .ink-link.is-going::after {
     animation: redraw 600ms step-end infinite;
+  }
+
+  /* El subrayado crece desde la izquierda, pero se voltea sobre su centro: si no, cae fuera. */
+  .ink-link.is-going::after {
+    transform-origin: center;
   }
 
   .comments__field:focus-within::before,

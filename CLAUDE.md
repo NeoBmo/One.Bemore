@@ -19,4 +19,4 @@ Blog personal en Astro. Luis escribe los artículos solo en Markdown.
 - El foco siempre se ve: un trazo continuo de 2 px con esquinas a mano (`base.css`); en campos de texto se enciende y repasa su marco. Nada queda oculto sin JavaScript.
 - Fondo: puntos y grano son una sola hoja y se mueven juntos.
 - Ligero primero: todo dibujo en SVG, sin dependencias nuevas de cliente, y cada página por debajo de 15 KB comprimidos sin contar la fuente.
-- Antes de publicar un artículo, pasarlo por la skill `mi-voz`: ortografía, tildes y marcas (resaltar, subrayar, encerrar, tachar), hasta 8 por página y sin cambiar ideas.
+- Antes de publicar un artículo, pasarlo por la skill `mi-voz`: ortografía y tildes, sin cambiar ideas. Las marcas y dibujos siguen `docs/marcas.md`: cada uno con significado, hasta 8 marcas y 3 dibujos por artículo.

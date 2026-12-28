@@ -92,6 +92,9 @@ const { prompt, hint } = POST_TYPES[type];
 
       <ol class="thread__list" data-list tabindex="-1"></ol>
 
+      {/* Siempre a la vista: votar y responder también guardan datos. */}
+      <p class="thread__privacy"><a class="ink-link" href="/privacidad/">Privacidad</a></p>
+
       <noscript><p class="comments__noscript">{COPY.noscript}</p></noscript>
     </div>
   </details>
