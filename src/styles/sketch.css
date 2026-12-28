@@ -345,8 +345,8 @@
   line-height: 1.1;
 }
 
-/* Un apunte al margen y los dibujos. En un teléfono no hay margen: el apunte va debajo del
-   párrafo y el dibujo se acomoda dentro del texto. */
+/* Un apunte al margen y los dibujos. Nunca mueven una palabra: en un teléfono casi no hay margen,
+   así que el apunte va debajo del párrafo y el dibujo, pequeño, en el hueco que queda encima. */
 .prose aside {
   width: fit-content;
   margin-top: 0.4em;
@@ -357,27 +357,29 @@
   rotate: -1.5deg;
 }
 
+.prose,
+.prose p:has(> [data-doodle]) {
+  position: relative;
+}
+
 .prose [data-doodle] {
-  float: right;
-  width: 3rem;
-  height: 3rem;
-  margin: 0.15em 0 0.2em 0.75rem;
+  --aside: calc(0.3rem - var(--space-gutter));
+  position: absolute;
+  top: -1.75rem;
+  right: var(--aside);
+  width: 1.9rem;
+  height: 1.9rem;
   rotate: 4deg;
 }
 
-/* La duda va antes que el texto. */
-.prose [data-doodle='question'] {
-  float: left;
-  margin: 0.15em 0.75rem 0.2em 0;
-  rotate: -7deg;
+/* No todos caen en el mismo lado, y la duda va siempre antes que el texto. */
+.prose [data-doodle]:is([data-design='1'], [data-design='3'], [data-doodle='question']) {
+  right: auto;
+  left: var(--aside);
+  rotate: -5deg;
 }
 
 @media (min-width: 66rem) {
-  .prose,
-  .prose p:has(> [data-doodle]) {
-    position: relative;
-  }
-
   .prose aside {
     position: absolute;
     left: calc(100% + 1.5rem);
@@ -387,20 +389,10 @@
   }
 
   .prose [data-doodle] {
-    position: absolute;
+    --aside: -5.5rem;
     top: 0;
-    left: calc(100% + 1.75rem);
-    float: none;
     width: 3.75rem;
     height: 3.75rem;
-    margin: 0;
-  }
-
-  /* No todos caen en el mismo lado. */
-  .prose [data-doodle]:is([data-design='1'], [data-design='3'], [data-doodle='question']) {
-    right: calc(100% + 1.75rem);
-    left: auto;
-    rotate: -5deg;
   }
 }
 
