@@ -1,20 +1,55 @@
 ---
 title: 'Metodología de estudio'
-description: 'Para aprender de manera eficiente, es fundamental contar con un método adecuado. En este breve texto, compartiré algunos métodos que considero especialmente eficaces.'
+description: 'Cinco técnicas de estudio que encontré en internet y una forma de combinarlas.'
 pubDate: 'Feb 18 2024'
 type: ensenanza
 ---
 
-La metodología de estudio es la manera en que organizas y llevas a cabo tu proceso de aprendizaje. Incluye técnicas de estudio, planificación del tiempo, recursos utilizados y estrategias para comprender y retener la información.
+Estas cinco técnicas no son mías: las encontré en internet. Cada una sirve por separado, pero lo que me parece genial es <em data-annotate="underline">combinarlas</em>.
 
-Algunas son:
+No es algo que ya practique. Es una propuesta para mí, para cuando vuelva a estudiar, y para quien la quiera probar.
 
-La <mark>técnica Pomodoro</mark> es una metodología de estudio que se basa en dividir el tiempo de trabajo en intervalos cortos (generalmente de <strong data-annotate="circle">25 minutos</strong>), seguidos de breves descansos (de 5 minutos). Después de completar cuatro "pomodoros" (bloques de trabajo), se toma un descanso más largo (de 15-30 minutos). Ayuda a mantener la concentración y la productividad al limitar las distracciones y el cansancio.
+## Las cinco técnicas
 
-La <mark>metodología Feynman</mark>, nombrada en honor al físico Richard Feynman, es un enfoque de estudio que se basa en explicar un concepto <em data-annotate="underline">como si estuvieras enseñándolo a alguien más</em>, usando un lenguaje simple y claro. Esto ayuda a identificar lagunas en tu comprensión y fortalecer tu dominio sobre el tema. Se resume en cuatro pasos: 1) Escoge un concepto y explícalo con tus propias palabras, 2) Identifica las lagunas en tu comprensión y vuelve a estudiar, 3) Simplifica y utiliza ejemplos para reforzar tu entendimiento, y 4) Enseña el concepto a alguien más.
+### Pomodoro
 
-El <mark>método Leitner</mark> es una técnica de estudio basada en el uso de tarjetas de estudio para memorizar información de manera eficiente. Consiste en organizar las tarjetas en diferentes "cajas" según el nivel de dominio de cada tarjeta. Cuando respondes correctamente una tarjeta, pasa a una caja de repaso menos frecuente. Si respondes incorrectamente, <em data-annotate="underline">vuelve a la primera caja</em> para revisión más frecuente. Este método optimiza el tiempo de estudio al enfocarse más en las tarjetas que necesitas repasar con más frecuencia.
+<i data-doodle="clock"></i>Estudias 25 minutos y descansas 5. Después de cuatro rondas, el descanso es más largo, de 15 a 30 minutos. Lo bueno es que te pone <mark>metas cortas</mark>: no hay que ~~terminar el tema~~, hay que llegar al próximo descanso.
 
-El método de <mark>mapas mentales</mark> es una técnica de estudio que utiliza diagramas para organizar y visualizar información. Comienza con una idea central y luego se ramifica en subtemas y detalles relacionados, utilizando palabras clave, imágenes y colores para representar conceptos y conexiones. Esto ayuda a organizar el pensamiento, fomentar la creatividad y facilitar la comprensión y retención de la información.
+### Feynman
 
-El método de estudio con <mark>codificación de colores</mark> es una técnica que utiliza diferentes colores para resaltar y organizar la información. Por ejemplo, puedes usar un color específico para resaltar términos clave, otro para definiciones, y así sucesivamente. Esta técnica ayuda a visualizar y estructurar la información de manera más clara, lo que facilita la comprensión y la memorización.
+Explica lo que estudias como si se lo enseñaras a alguien, con palabras sencillas. <em data-annotate="underline">Donde te trabas está lo que no entendiste</em>. Vuelves a esa parte, la simplificas y la explicas otra vez.
+
+### Leitner
+
+Escribes tarjetas, con la pregunta por un lado y la respuesta por el otro, y las repartes en cajas. Si aciertas, la tarjeta pasa a una caja que repasas menos. Si fallas, vuelve a la <strong data-annotate="circle">primera</strong>. Así repasas más lo que más te cuesta.
+
+### Mapas mentales
+
+<i data-doodle="tangle"></i>Pones el tema en el centro y de ahí salen ramas: las partes, los detalles, lo que se conecta con otra cosa. Sirve para ver todo el tema en una sola hoja.
+
+### Colores
+
+Cada color significa algo. Se suele usar uno para los términos y otro para las definiciones. Yo los usaría para marcar <mark>cuánto entiendo</mark>.
+
+## Cómo las combinaría
+
+<i data-doodle="bulb"></i>Con una hoja, unas tarjetas y tres marcadores:
+
+1. Dibuja el mapa mental del tema, con todas sus partes.
+2. Pinta cada parte: azul si es fácil, verde si pesa pero la dominas, rojo si no la comprendes.
+3. Escoge una parte roja y dedícale un pomodoro.
+4. Explícala con tus palabras, como Feynman. Si es muy grande, divídela en pedazos más pequeños.
+5. Pasa cada pedazo a una tarjeta y repásala con las cajas de Leitner.
+6. Cuando ya la puedas explicar, cámbiale el color.
+
+Los colores pueden ser otros. Lo que importa es saber qué significa cada uno.
+
+## Por ejemplo, mi moto
+
+Si es la llanta, la cadena o la relación, la puedo desvarar. Eso va en azul.
+
+Lo mecánico y lo eléctrico pesan más, pero los domino. Eso va en verde.
+
+El motor por dentro se me escapa: no sé desarmarlo y volverlo a armar. Hasta el carburador, que parece sencillo, pide práctica para limpiarlo bien y calibrarlo. Eso va en rojo.
+
+Si quisiera aprender mecánica de motos, ya sé por dónde empezar: por <mark>lo rojo</mark>.

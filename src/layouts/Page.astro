@@ -1,25 +1,23 @@
 ---
+import type { ComponentProps } from 'astro/types';
 import BaseHead from '../components/BaseHead.astro';
 import PaperField from '../components/PaperField.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader, { type HeaderVariant } from '../components/SiteHeader.astro';
 
-interface Props {
-  title: string;
-  description: string;
-  type?: 'website' | 'article';
+interface Props extends ComponentProps<typeof BaseHead> {
   header?: HeaderVariant;
   // Solo la portada lleva pie: en lo demás, el final de la página es el final del texto.
   footer?: boolean;
 }
 
-const { title, description, type, header = 'page', footer = false } = Astro.props;
+const { header = 'page', footer = false, ...head } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="es">
   <head>
-    <BaseHead title={title} description={description} type={type} />
+    <BaseHead {...head} />
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>

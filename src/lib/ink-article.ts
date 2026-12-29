@@ -23,6 +23,11 @@ const pick = <T extends string>(name: string, options: Record<T, unknown>): T =>
 
 export const inkArticle = (html: string, seed: string): { html: string; css: string } => {
   const random = seeded(seed);
+  // Otra baraja para el sitio de cada dibujo: moverlos no cambia los trazos ya repartidos.
+  const loose = seeded(`${seed}, donde caiga`);
+  // Cuánto se aleja, cuánto baja (de 0 a 1) y cuánto se tuerce. Las medidas las pone sketch.css.
+  const spot = () =>
+    `--drift:${loose().toFixed(2)};--drop:${loose().toFixed(2)};--tilt:${(loose() * 28 - 14).toFixed(1)}deg`;
   const decks = new Map<string, number[]>();
   const rules: string[] = [];
   const darkRules: string[] = [];
@@ -47,7 +52,7 @@ export const inkArticle = (html: string, seed: string): { html: string; css: str
     if (type === 'doodle') {
       const drawings = DOODLES[pick<DoodleKind>(value, DOODLES)];
       const design = deal(value, drawings.length);
-      rules.push(rule(`--ink-line:${toImage(drawings[design], [48, 48], random, { stretch: false })}`));
+      rules.push(rule(`--ink-line:${toImage(drawings[design], [48, 48], random, { stretch: false })};${spot()}`));
       return `${number(design)} aria-hidden="true">`;
     }
 

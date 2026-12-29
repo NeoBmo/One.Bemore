@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { ANNOTATION_LIMIT, MAX_DELAY, revealDelay, startsHidden } from '../src/lib/reveal.ts';
+import { ANNOTATION_LIMIT, MAX_DELAY, drawing, revealDelay, startsHidden } from '../src/lib/reveal.ts';
+import { MARKS, seeded, toImage } from '../src/lib/ink.ts';
 import { initReveal } from '../src/scripts/reveal.ts';
 
 test('el retardo escalona las piezas que entran juntas y tiene tope', () => {
@@ -15,7 +16,7 @@ test('solo se esconde lo que aún no se ve: lo visible al cargar no parpadea', (
   assert.equal(startsHidden(900, 800), true);
 });
 
-test('el tope de anotaciones animadas por página es 8 (D5)', () => {
+test('el tope de anotaciones animadas por página es 8', () => {
   assert.equal(ANNOTATION_LIMIT, 8);
 });
 
@@ -27,13 +28,33 @@ test('sin JavaScript nada queda oculto: solo el script pone las clases de espera
   assert.doesNotMatch(script, /innerHTML/);
 });
 
+test('un trazo se dibuja sin estirarse: cambia lo que se ve, no la forma', () => {
+  const image = (kind) => toImage(MARKS[kind].drawings[0], MARKS[kind].box, seeded('uno'), { color: '#b0306f' });
+  for (const [kind, reveal] of [['underline', 'stroke-dashoffset'], ['highlight', 'clip-path']]) {
+    const still = image(kind);
+    const moving = drawing(still, 70, MARKS[kind].box);
+    assert.match(moving, new RegExp(reveal));
+    assert.doesNotMatch(moving, /scale/);
+    assert.equal(moving.match(/ d='[^']+'/)[0], still.match(/ d='[^']+'/)[0]);
+    assert.doesNotThrow(() => decodeURIComponent(moving));
+  }
+});
+
+test('un trazo agrandado no enseña el final antes de llegar', () => {
+  const still = toImage(MARKS.underline.drawings[0], [100, 10], seeded('uno'), { color: '#b0306f' });
+  const dash = (size) => Number(drawing(still, 0, size).match(/stroke-dasharray:([\d.]+)/)[1]);
+  assert.equal(dash([100, 10]), 1);
+  assert.equal(dash([250, 10]), 2.5);
+  assert.equal(dash([50, 40]), 4);
+});
+
 // Dobles mínimos del navegador: una pieza visible, otra bajo la pantalla y diez anotaciones.
 const runReveal = (reduced) => {
   const piece = (top) => {
     const classes = new Set();
     return {
       classes,
-      style: { setProperty() {} },
+      style: { setProperty() {}, removeProperty() {} },
       classList: { add: (name) => classes.add(name), contains: (name) => classes.has(name) },
       getBoundingClientRect: () => ({ top }),
     };
@@ -65,6 +86,7 @@ const runReveal = (reduced) => {
     window: { IntersectionObserver: Observer, innerHeight: 800 },
     IntersectionObserver: Observer,
     matchMedia: () => ({ matches: reduced }),
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
     document: {
       querySelectorAll: (selector) => (selector.includes('.card') ? [visible, below] : annotations),
       querySelector: () => footer,
@@ -81,7 +103,7 @@ const runReveal = (reduced) => {
     enter(footer);
     return { visible, below, annotations, prepared, line, beforeEnd, atEnd: drawn(), stillWatched: Boolean(watcher(below)) };
   } finally {
-    for (const key of ['window', 'IntersectionObserver', 'matchMedia', 'document']) {
+    for (const key of ['window', 'IntersectionObserver', 'matchMedia', 'getComputedStyle', 'document']) {
       if (key in saved) globalThis[key] = saved[key];
       else delete globalThis[key];
     }
@@ -131,5 +153,6 @@ test('toda la tarjeta es pulsable: su título no lleva giro, que encerraría el 
 
 test('al tocar un enlace, su trazo se voltea en su sitio y no salta a la izquierda', async () => {
   const sketch = await readFile('src/styles/sketch.css', 'utf8');
-  assert.match(sketch, /\.ink-link\.is-going::after \{\s*transform-origin: center;/);
+  // Se voltea sobre su centro, que es lo normal: basta con que nadie mueva ese punto.
+  assert.doesNotMatch(sketch, /\.ink-link[^{]*::after \{[^}]*transform-origin/);
 });

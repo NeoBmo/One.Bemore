@@ -31,5 +31,8 @@ pnpm-debug.log*
 # capturas de verificación
 .playwright-mcp/
 
-# memoria local de los agentes: no aporta al proyecto
+# notas de trabajo y configuración de los agentes: viven solo en local
 MEMORY.md
+CLAUDE.md
+specs/
+.claude/

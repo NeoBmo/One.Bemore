@@ -36,7 +36,8 @@ export const readingMinutes = (text: string): number => {
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 };
 
-const dayOf = (date: Date): string => date.toISOString().slice(0, 10);
+// Solo el día: con la hora, una fecha en UTC puede leerse como la del día anterior en Colombia.
+export const dayOf = (date: Date): string => date.toISOString().slice(0, 10);
 
 // Solo cuenta como edición lo ocurrido en un día posterior a la publicación.
 export const editedDate = (

@@ -77,6 +77,10 @@ test('BaseHead emite og:image absoluta, dimensiones, alt y Twitter/X', async () 
   assert.match(head, /rel="canonical"/);
 });
 
+// Los datos para buscadores (JSON-LD) van en una etiqueta <script>, pero el navegador no los
+// ejecuta y la CSP no los bloquea. Todo lo demás sigue prohibido.
+const isData = (attrs) => /(?:^|\s)type="application\/ld\+json"/.test(attrs);
+
 test('ningún .astro tiene un script inline con cuerpo: solo el script externo de navegación', async () => {
   const files = (await walk('src')).filter((path) => path.endsWith('.astro'));
   const inline = [];
@@ -86,7 +90,7 @@ test('ningún .astro tiene un script inline con cuerpo: solo el script externo d
     const pattern = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
     for (const match of source.matchAll(pattern)) {
       const [, attrs, body] = match;
-      if (/\bis:inline\b/.test(attrs)) inline.push({ file, attrs, body: body.trim() });
+      if (/\bis:inline\b/.test(attrs) && !isData(attrs)) inline.push({ file, attrs, body: body.trim() });
     }
   }
 
@@ -113,7 +117,7 @@ test('dist/client/**/*.html no tiene un <script> sin src con cuerpo', async () =
     const content = await read(file);
     for (const match of content.matchAll(pattern)) {
       const attrs = match[1] ?? '';
-      if (/\bsrc=/.test(attrs)) continue;
+      if (/\bsrc=/.test(attrs) || isData(attrs)) continue;
       assert.ok(match[2].trim() === '', `script sin src con cuerpo en ${file}`);
     }
   }

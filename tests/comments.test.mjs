@@ -26,7 +26,7 @@ const draft = (extra = {}) => ({ postSlug: 'habitos', parentId: null, alias: '',
 const reader = () => issueReaderToken({ tokenSecret: SECRET });
 const vote = (store, input) => voteComment(store, { tokenSecret: SECRET, ipHash: IP_B, ...input });
 
-// --- Texto que se guarda (RF-34) ---
+// --- Texto que se guarda ---
 
 test('valida longitudes y limpia espacios', () => {
   assert.equal(validateDraft(draft({ body: ' a ' })).error, 'body-too-short');
@@ -100,7 +100,7 @@ test('un alias con enlace u ofensivo envía el comentario a cuarentena', async (
   }
 });
 
-// --- Moderación (RF-27) ---
+// --- Moderación ---
 
 test('un comentario normal se publica', () => {
   for (const text of [
@@ -137,7 +137,7 @@ test('la lista ignora tildes, ancho completo e invisibles, y admite plurales', (
   assert.deepEqual(reviewBody('una idea mierdosa'), []);
 });
 
-// --- Tokens firmados (RF-25) e IP (RF-39) ---
+// --- Tokens firmados e IP ---
 
 test('un token solo vale si lo firmó el servidor', async () => {
   const token = await issueToken(SECRET);
@@ -192,7 +192,7 @@ test('con un token válido conserva el alias; con uno fabricado recibe otro', as
   assert.notEqual(forged.token, undefined);
 });
 
-test('el campo trampa responde igual que un éxito real, sin guardar (RF-36)', async () => {
+test('el campo trampa responde igual que un éxito real, sin guardar', async () => {
   const store = new InMemoryCommentStore();
   const real = await postComment(store, draft(), ctx());
   const fake = await postComment(store, draft({ honeypot: 'http://spam' }), ctx());
@@ -227,7 +227,7 @@ test('las ramas tienen un tope de profundidad', async () => {
   assert.equal((await postComment(store, draft({ parentId }), ctx())).error, 'too-deep');
 });
 
-test('limita a 5 comentarios por IP cada 10 minutos (RF-35)', async () => {
+test('limita a 5 comentarios por IP cada 10 minutos', async () => {
   const store = new InMemoryCommentStore();
   store.now = () => NOW;
   for (let i = 0; i < 5; i += 1) assert.equal((await postComment(store, draft(), ctx())).ok, true);
@@ -237,7 +237,7 @@ test('limita a 5 comentarios por IP cada 10 minutos (RF-35)', async () => {
   assert.equal((await postComment(store, draft(), ctx())).ok, true);
 });
 
-// --- Votos (RF-29, RF-30, RF-38) ---
+// --- Votos ---
 
 test('votar exige un token firmado y un valor de +1, -1 o 0 (sin voto)', async () => {
   const store = new InMemoryCommentStore();
@@ -270,7 +270,7 @@ test('dos teléfonos en la misma red pueden votarse; nadie vota lo suyo', async 
   assert.deepEqual(await vote(store, { commentId: author.id, value: 1, token: await reader(), ipHash: IP_A }), { ok: true, score: 1 });
 });
 
-// --- Alias fijo por lector (RF-62) ---
+// --- Alias fijo por lector ---
 
 test('el alias del primer comentario queda fijo para ese lector', async () => {
   const store = new InMemoryCommentStore();
@@ -302,7 +302,7 @@ test('un alias en revisión no se fija; aprobado por Luis, deja de revisarse', a
   assert.equal((await postComment(store, draft({ alias: 'idiota', token: other.token }), ctx({ ipHash: IP_B }))).status, 'visible');
 });
 
-// --- Borrado por el autor (RF-37) ---
+// --- Borrado por el autor ---
 
 test('solo quien comentó puede borrar, y deja de mostrarse', async () => {
   const store = new InMemoryCommentStore();
@@ -331,7 +331,7 @@ test('no se puede responder ni votar un comentario borrado por su autor', async 
   assert.equal((await vote(store, { commentId: author.id, value: 1, token: await reader() })).error, 'not-found');
 });
 
-// --- Hilo (RF-28, RF-30, RF-31) ---
+// --- Hilo ---
 
 const stored = (id, parentId, extra = {}) => ({
   id,

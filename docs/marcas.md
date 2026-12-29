@@ -43,6 +43,7 @@ Un dibujo va al principio del párrafo que lo inspira: `<i data-doodle="stairs">
 | `clock` | tiempo, descansos |
 | `eye` | mirar, darse cuenta |
 | `heart` | querer |
+| `question` | la duda, no saber qué viene |
 | `pencil` | escribir |
 | `tangle` | no saber cómo decirlo, el caos de pensar |
 
@@ -86,4 +87,4 @@ va al margen; los nombres, no.
   lo escribe Luis.
 - No se tacha un dato, un nombre ni una cita ajena.
 - Tachar no oculta: el lector y el lector de pantalla siguen leyendo la palabra.
-- Ortografía y tildes, antes que las marcas (skill `mi-voz`).
+- Ortografía y tildes, antes que las marcas.

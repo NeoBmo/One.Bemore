@@ -1,139 +1,136 @@
 ---
 title: 'Introducción a Markdown'
-description: 'Este documento está diseñado para ayudarte a dominar la creación de contenido estructurado y legible utilizando Markdown'
+description: 'Lo básico para dar forma a un texto con unos pocos símbolos.'
 pubDate: 'Nov 02 2023'
 type: ensenanza
 series: Markdown
 order: 1
 ---
-Markdown es un lenguaje de marcado ligero creado por John Gruber y Aaron Swartz en 2004. La idea detrás de Markdown era simple: diseñar un sistema <mark>fácil de entender y usar</mark> para dar formato al texto sin necesidad de utilizar un lenguaje más complejo como HTML. El objetivo era permitir que cualquier persona, incluso sin conocimientos técnicos, pudiera crear contenido atractivo y bien formateado.
 
-Este documento contiene el conocimiento introductorio, la sintaxis básica de la creación de contenido estructurado y legible utilizando Markdown. Ya sea que estés escribiendo documentos, blogs o mensajes en línea, Markdown ofrece una <em data-annotate="underline">sintaxis sencilla y eficaz</em> para formatear tu texto.
+<i data-doodle="pencil"></i>Markdown es una forma de escribir texto con formato usando símbolos del teclado. Lo publicó John Gruber en 2004, con ayuda de Aaron Swartz, y la idea era simple: que el texto <mark>se lea bien incluso sin convertirlo</mark>.
 
-## Títulos y encabezados
+Este blog está escrito así. Esta página empezó siendo una plantilla; la ajusté, la simplifiqué y la uso para experimentar.
 
-Se crean utilizando el símbolo #. Cuantos más # uses, <em data-annotate="underline">menor será el tamaño del título</em>.
+En cada parte verás primero lo que se escribe y después cómo queda.
+
+## Títulos
+
+Se escriben con `#` y un espacio. <em data-annotate="underline">Cuantos más pongas, más pequeño el título</em>. Hay seis niveles.
 
 ```markdown
-# Texto
-
-## Texto
-
-### Texto
-
-#### Texto
-
-##### Texto
-
-###### Texto
+# El título de la página
+## Una sección
+### Una parte de esa sección
 ```
 
-## Párrafos y salto de línea
+## Párrafos
 
-Markdown trata automáticamente las líneas consecutivas como párrafos. Para un salto de línea sin un nuevo párrafo, se utilizan <strong data-annotate="circle">dos espacios</strong> al final de la línea.
+Una línea en blanco separa dos párrafos. Para bajar de línea sin empezar otro párrafo, deja <strong data-annotate="circle">dos espacios</strong> al final.
 
 ```markdown
 Este es un párrafo.
 
-
-Este es otro párrafo después de un salto de línea.
+Este es otro, y aquí termina la línea.  
+Esta sigue en el mismo párrafo.
 ```
 
-## Formateo de texto
+Este es un párrafo.
 
-Estos formatos proporcionan una manera rápida y sencilla de mejorar la legibilidad y la expresividad de tu texto en Markdown.
+Este es otro, y aquí termina la línea.  
+Esta sigue en el mismo párrafo.
+
+## Dar énfasis
 
 ```markdown
-**Negrita** 
-_Italic_ 
-`Code`
-~~Tachado~~
+**negrita**, _cursiva_,
+~~tachado~~ y `código`
 ```
 
-## Listas ordenadas y no ordenadas
+**negrita**, _cursiva_,
+~~tachado~~ y `código`
 
-Las listas ordenadas se crean enumerando elementos con números. Las listas no ordenadas comienzan cada elemento con un guion o asterisco. Los subelementos se indentan.
+## Listas
+
+Con números si el orden importa; con guiones si no. Para meter una lista dentro de otra, alinéala con el texto de arriba.
 
 ```markdown
-1. item
-  1. subitem
-2. item
-3. item
-
-- item
-  - subitem
-- item
-- item
+1. Abrir el cuaderno
+2. Escribir
+   - una idea
+   - una duda
+3. Volver a leer
 ```
 
-## Citas en bloque
+1. Abrir el cuaderno
+2. Escribir
+   - una idea
+   - una duda
+3. Volver a leer
 
-Las citas en bloque representan contenido citado de otra fuente. Para agregar una cita en bloque, utiliza el símbolo `>` en la primera línea.
+## Citas
 
 ```markdown
-> Esto es una cita.
+> Esto lo dijo otra persona.
 ```
 
-## Línea horizontal
+> Esto lo dijo otra persona.
 
-Una línea horizontal se crea utilizando tres guiones `---` o tres asteriscos `***` en una línea.
+## Enlaces e imágenes
+
+Son casi iguales: la imagen lleva un `!` delante. Entre corchetes va el texto; en la imagen, ese texto la describe para quien no puede verla.
 
 ```markdown
----
+[Volver al archivo](/blog/)
 
-***
+![Un cuaderno abierto](./cuaderno.jpg)
 ```
 
-## Enlaces
-
-Los enlaces se crean utilizando corchetes para el texto del enlace y paréntesis para la URL.
-
-```markdown
-[Texto del enlace](http://www.ejemplo.com)
-```
-
-## Imágenes
-
-Las imágenes se insertan de manera similar a los enlaces, pero con un signo de exclamación `!` antes de los corchetes.
-
-```markdown
-![Texto alternativo](./ruta/de/la/imagen.jpg)
-```
+[Volver al archivo](/blog/)
 
 ## Tablas
 
-Las tablas son fáciles de crear utilizando una combinación de barras verticales `|` y guiones `-`. Utiliza la siguiente sintaxis para agregar una tabla:
+Las barras separan columnas, y los guiones separan el encabezado del resto.
 
 ```markdown
-| Italics   | Bold     | Code   |
-| --------- | -------- | ------ |
-| _italics_ | **bold** | `code` |
+| Símbolo | Para qué |
+| ------- | -------- |
+| `#`     | títulos  |
+| `>`     | citas    |
 ```
 
-## Bloque de código y en línea
+| Símbolo | Para qué |
+| ------- | -------- |
+| `#`     | títulos  |
+| `>`     | citas    |
 
-Usa 3 acentos graves ` ``` ` en una nueva línea, escribe el fragmento y cierra con 3 acentos graves en una nueva línea. Para resaltar la sintaxis específica del lenguaje, escribe una palabra del nombre del lenguaje después de los primeros 3 acentos graves, por ejemplo, html, javascript, css, markdown, typescript, txt, bash.
+## Código
+
+Dentro de una frase, un acento grave a cada lado. Para varias líneas, tres acentos graves antes y después; junto a los primeros va el nombre del lenguaje, y así sale con colores.
 
 ````markdown
-```html
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>HTML5 Document</title>
-  </head>
-  <body>
-    <h1>Title</h1>
-    <p>Test</p>
-  </body>
-</html>
+```js
+const saludo = 'hola';
 ```
 ````
 
-````markdown
-`print("Hello world!")`
-````
+```js
+const saludo = 'hola';
+```
 
-En conclusión, Markdown se presenta como una herramienta sorprendentemente poderosa y accesible para dar forma a tu contenido digital. Su sintaxis sencilla y versátil te libera de las complicaciones del formateo, permitiéndote centrarte plenamente en la creación de contenido significativo.
+## Una línea para separar
 
-Este es solo el aspecto más básico. Puedes visitar la página oficial y convertirte en un experto en Markdown. Visita [Markdownguide.org](https://www.markdownguide.org/).
+Tres guiones, con una línea en blanco antes. Sin ella, la frase de arriba se convierte en título.
+
+```markdown
+Aquí termina una idea.
+
+---
+
+Aquí empieza otra.
+```
+
+## Para seguir
+
+<i data-doodle="bulb"></i>El tachado y las tablas llegaron después del Markdown original, así que algún sitio puede no reconocerlos. Todo lo demás funciona casi en cualquier parte.
+
+Puedes leer [la página original de John Gruber](https://daringfireball.net/projects/markdown/) o la [Markdown Guide](https://www.markdownguide.org/), las dos en inglés.

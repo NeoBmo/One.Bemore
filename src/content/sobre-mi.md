@@ -1,7 +1,11 @@
-Después de graduarme, sentí la incertidumbre de lo que sería de mi futuro. No sabía qué estudiar ni en qué invertir mi tiempo. Casi por inercia, acepté estudiar algo que no buscaba, y realmente fue emocionante intentar algo diferente. El siguiente año, 2020, no fue nada como lo planeado.
+<i data-doodle="question"></i>Después de graduarme, sentí incertidumbre por mi futuro. No sabía qué estudiar ni en qué invertir mi tiempo. Casi por inercia, acepté estudiar programación para análisis de datos, algo que no buscaba, y fue emocionante intentar algo diferente. El año siguiente, <em data-annotate="underline">2020</em>, no fue nada como lo ~~planeado~~.
 
-Mis padres, a quienes les debo todo, me dieron las herramientas para seguir aprendiendo. A pesar de la adversidad, traté de ser cada día mejor, y al final rindió fruto todo el esfuerzo. No existe sacrificio más grande.
+<em data-annotate="underline">Mis padres</em>, a quienes les debo todo, me dieron las herramientas para seguir aprendiendo. No existe sacrificio más grande que el suyo. A pesar de la adversidad, traté de ser mejor cada día, y al final todo ese trabajo rindió fruto: de ahí viene lo que hoy construyo, línea a línea.
 
-Pasaron muchas cosas, pero, como mis maestros me enseñaron, yo solo debía seguir, persistir e insistir. Es sorprendente lo mucho que puedes superar con esa mentalidad, pero lo que realmente aprendí de ellos fue que el regalo más grande que te pueden dar es una pizca de esperanza. Con lo poco que sea, somos capaces de ser mejores.
+<i data-doodle="sprout"></i>Pasaron muchas cosas, pero, como mis maestros me enseñaron, yo solo debía seguir, persistir e insistir. Es sorprendente lo mucho que puedes superar con esa mentalidad. Lo que de verdad aprendí de ellos fue que el regalo más grande que te pueden dar es <em data-annotate="underline">una pizca de esperanza</em>.
 
-Este es solo el principio de mi camino. Me falta mucho por aprender y tengo mucho que enseñar. Tengo una misión: ser mejor cada día. Cada instante es una oportunidad, y existen personas que creen en mí. A todos aquellos, les digo gracias por cambiar mi vida.
+<aside>todos han aportado algo</aside>
+
+Este es solo el principio de mi camino. Me falta mucho por aprender y tengo mucho que enseñar. Cada instante es una oportunidad, y existen personas que creen en mí. A todas ellas, <strong data-annotate="circle">gracias</strong> por cambiar mi vida.
+
+Tras el nacimiento de mi hija nació NeoBmo, y con él una idea sencilla: <mark>primero ser mejor</mark>. Es la esencia de mi forma de trabajar.

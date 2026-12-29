@@ -3,11 +3,12 @@ import NoteCard from '../components/NoteCard.astro';
 import { SITE } from '../consts';
 import Page from '../layouts/Page.astro';
 import { getPosts } from '../lib/blog';
+import { siteSchema } from '../lib/seo';
 
 const latest = (await getPosts()).slice(0, 3);
 ---
 
-<Page title={SITE.name} description={SITE.description} header="home" footer>
+<Page title={SITE.name} description={SITE.description} schema={siteSchema(Astro.site!)} header="home" footer>
   <section class="intro">
     <h1>Un cuaderno abierto.</h1>
     <p class="intro__lead">{SITE.description}</p>
