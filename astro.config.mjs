@@ -47,11 +47,15 @@ export default defineConfig({
   // Las páginas siguen siendo estáticas; solo las acciones de comentarios corren en el Worker.
   // Las imágenes se procesan en el build, y no hay sesiones: así el Worker no pide
   // servicios extra de Cloudflare (Images y KV) que el blog no usa.
-  adapter: cloudflare({ imageService: 'compile' }),
+  // Las páginas se generan en Node: la fecha de edición sale de git, y el entorno de Cloudflare
+  // no puede ejecutarlo (fallaba en silencio y la fecha nunca aparecía).
+  adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
   // CSP estricta: ningún asset se incrusta en el HTML (scripts, estilos, imágenes).
   // Los scripts se emiten como archivos externos con src, nunca con cuerpo inline.
   vite: {
-    build: { assetsInlineLimit: 0 },
+    // Al generar las páginas en Node, Vite dejaría el CSS sin prefijos: sin -webkit-mask, un Chrome
+    // anterior al 120 no pinta los trazos. Son versiones de 2023 en adelante.
+    build: { assetsInlineLimit: 0, cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4'] },
   },
   session: false,
   // Variables del servidor. «secret» significa que se leen al atender cada petición,

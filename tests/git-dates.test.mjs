@@ -37,7 +37,7 @@ test('solo cuentan las ediciones de contenido posteriores al corte', (t) => {
   commit(`marcas ${IGNORE_EDIT_MARKER}`, '2026-12-01T12:00:00-05:00');
   assert.equal(lastEditDate('post.md'), undefined, 'con la marca');
 
-  commit('cita nueva', '2026-12-02T12:00:00-05:00');
+  commit('cita nueva, de noche', '2026-12-02T19:30:00-05:00');
   commit(`otra marca ${IGNORE_EDIT_MARKER}`, '2026-12-03T12:00:00-05:00');
-  assert.equal(new Date(lastEditDate('post.md')).toISOString(), '2026-12-02T17:00:00.000Z', 'edición real');
+  assert.equal(lastEditDate('post.md'), '2026-12-02', 'edición real, con el día de quien escribe');
 });
