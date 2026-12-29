@@ -13,7 +13,7 @@ Afortunado el que te admira y no cae en tus encantos.
 
 Podría describirte cómo late mi corazón, cómo se estremece mi cuerpo al verte y, al mismo tiempo, cómo me siento a salvo. Como si tus manos fueran ese lugar donde por fin puedo descansar. En tus brazos construiría mi hogar.
 
-<i data-doodle="heart"></i>Tus ojos inspiran a un alma rota. Un alma que busca ser amada con todas las ganas, casi con obsesión, porque no quiero un ~~te quiero~~. Quiero <mark>una vida, y una eternidad, para poder admirarte</mark>. Quiero sentir que amarte tendrá valor.
+<i data-doodle="eye"></i>Tus ojos inspiran a un alma rota. Un alma que busca ser amada con todas las ganas, casi con obsesión, porque no quiero un ~~te quiero~~. Quiero <mark>una vida, y una eternidad, para poder admirarte</mark>. Quiero sentir que amarte tendrá valor.
 
 Pero amar por lo que me haces sentir sería egoísta. Y entonces pienso: ¿cómo puedo amar sin merecer ser amado? ¿Qué debo hacer para que tus ojos me amen? ¿Cómo puedo ser ese afortunado que logre enamorarlos?
 
