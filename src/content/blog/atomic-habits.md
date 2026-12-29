@@ -61,4 +61,6 @@ De esta misma manera, para prevenir malos hábitos y eliminar comportamientos po
 
 Asimismo, otra estrategia para prevenir un comportamiento poco saludable es establecer un sistema de consecuencias negativas inmediatas, crear barreras o dificultades adicionales, y visualizar y reflexionar sobre lo desalentador de un comportamiento. De esa manera, se reduce su probabilidad.
 
+<aside>esto es lo que yo rescaté</aside>
+
 > "Hábitos Atómicos" de James Clear ofrece una perspectiva científica profunda sobre el desarrollo y cambio de hábitos. Sintetizando conocimientos de biología, neurociencia, filosofía y psicología, el autor presenta un manual práctico respaldado por investigación. Esta es mi interpretación personal, pero el libro proporciona un marco completo y detallado. Recomiendo explorarlo para una comprensión profunda y aplicar efectivamente sus principios en la vida diaria.
