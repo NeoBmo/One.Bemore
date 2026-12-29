@@ -1,11 +1,11 @@
 ---
 title: 'Soy mi peor enemigo'
-description: 'Un intento de nombrar lo que no tiene nombre.'
+description: 'Siempre a punto de empezar.'
 pubDate: 'Dec 29 2026'
 type: reflexion
 ---
 
-He tardado demasiado en reconocer que durante los últimos años me he acostumbrado a aplazar mis promesas que en principio parecen inofensivas: “El próximo lunes comienzo”, “la próxima vez lo empiezo”. Pero ese lunes llega, pasa y se convierte en otro más. 
+<i data-doodle="clock"></i>He tardado demasiado en reconocer que durante los últimos años me he acostumbrado a aplazar mis promesas que en principio parecen inofensivas: “El próximo lunes comienzo”, “la próxima vez lo empiezo”. Pero ese lunes llega, pasa y se convierte en otro más. 
 
 <div data-annotate="bracket">
 
@@ -29,8 +29,8 @@ Y cuando pienso en todo lo que he dejado pasar, siempre regreso a la misma idea:
 
 Es una idea constante, como si castigarme por lo que no he hecho fuera suficiente para empezar a hacerlo. Pero tal vez necesito detenerme a examinar lo que esas palabras provocan en mí. No quiero usarlas para justificar la inmovilidad, pero tampoco para convencerme de que soy incapaz cada vez que fracaso.
 
-*Del hombre que fui al hombre que seré*
+## Del hombre que fui al hombre que seré
 
-Apenas he vivido una cuarta parte de mi vida y ya me siento acabado, como si fuera demasiado tarde para convertirme en alguien distinto. Sin embargo, reconozco que he cambiado mi presente. No de golpe, no con una fórmula mágica. Puedo comenzar con algo pequeño, fallar y volver a intentarlo sin hacer de cada tropiezo una definición de quién soy.
+<i data-doodle="sprout"></i>Apenas he vivido una cuarta parte de mi vida y ya me siento acabado, como si fuera demasiado tarde para convertirme en alguien distinto. Sin embargo, reconozco que he cambiado mi presente. No ~~de golpe~~, no con una fórmula mágica. Puedo comenzar con algo pequeño, fallar y volver a intentarlo sin hacer de cada tropiezo una definición de quién soy.
 
 No tengo el control de todo lo que me ocurre, pero sí puedo aprender a decidir cómo responder. Necesito conocer al hombre que soy ahora y hacerme responsable de lo que puedo construir. Un día a la vez, incluso cuando el avance sea menos evidente de lo que quisiera.
