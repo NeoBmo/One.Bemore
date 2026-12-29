@@ -1,11 +1,9 @@
 ---
 title: 'Soy mi peor enemigo'
 description: 'Un intento de nombrar lo que no tiene nombre.'
-pubDate: 'Nov 19 2026'
+pubDate: 'Dec 29 2026'
 type: reflexion
 ---
-
-# 
 
 He tardado demasiado en reconocer que durante los últimos años me he acostumbrado a aplazar mis promesas que en principio parecen inofensivas: “El próximo lunes comienzo”, “la próxima vez lo empiezo”. Pero ese lunes llega, pasa y se convierte en otro más. 
 
@@ -15,11 +13,11 @@ Entre metas que no cumplo y proyectos que abandono, he construido una rutina en 
 
 </div>
 
-Lo que más me duele no es fallar una vez más, sino sentir que le fallo a la imagen que tenía de mí. A ese ser que imaginaba capaz, disciplinado y dispuesto a hacer algo con sigo. En cambio, hoy me veo anestesiado, conforme con lo que no me satisface y sentirme profundamente deprimido. 
+Lo que más me duele no es fallar una vez más, sino sentir que le fallo a la imagen que tenía de mí. A ese ser que imaginaba capaz, disciplinado y dispuesto a hacer algo consigo. En cambio, hoy me veo anestesiado, conforme con lo que no me satisface y me siento profundamente deprimido. 
 
 A veces siento que el tiempo no pasa: me aplasta, y observo sin saber cómo dejar de ponerme obstáculos.
 
-Busco controlar todo: lo que ocurre, el como me siento, el tiempo que tengo y hasta la forma en que los demás me ven. Me esfuerzo por estar para todos y termino actuando como si yo no importara. 
+Busco controlar todo: lo que ocurre, cómo me siento, el tiempo que tengo y hasta la forma en que los demás me ven. Me esfuerzo por estar para todos y termino actuando como si yo no importara. 
 
 Deseo ser elegido y amado, y a veces olvido que yo también puedo elegir y amarme. Pero ese deseo también me recuerda que soy humano.
 
@@ -35,4 +33,4 @@ Es una idea constante, como si castigarme por lo que no he hecho fuera suficient
 
 Apenas he vivido una cuarta parte de mi vida y ya me siento acabado, como si fuera demasiado tarde para convertirme en alguien distinto. Sin embargo, reconozco que he cambiado mi presente. No de golpe, no con una fórmula mágica. Puedo comenzar con algo pequeño, fallar y volver a intentarlo sin hacer de cada tropiezo una definición de quién soy.
 
-No tengo el control de todo lo que me ocurre, pero sí puedo aprender a decidir cómo responder. necesito conocer al hombre que soy ahora y hacerme responsable de lo que puedo construir. Un día a la vez, incluso cuando el avance sea menos evidente de lo que quisiera.
+No tengo el control de todo lo que me ocurre, pero sí puedo aprender a decidir cómo responder. Necesito conocer al hombre que soy ahora y hacerme responsable de lo que puedo construir. Un día a la vez, incluso cuando el avance sea menos evidente de lo que quisiera.
