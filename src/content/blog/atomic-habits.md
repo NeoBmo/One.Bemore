@@ -63,4 +63,4 @@ Asimismo, otra estrategia para prevenir un comportamiento poco saludable es esta
 
 <aside>esto es lo que yo rescaté</aside>
 
-> "Hábitos Atómicos" de James Clear ofrece una perspectiva científica profunda sobre el desarrollo y cambio de hábitos. Sintetizando conocimientos de biología, neurociencia, filosofía y psicología, el autor presenta un manual práctico respaldado por investigación. Esta es mi interpretación personal, pero el libro proporciona un marco completo y detallado. Recomiendo explorarlo para una comprensión profunda y aplicar efectivamente sus principios en la vida diaria.
+> El libro tiene mucho más: habla de la experiencia del autor, de otras claves y de muchos conceptos que yo no abarco. Yo me quedo solo con las cuatro leyes, simplificadas, para animarte a leerlo.
