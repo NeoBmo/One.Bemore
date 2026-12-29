@@ -1,82 +1,132 @@
+<p align="center">
+  <a href="https://one-bemore.neobmo.workers.dev">
+    <img src="assets/banner.svg" width="100%" alt="Una cara sonriente, dibujada a mano por una niña, se balancea junto al nombre One.Bemore sobre papel oscuro punteado.">
+  </a>
+</p>
+
 # One.Bemore
 
-Un cuaderno abierto: lo que aprendo y lo que no dejo de pensar, escrito con calma para
-leer sin prisa.
+**Un cuaderno abierto: lo que aprendo y lo que no dejo de pensar, escrito con calma para leer sin prisa.**
 
-Es un blog personal a la antigua con una interfaz moderna. Cada artículo es un archivo
-Markdown, y el sitio se genera como páginas estáticas.
+[Léelo en vivo](https://one-bemore.neobmo.workers.dev)
 
-## Escribir un artículo
+Es mi blog personal. Escribo reflexiones, historias, curiosidades y enseñanzas, y cada texto
+abre una conversación: se puede comentar sin crear una cuenta. No hay anuncios ni
+analítica.
 
-Crea un archivo en `src/content/blog/`. El nombre del archivo es la dirección:
-`mi-articulo.md` se publica en `/blog/mi-articulo/`.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/portada-oscuro.webp">
+  <img src="assets/portada-claro.webp" width="100%" alt="Portada del blog: el título «Un cuaderno abierto», tres notas dibujadas a mano con los últimos artículos y un buscador.">
+</picture>
+
+## Cómo funciona
+
+Cada artículo es un archivo Markdown. Al subirlo, el sitio se genera de nuevo como páginas ya
+hechas, que Cloudflare entrega sin tener que calcular nada. Solo los comentarios necesitan un
+servidor.
+
+```mermaid
+flowchart LR
+  A[Artículo en Markdown] --> B[Astro genera las páginas]
+  B --> C[Cloudflare las entrega]
+  D[Comentario] --> E[Worker: valida y modera] --> F[(Supabase)]
+```
+
+## Las decisiones
+
+- **Todo está dibujado a mano.** Los marcos, los iconos y los subrayados son trazos SVG con
+  defectos a propósito. Las marcas de un artículo se dibujan al leerlo, como a lápiz: cada una
+  tiene varias versiones y no se repiten hasta gastarlas. Sin librerías de interfaz.
+- **Leer va primero.** El texto está en el HTML y se lee aunque JavaScript no cargue. El tema
+  claro u oscuro sigue al sistema, y quien pide menos movimiento no ve desplazamientos.
+- **Comentar no pide datos personales.** Cada lector recibe un alias y un token firmado; la base
+  de datos solo guarda su huella. Lo sospechoso espera en cuarentena hasta que yo lo reviso, y
+  los votos ordenan, nunca ocultan.
+- **La fecha de edición no se escribe.** Sale del historial de Git, así que no se olvida ni se
+  inventa.
+
+## Pruébalo
+
+Necesitas [Node](https://nodejs.org) 24 o superior.
+
+```bash
+git clone https://github.com/NeoBmo/One.Bemore.git
+cd One.Bemore
+npm install
+npm run dev
+```
+
+Abre `http://localhost:4321`. El blog funciona sin configurar nada más.
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor local, con los cambios al instante |
+| `npm run test` | Tests de la lógica y de las reglas del sitio |
+| `npm run lint` | Revisión de tipos |
+| `npm run build` | Genera el sitio en `dist/` |
+
+<details>
+<summary>Probar también los comentarios</summary>
+
+Copia `.dev.vars.example` como `.dev.vars` y completa lo que indica. Sin base de datos, los
+comentarios viven en memoria y se borran al reiniciar.
+
+| Variable | Para qué |
+|---|---|
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Comprobar que comenta una persona |
+| `COMMENT_TOKEN_SECRET` | Firmar el token de cada lector |
+| `IP_HASH_SALT` | Guardar la huella de la IP en vez de la IP |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Base de datos; opcionales en local |
+
+Las tablas y sus permisos están en `supabase/migrations/`.
+
+</details>
+
+<details>
+<summary>Escribir un artículo</summary>
+
+Crea un archivo en `src/content/blog/`. Su nombre es la dirección: `mi-articulo.md` se publica en
+`/blog/mi-articulo/`.
 
 ```yaml
 ---
 title: 'Título del artículo'
 description: 'Una o dos líneas para la tarjeta y los buscadores.'
-pubDate: 'Nov 08 2026'
+pubDate: 'Dec 29 2026'
 type: reflexion # reflexion | historia | curiosidad | ensenanza
-note: 'Última anotación: aparece al pie y abre el hilo de comentarios.' # opcional
+note: 'Última anotación, abre el hilo de comentarios.' # opcional
 series: 'Markdown' # opcional, para mini cursos
 order: 1 # obligatorio si hay series
-draft: false # true lo oculta en producción
+draft: false # true lo oculta al publicar
 ---
 ```
 
-- **Fecha de edición:** se calcula sola desde git. Si un commit no es una edición real del
-  contenido, añade `[sin-edicion]` a su mensaje. Para fijarla a mano, usa `updatedDate`.
-- **Citas:** las notas al pie de Markdown (`[^1]`) se muestran al final del artículo.
-- **Mini cursos:** los artículos con el mismo `series` se enlazan con «Lección anterior» y
-  «Lección siguiente», según su `order`.
+Subrayados, tachones, notas al margen y dibujos se explican en la [guía de marcas](docs/marcas.md).
+Si un commit no cambia el contenido de un artículo, añade `[sin-edicion]` a su mensaje y la fecha
+de edición no se mueve.
 
-## Comandos
+</details>
 
-| Comando | Qué hace |
-| --- | --- |
-| `npm install` | Instala las dependencias |
-| `npm run dev` | Servidor local en `http://localhost:4321` |
-| `npm run test` | Tests de la lógica (artículos, fondo y comentarios) |
-| `npm run lint` | Revisión de tipos con `astro check` |
-| `npm run build` | Genera el sitio en `dist/` |
-
-Requiere Node 24 o superior.
-
-## Cómo está hecho
-
-- **Astro 7** genera páginas estáticas. La única pieza de servidor es la de comentarios.
-- **CSS propio**, sin librerías de interfaz, con los tokens en `src/styles/tokens.css`.
-- **Una sola fuente:** Shantell Sans, autoalojada por la API de fuentes de Astro.
-- **Paleta mínima:** papel, tinta, gris para lo secundario y rosado para lo que se toca. El
-  tema claro u oscuro sigue al sistema.
-- **Aspecto de cuaderno:** fondo de papel punteado, y marcos, líneas e iconos dibujados a mano
-  en `src/styles/sketch.css`.
-- **Entre páginas**, el fondo y la cabecera se quedan quietos y la hoja viaja: hacia
-  adelante entra por la derecha y al volver por la izquierda. Usa View Transitions nativas.
-- **Movimiento reducido:** si el sistema lo pide, no hay desplazamientos, solo fundidos.
-
-## Comentarios
-
-Anónimos, con ramas, votos y moderación. La lógica está en `src/lib/comments/`, los
-datos en Supabase y el servidor en Cloudflare Workers.
-
-- **Token firmado:** cada lector recibe un token firmado por el servidor, y en la base de
-  datos solo se guarda su hash.
-- **Filtros:** lo sospechoso va a cuarentena y Luis decide.
-- **Hilo:** los votos ordenan, nunca ocultan.
-
-## Estructura
+<details>
+<summary>Estructura del proyecto</summary>
 
 | Ruta | Contenido |
 |---|---|
-| `src/content/blog/` | Artículos en Markdown |
-| `src/pages/` | Rutas del sitio |
-| `src/components/`, `src/layouts/` | Piezas de interfaz |
-| `src/lib/` | Lógica probada: artículos, fondo y comentarios |
-| `src/styles/` | Tokens y estilos base |
-| `specs/001-one-bmore/` | Especificación, plan y estado de tareas |
-| `tests/` | Tests con `node:test` |
+| `src/content/` | Los artículos y el texto de «Sobre mí» |
+| `src/pages/`, `src/layouts/`, `src/components/` | Rutas, plantillas y piezas |
+| `src/styles/` | Colores y medidas (`tokens.css`), trazos a mano (`sketch.css`) y estilos |
+| `src/scripts/` | Lo poco que corre en el navegador |
+| `src/lib/` | La lógica: fechas, trazos, buscadores y seguridad |
+| `src/lib/comments/`, `src/actions/` | Comentarios: reglas, base de datos y servidor |
+| `src/worker.ts` | Entrada en Cloudflare: cabeceras de seguridad y caché |
+| `supabase/migrations/` | Tablas y permisos de los comentarios |
+| `tests/` | Tests con `node:test`, sin librerías |
+
+</details>
 
 ## Créditos
 
-El icono y el dibujo de «Sobre mí» son de la hija del autor.
+La cara del logo y el dibujo de «Sobre mí» son de mi hija. La letra es
+[Shantell Sans](https://github.com/arrowtype/shantell-sans), con licencia SIL Open Font License.
+
+Hecho por Luis Rodríguez · [neobmo.github.io](https://neobmo.github.io)
