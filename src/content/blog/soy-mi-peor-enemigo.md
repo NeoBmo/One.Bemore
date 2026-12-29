@@ -5,7 +5,7 @@ pubDate: 'Dec 29 2026'
 type: reflexion
 ---
 
-<i data-doodle="clock"></i>He tardado demasiado en reconocer que durante los últimos años me he acostumbrado a aplazar mis promesas que en principio parecen inofensivas: “El próximo lunes comienzo”, “la próxima vez lo empiezo”. Pero ese lunes llega, pasa y se convierte en otro más. 
+<i data-doodle="clock"></i>He tardado demasiado en reconocer que durante los últimos años me he acostumbrado a aplazar mis promesas, que en principio parecen inofensivas: “El próximo lunes comienzo”, “la próxima vez lo empiezo”. Pero ese lunes llega, pasa y se convierte en otro más. 
 
 <div data-annotate="bracket">
 
@@ -13,7 +13,7 @@ Entre metas que no cumplo y proyectos que abandono, he construido una rutina en 
 
 </div>
 
-Lo que más me duele no es fallar una vez más, sino sentir que le fallo a la imagen que tenía de mí. A ese ser que imaginaba capaz, disciplinado y dispuesto a hacer algo consigo. En cambio, hoy me veo anestesiado, conforme con lo que no me satisface y me siento profundamente deprimido. 
+Lo que más me duele no es fallar una vez más, sino sentir que le fallo a la imagen que tenía de mí. A ese ser que imaginaba capaz, disciplinado y dispuesto a hacer algo consigo mismo. En cambio, hoy me veo anestesiado, conforme con lo que no me satisface y me siento profundamente deprimido. 
 
 A veces siento que el tiempo no pasa: me aplasta, y observo sin saber cómo dejar de ponerme obstáculos.
 
