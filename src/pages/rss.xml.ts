@@ -9,6 +9,7 @@ export async function GET(context: APIContext) {
     title: SITE.name,
     description: SITE.description,
     site: context.site ?? SITE.name,
+    customData: '<language>es</language>',
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.description,

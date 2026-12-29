@@ -1,6 +1,7 @@
 export const SITE = {
   name: 'One.Bemore',
-  author: 'Luis',
+  author: 'Luis Rodríguez',
+  authorUrl: 'https://github.com/NeoBmo',
   description: 'Lo que aprendo y lo que no dejo de pensar, escrito con calma para leer sin prisa.',
 } as const;
 

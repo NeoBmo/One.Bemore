@@ -2,6 +2,7 @@
 import { POST_TYPES } from '../consts';
 import { postUrl, type Post } from '../lib/blog';
 import { formatDate, readingMinutes } from '../lib/posts';
+import { postSchema } from '../lib/seo';
 import Comments from '../components/Comments.astro';
 import Inked from '../components/Inked.astro';
 import Page from './Page.astro';
@@ -17,9 +18,11 @@ interface Props {
 const { post, edited, previous, next } = Astro.props;
 const { title, description, pubDate, type, series, order, note } = post.data;
 const minutes = readingMinutes(post.body ?? '');
+const dates = { published: pubDate, edited };
+const schema = postSchema(Astro.site!, { title, description, path: postUrl(post), ...dates });
 ---
 
-<Page title={title} description={description} type="article" header="post">
+<Page title={title} description={description} article={dates} schema={schema} header="post">
   <article class="post">
     <header class="post__header">
       <p class="post__type">
