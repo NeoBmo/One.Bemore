@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://one-bemore.neobmo.workers.dev">
-    <img src="assets/banner.svg" width="100%" alt="Una cara sonriente, dibujada a mano por una niña, se balancea junto al nombre One.Bemore sobre papel oscuro punteado.">
+    <img src="assets/banner.svg" width="100%" alt="Una cara sonriente con piernas, dibujada a mano por una niña, baila junto al nombre One.Bemore sobre papel oscuro punteado.">
   </a>
 </p>
 
