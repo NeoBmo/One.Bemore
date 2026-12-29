@@ -26,7 +26,7 @@ test('un artículo lleva título, autor, dirección y fecha de publicación', ()
   assert.equal(schema['@type'], 'BlogPosting');
   assert.equal(schema.headline, 'Un título');
   assert.equal(schema.url, 'https://ejemplo.test/blog/un-titulo/');
-  assert.equal(schema.datePublished, '2026-12-01T00:00:00.000Z');
+  assert.equal(schema.datePublished, '2026-12-01');
   assert.equal(schema.author.name, 'Luis Rodríguez');
   assert.ok(!('dateModified' in schema), 'sin edición no se inventa una fecha');
 });
@@ -40,7 +40,7 @@ test('un artículo editado dice cuándo', () => {
     edited: new Date('2026-12-09T00:00:00Z'),
   });
 
-  assert.equal(schema.dateModified, '2026-12-09T00:00:00.000Z');
+  assert.equal(schema.dateModified, '2026-12-09');
 });
 
 test('un título no puede cerrar la etiqueta y colar código', () => {

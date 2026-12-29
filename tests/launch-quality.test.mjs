@@ -79,7 +79,7 @@ test('BaseHead emite og:image absoluta, dimensiones, alt y Twitter/X', async () 
 
 // Los datos para buscadores (JSON-LD) van en una etiqueta <script>, pero el navegador no los
 // ejecuta y la CSP no los bloquea. Todo lo demás sigue prohibido.
-const isData = (attrs) => /\btype="application\/ld\+json"/.test(attrs);
+const isData = (attrs) => /(?:^|\s)type="application\/ld\+json"/.test(attrs);
 
 test('ningún .astro tiene un script inline con cuerpo: solo el script externo de navegación', async () => {
   const files = (await walk('src')).filter((path) => path.endsWith('.astro'));

@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import { SITE } from '../consts';
+import { dayOf } from '../lib/posts';
 import { toJsonLd } from '../lib/seo';
 import navigation from '../scripts/navigation.js?url';
 import '../styles/base.css';
@@ -48,8 +49,8 @@ const imageAlt = `${SITE.name}: un cuaderno abierto.`;
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:alt" content={imageAlt} />
 
-{article && <meta property="article:published_time" content={article.published.toISOString()} />}
-{article?.edited && <meta property="article:modified_time" content={article.edited.toISOString()} />}
+{article && <meta property="article:published_time" content={dayOf(article.published)} />}
+{article?.edited && <meta property="article:modified_time" content={dayOf(article.edited)} />}
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={pageTitle} />

@@ -1,4 +1,5 @@
 import { SITE } from '../consts.ts';
+import { dayOf } from './posts.ts';
 
 // Lo que un buscador necesita saber y no se deduce del diseño: de quién es el sitio y cuándo se
 // escribió cada texto. Es el vocabulario de schema.org y solo repite datos que ya se ven.
@@ -41,8 +42,8 @@ export const postSchema = (site: URL, post: PostInfo) => ({
   url: new URL(post.path, site).href,
   image: new URL('/og-image.png', site).href,
   inLanguage: 'es',
-  datePublished: post.published.toISOString(),
-  ...(post.edited && { dateModified: post.edited.toISOString() }),
+  datePublished: dayOf(post.published),
+  ...(post.edited && { dateModified: dayOf(post.edited) }),
   author: personSchema(site),
 });
 

@@ -16,7 +16,7 @@ test('solo se esconde lo que aún no se ve: lo visible al cargar no parpadea', (
   assert.equal(startsHidden(900, 800), true);
 });
 
-test('el tope de anotaciones animadas por página es 8 (D5)', () => {
+test('el tope de anotaciones animadas por página es 8', () => {
   assert.equal(ANNOTATION_LIMIT, 8);
 });
 

@@ -21,15 +21,15 @@ analítica.
 
 ## Cómo funciona
 
-Cada artículo es un archivo Markdown. Al subirlo, el sitio se genera de nuevo como páginas ya
-hechas, que Cloudflare entrega sin tener que calcular nada. Solo los comentarios necesitan un
-servidor.
+Cada artículo es un archivo Markdown. Al subirlo, Astro genera todas las páginas de una vez y un
+Worker de Cloudflare las entrega ya hechas, con sus cabeceras de seguridad y su caché. Lo único
+que se calcula en cada visita son los comentarios.
 
 ```mermaid
 flowchart LR
   A[Artículo en Markdown] --> B[Astro genera las páginas]
-  B --> C[Cloudflare las entrega]
-  D[Comentario] --> E[Worker: valida y modera] --> F[(Supabase)]
+  B --> C[El Worker las entrega]
+  D[Comentario] --> E[El Worker valida y modera] --> F[(Supabase)]
 ```
 
 ## Las decisiones

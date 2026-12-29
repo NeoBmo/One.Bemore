@@ -87,4 +87,4 @@ va al margen; los nombres, no.
   lo escribe Luis.
 - No se tacha un dato, un nombre ni una cita ajena.
 - Tachar no oculta: el lector y el lector de pantalla siguen leyendo la palabra.
-- Ortografía y tildes, antes que las marcas (skill `mi-voz`).
+- Ortografía y tildes, antes que las marcas.
