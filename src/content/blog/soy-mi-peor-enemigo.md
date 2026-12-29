@@ -21,7 +21,7 @@ Busco controlar todo: lo que ocurre, cómo me siento, el tiempo que tengo y hast
 
 Deseo ser elegido y amado, y a veces olvido que yo también puedo elegir y amarme. Pero ese deseo también me recuerda que soy humano.
 
-Entre lo que deseo y lo que siento que me falta, también miro hacia atrás, aunque si nostalgia sea la prueba de que he vivido momentos que valen la pena recordar.
+Entre lo que deseo y lo que siento que me falta, también miro hacia atrás, aunque mi nostalgia sea la prueba de que he vivido momentos que valen la pena recordar.
 
 Y cuando pienso en todo lo que he dejado pasar, siempre regreso a la misma idea:
 
